@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -39,12 +38,12 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </div>
 <h2 id="title">Vízterületek</h2>
 <input id="search" placeholder="🔎 Keresés..." oninput="filterItems()">
-<div id="status" class="info">Üdvözöl a HorgászIránytű!</div>
+<div id="status" class="info">Vízterületek betöltése...</div>
 <div id="results"></div>
 </main>
 <footer>HorgászIránytű – 2026</footer>
-<script>
 
+<script>
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=0&single=true&output=csv";
 
 const data = {
@@ -62,18 +61,59 @@ const data = {
   ]
 };
 
+let current = "Vizteruletek";
+
+const pageTitles = {
+  Vizteruletek:"Vízterületek",
+  Halfajok:"Halfajok",
+  Tilalmak:"Tilalmi naptár",
+  Jegyinformaciok:"Jegyinformációk"
+};
+
+function parseCSVLine(line) {
+  const result = [];
+  let value = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+
+    if (char === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === "," && !inQuotes) {
+      result.push(value);
+      value = "";
+    } else {
+      value += char;
+    }
+  }
+
+  result.push(value);
+  return result;
+}
+
 async function loadWaterData() {
+  const status = document.getElementById("status");
+
   try {
     const response = await fetch(CSV_URL);
-    if (!response.ok) throw new Error("CSV betöltési hiba");
+
+    if (!response.ok) {
+      throw new Error("CSV betöltési hiba: " + response.status);
+    }
 
     const csv = await response.text();
     const rows = csv.split(/\r?\n/).filter(row => row.trim() !== "");
 
-    const headers = rows[0].split(",").map(h => h.trim());
+    const headers = parseCSVLine(rows[0]).map(h => h.trim());
 
     data.Vizteruletek = rows.slice(1).map(row => {
-      const values = row.split(",");
+      const values = parseCSVLine(row);
       const item = {};
 
       headers.forEach((header, index) => {
@@ -88,39 +128,68 @@ async function loadWaterData() {
       };
     }).filter(item => item.nev);
 
-    showPage("Vizteruletek");
+    status.textContent = data.Vizteruletek.length + " vízterület betöltve";
+    render(data.Vizteruletek);
+
   } catch (error) {
     console.error("Vízterületek betöltése sikertelen:", error);
+    status.textContent = "Nem sikerült betölteni a vízterületeket. Részletek a böngésző konzoljában.";
   }
 }
 
-loadWaterData();
+function showPage(page, button) {
+  current = page;
 
-let current="Vizteruletek";
-function showPage(page,button){
-current=page;
-document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
-document.getElementById("title").textContent=button.textContent.trim();
-document.getElementById("search").value="";
+  document.querySelectorAll(".menu button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  }
+
+  document.getElementById("title").textContent = pageTitles[page];
+  document.getElementById("search").value = "";
+  render(data[current]);
+}
+
+function render(items) {
+  const box = document.getElementById("results");
+  box.innerHTML = "";
+
+  items.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "item";
+
+    const name = document.createElement("strong");
+    name.textContent = item.nev || "";
+
+    const info = document.createElement("p");
+    info.className = "info";
+    info.textContent = item.tipus || item.leiras || "";
+
+    if (item.megye) {
+      info.textContent += " | " + item.megye;
+    }
+
+    box.appendChild(card);
+    card.appendChild(name);
+    card.appendChild(info);
+  });
+}
+
+function filterItems() {
+  const q = document.getElementById("search").value.toLowerCase();
+
+  const filtered = data[current].filter(item =>
+    JSON.stringify(item).toLowerCase().includes(q)
+  );
+
+  render(filtered);
+}
+
 render(data[current]);
-}
-function render(items){
-const box=document.getElementById("results");
-box.innerHTML="";
-document.getElementById("status").textContent=items.length+" bemutató adat";
-items.forEach(item=>{
-const card=document.createElement("div");
-card.className="item";
-card.innerHTML="<strong>"+item.nev+"</strong><p class='info'>"+(item.tipus||item.leiras||"")+"</p>";
-box.appendChild(card);
-});
-}
-function filterItems(){
-const q=document.getElementById("search").value.toLowerCase();
-render(data[current].filter(item=>JSON.stringify(item).toLowerCase().includes(q)));
-}
-render(data[current]);
+loadWaterData();
 </script>
 </body>
 </html>
