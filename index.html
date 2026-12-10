@@ -23,6 +23,13 @@ input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:
 .item strong{font-size:18px}
 .info{color:#c3d8c9;line-height:1.6}
 .detail-label{color:#ff9999;font-weight:bold}
+.water-summary{color:#c3d8c9;line-height:1.6;margin:9px 0}
+.details-button{background:#286341;color:white;border:1px solid #659b73;border-radius:9px;padding:10px 15px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px}
+.details-content{border-top:1px solid #477456;margin-top:14px;padding-top:10px}
+.details-content[hidden]{display:none}
+.detail-row{margin:9px 0;color:#dce9df;line-height:1.5;overflow-wrap:anywhere}
+.detail-row strong{color:#a8d5b5;font-size:14px}
+.detail-link{display:inline-block;color:#a8d5b5;margin:5px 12px 5px 0;text-decoration:underline}
 footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </style>
 </head>
@@ -140,12 +147,29 @@ async function loadWaterData() {
     const csv = await response.text();
     const rows = parseCSV(csv);
 
-    data.Vizteruletek = rows.map(item => ({
-      nev: item.viz_neve,
-      tipus: item.viztipus,
-      megye: item.varmegye,
-      viz_id: item.viz_id
-    })).filter(item => item.nev);
+    data.Vizteruletek = rows.map(item => {
+      const normalized = {};
+
+      Object.keys(item).forEach(key => {
+        normalized[normalizeHeader(key)] = item[key];
+      });
+
+      return {
+        nev: normalized["vizneve"] || "",
+        tipus: normalized["viztipus"] || "",
+        megye: normalized["varmegye"] || "",
+        vizId: normalized["vizid"] || "",
+        vizteruletKod: normalized["vizteruletkod"] || "",
+        kezelo: normalized["kezelo"] || "",
+        engedelyTipus: normalized["engedelytipus"] || "",
+        gpsLat: normalized["gpslat"] || "",
+        gpsLon: normalized["gpslon"] || "",
+        tilalmiKivetel: normalized["tilalmikivetel"] || "",
+        megjegyzes: normalized["megjegyzes"] || "",
+        horgaszrendLink: normalized["hivatalishorgaszrendlink"] || "",
+        napijegyLink: normalized["napijegyvasarlaslink"] || ""
+      };
+    }).filter(item => item.nev);
 
     if (current === "Vizteruletek") {
       document.getElementById("status").textContent =
@@ -267,11 +291,102 @@ function addDetail(card, label, value) {
   card.appendChild(p);
 }
 
+function addWaterDetail(container, label, value) {
+  if (!value) return;
+
+  const p = document.createElement("p");
+  p.className = "detail-row";
+
+  const strong = document.createElement("strong");
+  strong.textContent = label + ": ";
+
+  p.appendChild(strong);
+  p.appendChild(document.createTextNode(value));
+  container.appendChild(p);
+}
+
+function addWaterLink(container, label, value) {
+  if (!value) return;
+
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return;
+
+    const link = document.createElement("a");
+    link.className = "detail-link";
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = label;
+
+    container.appendChild(link);
+  } catch (error) {
+    console.warn("Érvénytelen hivatkozás:", value);
+  }
+}
+
+function renderWaterCard(item) {
+  const card = document.createElement("div");
+  card.className = "item";
+
+  const name = document.createElement("strong");
+  name.textContent = item.nev;
+  card.appendChild(name);
+
+  const summary = document.createElement("p");
+  summary.className = "water-summary";
+
+  const summaryParts = [item.tipus, item.megye].filter(Boolean);
+  summary.textContent = summaryParts.join(" • ");
+  card.appendChild(summary);
+
+  const details = document.createElement("div");
+  details.className = "details-content";
+  details.hidden = true;
+
+  addWaterDetail(details, "Vízterület kódja", item.vizteruletKod);
+  addWaterDetail(details, "Kezelő", item.kezelo);
+  addWaterDetail(details, "Engedély típusa", item.engedelyTipus);
+  addWaterDetail(details, "Tilalmi kivétel", item.tilalmiKivetel);
+  addWaterDetail(details, "Megjegyzés", item.megjegyzes);
+
+  if (item.gpsLat && item.gpsLon) {
+    addWaterDetail(details, "GPS koordináták", item.gpsLat + ", " + item.gpsLon);
+  }
+
+  const links = document.createElement("div");
+  addWaterLink(links, "📄 Hivatalos horgászrend", item.horgaszrendLink);
+  addWaterLink(links, "🎫 Napijegy vásárlása", item.napijegyLink);
+  details.appendChild(links);
+
+  const button = document.createElement("button");
+  button.className = "details-button";
+  button.type = "button";
+  button.textContent = "Részletek megjelenítése";
+
+  button.addEventListener("click", () => {
+    details.hidden = !details.hidden;
+    button.textContent = details.hidden
+      ? "Részletek megjelenítése"
+      : "Részletek elrejtése";
+  });
+
+  card.appendChild(button);
+  card.appendChild(details);
+
+  return card;
+}
+
 function render(items) {
   const box = document.getElementById("results");
   box.innerHTML = "";
 
   items.forEach(item => {
+    if (current === "Vizteruletek") {
+      box.appendChild(renderWaterCard(item));
+      return;
+    }
+
     const card = document.createElement("div");
     card.className = "item";
 
