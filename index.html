@@ -44,24 +44,58 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </main>
 <footer>HorgászIránytű – 2026</footer>
 <script>
-const data={
-Vizteruletek:[
-{nev:"Balaton",tipus:"Tó"},
-{nev:"Tisza-tó",tipus:"Tó"},
-{nev:"Velencei-tó",tipus:"Tó"}
-],
-Halfajok:[
-{nev:"Ponty",leiras:"A magyar horgászok egyik kedvelt halfaja."},
-{nev:"Csuka",leiras:"Ragadozó halfaj."},
-{nev:"Süllő",leiras:"Ragadozó halfaj."}
-],
-Tilalmak:[
-{nev:"Tilalmi naptár",leiras:"A hivatalos tilalmi időszakok adatai hamarosan."}
-],
-Jegyinformaciok:[
-{nev:"Állami horgászjegy",leiras:"Jegyinformációk hamarosan."}
-]
+
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=0&single=true&output=csv";
+
+const data = {
+  Vizteruletek: [],
+  Halfajok: [
+    {nev:"Ponty",leiras:"A magyar horgászok egyik kedvelt halfaja."},
+    {nev:"Csuka",leiras:"Ragadozó halfaj."},
+    {nev:"Süllő",leiras:"Ragadozó halfaj."}
+  ],
+  Tilalmak: [
+    {nev:"Tilalmi naptár",leiras:"A hivatalos tilalmi időszakok adatai hamarosan."}
+  ],
+  Jegyinformaciok: [
+    {nev:"Állami horgászjegy",leiras:"Jegyinformációk hamarosan."}
+  ]
 };
+
+async function loadWaterData() {
+  try {
+    const response = await fetch(CSV_URL);
+    if (!response.ok) throw new Error("CSV betöltési hiba");
+
+    const csv = await response.text();
+    const rows = csv.split(/\r?\n/).filter(row => row.trim() !== "");
+
+    const headers = rows[0].split(",").map(h => h.trim());
+
+    data.Vizteruletek = rows.slice(1).map(row => {
+      const values = row.split(",");
+      const item = {};
+
+      headers.forEach((header, index) => {
+        item[header] = (values[index] || "").trim();
+      });
+
+      return {
+        nev: item.viz_neve,
+        tipus: item.viztipus,
+        megye: item.varmegye,
+        viz_id: item.viz_id
+      };
+    }).filter(item => item.nev);
+
+    showPage("Vizteruletek");
+  } catch (error) {
+    console.error("Vízterületek betöltése sikertelen:", error);
+  }
+}
+
+loadWaterData();
+
 let current="Vizteruletek";
 function showPage(page,button){
 current=page;
