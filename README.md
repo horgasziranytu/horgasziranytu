@@ -1,16 +1,19 @@
-## Hi there 👋
+# 🎣 HorgászIránytű
 
-<!--
-**horgasziranytu/horgasziranytu** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+A HorgászIránytű egy ingyenes, mobiltelefonon is használható horgászati információs alkalmazás.
 
-Here are some ideas to get you started:
+### Főbb funkciók
+- 🌊 Magyarországi vízterületek adatbázisa
+- 🐟 Halfajok és horgászati szabályok
+- 📅 Tilalmi naptár
+- 🎫 Jegyinformációk
+- 🌤️ Aktuális időjárás a kiválasztott vízterületeknél
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+### Használat
+
+Az alkalmazás böngészőből érhető el, és mobiltelefon kezdőképernyőjére is kitehető.
+
+**Weboldal:** https://horgasziranytu.github.io/horgasziranytu/
+
+### Készül
+A HorgászIránytű folyamatos fejlesztés alatt áll. Célja, hogy a horgászathoz szükséges fontos információkat egyetlen ingyenes felületen tegye elérhetővé.
