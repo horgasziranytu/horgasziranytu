@@ -38,7 +38,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </div>
 <h2 id="title">Vízterületek</h2>
 <input id="search" placeholder="🔎 Keresés..." oninput="filterItems()">
-<div id="status" class="info">Vízterületek betöltése...</div>
+<div id="status" class="info">Adatok betöltése...</div>
 <div id="results"></div>
 </main>
 <footer>HorgászIránytű – 2026</footer>
@@ -46,13 +46,11 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 <script>
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=0&single=true&output=csv";
 
+const HALFAJ_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=407334612&single=true&output=csv";
+
 const data = {
   Vizteruletek: [],
-  Halfajok: [
-    {nev:"Ponty",leiras:"A magyar horgászok egyik kedvelt halfaja."},
-    {nev:"Csuka",leiras:"Ragadozó halfaj."},
-    {nev:"Süllő",leiras:"Ragadozó halfaj."}
-  ],
+  Halfajok: [],
   Tilalmak: [
     {nev:"Tilalmi naptár",leiras:"A hivatalos tilalmi időszakok adatai hamarosan."}
   ],
@@ -68,6 +66,13 @@ const pageTitles = {
   Halfajok:"Halfajok",
   Tilalmak:"Tilalmi naptár",
   Jegyinformaciok:"Jegyinformációk"
+};
+
+const loadingStatus = {
+  Vizteruletek:"Vízterületek betöltése...",
+  Halfajok:"Halfajok betöltése...",
+  Tilalmak:"Tilalmi adatok hamarosan.",
+  Jegyinformaciok:"Jegyinformációk hamarosan."
 };
 
 function parseCSVLine(line) {
@@ -97,43 +102,120 @@ function parseCSVLine(line) {
   return result;
 }
 
-async function loadWaterData() {
-  const status = document.getElementById("status");
+function normalizeHeader(value) {
+  return value
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
 
+function parseCSV(csv) {
+  const rows = csv.split(/\r?\n/).filter(row => row.trim() !== "");
+  if (!rows.length) return [];
+
+  const headers = parseCSVLine(rows[0]).map(h => h.trim());
+
+  return rows.slice(1).map(row => {
+    const values = parseCSVLine(row);
+    const item = {};
+
+    headers.forEach((header, index) => {
+      item[header] = (values[index] || "").trim();
+    });
+
+    return item;
+  });
+}
+
+async function loadWaterData() {
   try {
     const response = await fetch(CSV_URL);
-
-    if (!response.ok) {
-      throw new Error("CSV betöltési hiba: " + response.status);
-    }
+    if (!response.ok) throw new Error("CSV betöltési hiba: " + response.status);
 
     const csv = await response.text();
-    const rows = csv.split(/\r?\n/).filter(row => row.trim() !== "");
+    const rows = parseCSV(csv);
 
-    const headers = parseCSVLine(rows[0]).map(h => h.trim());
+    data.Vizteruletek = rows.map(item => ({
+      nev: item.viz_neve,
+      tipus: item.viztipus,
+      megye: item.varmegye,
+      viz_id: item.viz_id
+    })).filter(item => item.nev);
 
-    data.Vizteruletek = rows.slice(1).map(row => {
-      const values = parseCSVLine(row);
-      const item = {};
-
-      headers.forEach((header, index) => {
-        item[header] = (values[index] || "").trim();
-      });
-
-      return {
-        nev: item.viz_neve,
-        tipus: item.viztipus,
-        megye: item.varmegye,
-        viz_id: item.viz_id
-      };
-    }).filter(item => item.nev);
-
-    status.textContent = data.Vizteruletek.length + " vízterület betöltve";
-    render(data.Vizteruletek);
+    if (current === "Vizteruletek") {
+      document.getElementById("status").textContent =
+        data.Vizteruletek.length + " vízterület betöltve";
+      filterItems();
+    }
 
   } catch (error) {
     console.error("Vízterületek betöltése sikertelen:", error);
-    status.textContent = "Nem sikerült betölteni a vízterületeket. Részletek a böngésző konzoljában.";
+
+    if (current === "Vizteruletek") {
+      document.getElementById("status").textContent =
+        "Nem sikerült betölteni a vízterületeket.";
+    }
+  }
+}
+
+async function loadFishData() {
+  try {
+    const response = await fetch(HALFAJ_CSV_URL);
+    if (!response.ok) throw new Error("CSV betöltési hiba: " + response.status);
+
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+
+    data.Halfajok = rows.map(item => {
+      const keys = Object.keys(item);
+      const normalized = {};
+
+      keys.forEach(key => {
+        normalized[normalizeHeader(key)] = item[key];
+      });
+
+      const nameKeys = [
+        "halfajneve", "halfajnev", "halfaj",
+        "fajneve", "fajnev", "nev"
+      ];
+
+      let nameKey = nameKeys.find(key => normalized[key]);
+
+      if (!nameKey) {
+        nameKey = keys
+          .map(key => normalizeHeader(key))
+          .find(key => normalized[key]);
+      }
+
+      const nev = nameKey ? normalized[nameKey] : "";
+
+      const details = keys
+        .filter(key => normalizeHeader(key) !== nameKey)
+        .filter(key => item[key])
+        .map(key => key + ": " + item[key]);
+
+      return {
+        nev: nev,
+        leiras: details.join(" | ")
+      };
+    }).filter(item => item.nev);
+
+    if (current === "Halfajok") {
+      document.getElementById("status").textContent =
+        data.Halfajok.length + " halfaj betöltve";
+      filterItems();
+    }
+
+  } catch (error) {
+    console.error("Halfajok betöltése sikertelen:", error);
+
+    if (current === "Halfajok") {
+      document.getElementById("status").textContent =
+        "Nem sikerült betölteni a halfajokat.";
+    }
   }
 }
 
@@ -144,12 +226,25 @@ function showPage(page, button) {
     b.classList.remove("active");
   });
 
-  if (button) {
-    button.classList.add("active");
-  }
+  if (button) button.classList.add("active");
 
   document.getElementById("title").textContent = pageTitles[page];
   document.getElementById("search").value = "";
+
+  const status = document.getElementById("status");
+
+  if (page === "Vizteruletek") {
+    status.textContent = data.Vizteruletek.length
+      ? data.Vizteruletek.length + " vízterület betöltve"
+      : loadingStatus[page];
+  } else if (page === "Halfajok") {
+    status.textContent = data.Halfajok.length
+      ? data.Halfajok.length + " halfaj betöltve"
+      : loadingStatus[page];
+  } else {
+    status.textContent = loadingStatus[page];
+  }
+
   render(data[current]);
 }
 
@@ -190,6 +285,7 @@ function filterItems() {
 
 render(data[current]);
 loadWaterData();
+loadFishData();
 </script>
 </body>
 </html>
