@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#193b2e">
+<title>HorgászIránytű</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10251d;color:#f3f7f3;font-family:Arial,sans-serif}
+header{background:#193b2e;padding:25px 18px;text-align:center}
+header h1{margin:0;font-size:26px}
+header p{color:#c3d8c9;margin-bottom:0}
+main{max-width:700px;margin:auto;padding:18px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu button{background:#1b382a;color:white;border:1px solid #477456;border-radius:14px;padding:22px 10px;font-size:16px;font-weight:bold;cursor:pointer}
+.menu button span{display:block;font-size:30px;margin-bottom:9px}
+.menu button.active{background:#286341;border-color:#9bd5aa}
+h2{margin-top:28px}
+input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:12px 0}
+.item{background:#1b382a;border:1px solid #315640;border-radius:13px;padding:16px;margin:12px 0}
+.item strong{font-size:18px}
+.info{color:#c3d8c9;line-height:1.6}
+footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎣 HorgászIránytű</h1>
+<p>Minden fontos horgászati információ egy helyen</p>
+</header>
+<main>
+<div class="menu">
+<button class="active" onclick="showPage('Vizteruletek',this)"><span>🌊</span>Vízterületek</button>
+<button onclick="showPage('Halfajok',this)"><span>🐟</span>Halfajok</button>
+<button onclick="showPage('Tilalmak',this)"><span>📅</span>Tilalmi naptár</button>
+<button onclick="showPage('Jegyinformaciok',this)"><span>🎫</span>Jegyinformációk</button>
+</div>
+<h2 id="title">Vízterületek</h2>
+<input id="search" placeholder="🔎 Keresés..." oninput="filterItems()">
+<div id="status" class="info">Üdvözöl a HorgászIránytű!</div>
+<div id="results"></div>
+</main>
+<footer>HorgászIránytű – 2026</footer>
+<script>
+const data={
+Vizteruletek:[
+{nev:"Balaton",tipus:"Tó"},
+{nev:"Tisza-tó",tipus:"Tó"},
+{nev:"Velencei-tó",tipus:"Tó"}
+],
+Halfajok:[
+{nev:"Ponty",leiras:"A magyar horgászok egyik kedvelt halfaja."},
+{nev:"Csuka",leiras:"Ragadozó halfaj."},
+{nev:"Süllő",leiras:"Ragadozó halfaj."}
+],
+Tilalmak:[
+{nev:"Tilalmi naptár",leiras:"A hivatalos tilalmi időszakok adatai hamarosan."}
+],
+Jegyinformaciok:[
+{nev:"Állami horgászjegy",leiras:"Jegyinformációk hamarosan."}
+]
+};
+let current="Vizteruletek";
+function showPage(page,button){
+current=page;
+document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+document.getElementById("title").textContent=button.textContent.trim();
+document.getElementById("search").value="";
+render(data[current]);
+}
+function render(items){
+const box=document.getElementById("results");
+box.innerHTML="";
+document.getElementById("status").textContent=items.length+" bemutató adat";
+items.forEach(item=>{
+const card=document.createElement("div");
+card.className="item";
+card.innerHTML="<strong>"+item.nev+"</strong><p class='info'>"+(item.tipus||item.leiras||"")+"</p>";
+box.appendChild(card);
+});
+}
+function filterItems(){
+const q=document.getElementById("search").value.toLowerCase();
+render(data[current].filter(item=>JSON.stringify(item).toLowerCase().includes(q)));
+}
+render(data[current]);
+</script>
+</body>
+</html>
