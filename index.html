@@ -639,7 +639,12 @@ function renderWaterCard(item) {
   details.appendChild(links);
 
   const connection = getConnectionForWater(item);
-
+if (item.vizId === "V001") {
+  const waterLevelPanel = document.createElement("div");
+  waterLevelPanel.className = "weather-panel";
+  details.appendChild(waterLevelPanel);
+  loadWaterLevel(waterLevelPanel);
+}
   const weatherPanel = document.createElement("div");
   weatherPanel.className = "weather-panel";
   details.appendChild(weatherPanel);
