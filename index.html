@@ -21,6 +21,7 @@ input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:
 .item{background:#1b382a;border:1px solid #315640;border-radius:13px;padding:16px;margin:12px 0}
 .item strong{font-size:18px}
 .info{color:#c3d8c9;line-height:1.6}
+.detail-label{color:#a8d5b5;font-weight:bold}
 footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </style>
 </head>
@@ -192,14 +193,15 @@ async function loadFishData() {
 
       const nev = nameKey ? normalized[nameKey] : "";
 
-      const details = keys
-        .filter(key => normalizeHeader(key) !== nameKey)
-        .filter(key => item[key])
-        .map(key => key + ": " + item[key]);
-
       return {
         nev: nev,
-        leiras: details.join(" | ")
+        halfajId: normalized["halfajid"] || "",
+        tilalomKezdete: normalized["tilalomkezdete"] || "",
+        tilalomVege: normalized["tilalomvege"] || "",
+        legkisebbMeret: normalized["legkisebbmeretcm"] || "",
+        napiDbLimit: normalized["napidblimit"] || "",
+        tilalmiKivetel: normalized["tilalmikivetel"] || "",
+        megjegyzes: normalized["megjegyzes"] || ""
       };
     }).filter(item => item.nev);
 
@@ -248,6 +250,22 @@ function showPage(page, button) {
   render(data[current]);
 }
 
+function addDetail(card, label, value) {
+  if (!value) return;
+
+  const p = document.createElement("p");
+  p.className = "info";
+  p.style.margin = "7px 0";
+
+  const strong = document.createElement("strong");
+  strong.className = "detail-label";
+  strong.textContent = label + ": ";
+
+  p.appendChild(strong);
+  p.appendChild(document.createTextNode(value));
+  card.appendChild(p);
+}
+
 function render(items) {
   const box = document.getElementById("results");
   box.innerHTML = "";
@@ -258,18 +276,42 @@ function render(items) {
 
     const name = document.createElement("strong");
     name.textContent = item.nev || "";
+    card.appendChild(name);
 
-    const info = document.createElement("p");
-    info.className = "info";
-    info.textContent = item.tipus || item.leiras || "";
+    if (current === "Halfajok") {
 
-    if (item.megye) {
-      info.textContent += " | " + item.megye;
+      if (item.tilalomKezdete || item.tilalomVege) {
+        addDetail(
+          card,
+          "Tilalmi időszak",
+          (item.tilalomKezdete || "—") + " – " + (item.tilalomVege || "—")
+        );
+      }
+
+      if (item.legkisebbMeret) {
+        addDetail(card, "Legkisebb méret", item.legkisebbMeret + " cm");
+      }
+
+      if (item.napiDbLimit) {
+        addDetail(card, "Napi darabszám", item.napiDbLimit + " db");
+      }
+
+      addDetail(card, "Tilalmi kivétel", item.tilalmiKivetel);
+      addDetail(card, "Megjegyzés", item.megjegyzes);
+
+    } else {
+      const info = document.createElement("p");
+      info.className = "info";
+      info.textContent = item.tipus || item.leiras || "";
+
+      if (item.megye) {
+        info.textContent += " | " + item.megye;
+      }
+
+      card.appendChild(info);
     }
 
     box.appendChild(card);
-    card.appendChild(name);
-    card.appendChild(info);
   });
 }
 
