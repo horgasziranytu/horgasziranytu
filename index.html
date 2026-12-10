@@ -564,7 +564,45 @@ function addWaterLink(container, label, value) {
     console.warn("Érvénytelen hivatkozás:", value);
   }
 }
+function loadWaterLevel(panel) {
+  if (panel.dataset.loading === "true" ||
+      panel.dataset.loaded === "true") return;
 
+  panel.dataset.loading = "true";
+  panel.textContent = "🌊 Aktuális balatoni vízállás lekérése...";
+
+  window.waterLevelCallback = function(result) {
+    panel.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "🌊 Balaton aktuális vízállása";
+    panel.appendChild(heading);
+
+    const message = document.createElement("p");
+
+    if (result && result.meres) {
+      message.textContent =
+        result.vizallas + " cm (" + result.idopont + ")";
+      panel.dataset.loaded = "true";
+    } else {
+      message.textContent = "Jelenleg nincs elérhető mérési adat.";
+    }
+
+    panel.appendChild(message);
+    panel.dataset.loading = "false";
+  };
+
+  const script = document.createElement("script");
+  script.src = WATER_LEVEL_API_URL +
+    "?action=waterlevel&callback=waterLevelCallback";
+
+  script.onerror = function() {
+    panel.textContent = "A vízállásadat most nem érhető el.";
+    panel.dataset.loading = "false";
+  };
+
+  document.body.appendChild(script);
+}
 function renderWaterCard(item) {
   const card = document.createElement("div");
   card.className = "item";
