@@ -30,6 +30,10 @@ input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:
 .detail-row{margin:9px 0;color:#dce9df;line-height:1.5;overflow-wrap:anywhere}
 .detail-row strong{color:#a8d5b5;font-size:14px}
 .detail-link{display:inline-block;color:#a8d5b5;margin:5px 12px 5px 0;text-decoration:underline}
+.weather-panel{background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin:12px 0}
+.weather-panel h3{margin:0 0 10px;color:#b9e2c5;font-size:16px}
+.weather-panel p{margin:6px 0;color:#e0eee4;line-height:1.5}
+.weather-loading{color:#c3d8c9}
 footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </style>
 </head>
@@ -57,9 +61,12 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685
 
 const HALFAJ_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=407334612&single=true&output=csv";
 
+const CONNECTIONS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=119985734&single=true&output=csv";
+
 const data = {
   Vizteruletek: [],
   Halfajok: [],
+  VizteruletKapcsolatok: [],
   Tilalmak: [
     {nev:"Tilalmi naptár",leiras:"A hivatalos tilalmi időszakok adatai hamarosan."}
   ],
@@ -139,6 +146,16 @@ function parseCSV(csv) {
   });
 }
 
+function normalizeRow(item) {
+  const normalized = {};
+
+  Object.keys(item).forEach(key => {
+    normalized[normalizeHeader(key)] = item[key];
+  });
+
+  return normalized;
+}
+
 async function loadWaterData() {
   try {
     const response = await fetch(CSV_URL);
@@ -148,11 +165,7 @@ async function loadWaterData() {
     const rows = parseCSV(csv);
 
     data.Vizteruletek = rows.map(item => {
-      const normalized = {};
-
-      Object.keys(item).forEach(key => {
-        normalized[normalizeHeader(key)] = item[key];
-      });
+      const normalized = normalizeRow(item);
 
       return {
         nev: normalized["vizneve"] || "",
@@ -196,12 +209,7 @@ async function loadFishData() {
     const rows = parseCSV(csv);
 
     data.Halfajok = rows.map(item => {
-      const keys = Object.keys(item);
-      const normalized = {};
-
-      keys.forEach(key => {
-        normalized[normalizeHeader(key)] = item[key];
-      });
+      const normalized = normalizeRow(item);
 
       const nameKeys = [
         "halfajneve", "halfajnev", "halfaj",
@@ -211,9 +219,7 @@ async function loadFishData() {
       let nameKey = nameKeys.find(key => normalized[key]);
 
       if (!nameKey) {
-        nameKey = keys
-          .map(key => normalizeHeader(key))
-          .find(key => normalized[key]);
+        nameKey = Object.keys(normalized).find(key => normalized[key]);
       }
 
       const nev = nameKey ? normalized[nameKey] : "";
@@ -243,6 +249,240 @@ async function loadFishData() {
       document.getElementById("status").textContent =
         "Nem sikerült betölteni a halfajokat.";
     }
+  }
+}
+
+async function loadConnectionData() {
+  try {
+    const response = await fetch(CONNECTIONS_CSV_URL);
+    if (!response.ok) {
+      throw new Error("Kapcsolati CSV betöltési hiba: " + response.status);
+    }
+
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+
+    data.VizteruletKapcsolatok = rows.map(item => {
+      const normalized = normalizeRow(item);
+
+      return {
+        vizId: (normalized["vizid"] || "").trim().toUpperCase(),
+        vizNeve: normalized["vizneve"] || "",
+        koordinatak: normalized["szelesseghosszusag"] || "",
+        idojarasForras: normalized["idojarasforras"] || "",
+        vizallasMerce: normalized["vizallasmerce"] || "",
+        vizallasForrasUrl: normalized["vizallasforrasurl"] || ""
+      };
+    }).filter(item => item.vizId);
+
+    console.log(
+      data.VizteruletKapcsolatok.length +
+      " vízterületi kapcsolat betöltve"
+    );
+
+    if (current === "Vizteruletek") {
+      filterItems();
+    }
+
+  } catch (error) {
+    console.error("Kapcsolati adatok betöltése sikertelen:", error);
+  }
+}
+
+function getConnectionForWater(item) {
+  if (!item || !item.vizId) return null;
+
+  return data.VizteruletKapcsolatok.find(connection =>
+    connection.vizId === item.vizId.trim().toUpperCase()
+  ) || null;
+}
+
+function parseCoordinates(value) {
+  if (!value) return null;
+
+  const matches = String(value).match(/-?\d+(?:[.,]\d+)?/g);
+  if (!matches || matches.length < 2) return null;
+
+  const latitude = Number(matches[0].replace(",", "."));
+  const longitude = Number(matches[1].replace(",", "."));
+
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 || latitude > 90 ||
+    longitude < -180 || longitude > 180
+  ) {
+    return null;
+  }
+
+  return {latitude, longitude};
+}
+
+function weatherDescription(code) {
+  const descriptions = {
+    0:"Derült ég",
+    1:"Többnyire derült",
+    2:"Részben felhős",
+    3:"Borult",
+    45:"Köd",
+    48:"Zúzmarás köd",
+    51:"Enyhe szitálás",
+    53:"Mérsékelt szitálás",
+    55:"Erős szitálás",
+    56:"Ónos szitálás",
+    57:"Erős ónos szitálás",
+    61:"Enyhe eső",
+    63:"Mérsékelt eső",
+    65:"Erős eső",
+    66:"Ónos eső",
+    67:"Erős ónos eső",
+    71:"Enyhe havazás",
+    73:"Mérsékelt havazás",
+    75:"Erős havazás",
+    77:"Hószemcsék",
+    80:"Zápor",
+    81:"Mérsékelt zápor",
+    82:"Heves zápor",
+    85:"Hózápor",
+    86:"Erős hózápor",
+    95:"Zivatar",
+    96:"Jégesős zivatar",
+    99:"Erős jégesős zivatar"
+  };
+
+  return descriptions[code] || "Változó időjárás";
+}
+
+function addWeatherText(container, label, value) {
+  const p = document.createElement("p");
+  p.textContent = label + ": " + value;
+  container.appendChild(p);
+}
+
+async function loadWeatherForWater(item, panel, connection) {
+  if (panel.dataset.loaded === "true" || panel.dataset.loading === "true") {
+    return;
+  }
+
+  const coordinates = parseCoordinates(connection ? connection.koordinatak : "");
+
+  panel.dataset.loading = "true";
+  panel.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "🌤️ Aktuális időjárás";
+  panel.appendChild(heading);
+
+  if (!coordinates) {
+    const message = document.createElement("p");
+    message.textContent = "Ehhez a vízterülethez még nincs megfelelő koordináta megadva.";
+    panel.appendChild(message);
+    panel.dataset.loading = "false";
+    return;
+  }
+
+  const loading = document.createElement("p");
+  loading.className = "weather-loading";
+  loading.textContent = "Időjárási adatok lekérése...";
+  panel.appendChild(loading);
+
+  try {
+    const url = new URL("https://api.open-meteo.com/v1/forecast");
+
+    url.searchParams.set("latitude", coordinates.latitude);
+    url.searchParams.set("longitude", coordinates.longitude);
+    url.searchParams.set(
+      "current",
+      "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m"
+    );
+    url.searchParams.set(
+      "daily",
+      "weather_code,temperature_2m_max,temperature_2m_min"
+    );
+    url.searchParams.set("timezone", "Europe/Budapest");
+
+    const response = await fetch(url.toString());
+    if (!response.ok) {
+      throw new Error("Időjárási adatlekérési hiba: " + response.status);
+    }
+
+    const result = await response.json();
+
+    if (!result.current) {
+      throw new Error("Nem érkezett aktuális időjárási adat.");
+    }
+
+    panel.innerHTML = "";
+    panel.appendChild(heading);
+
+    const currentWeather = result.current;
+    const daily = result.daily || {};
+
+    addWeatherText(
+      panel,
+      "Időjárás",
+      weatherDescription(currentWeather.weather_code)
+    );
+
+    addWeatherText(
+      panel,
+      "Hőmérséklet",
+      currentWeather.temperature_2m + " °C"
+    );
+
+    addWeatherText(
+      panel,
+      "Hőérzet",
+      currentWeather.apparent_temperature + " °C"
+    );
+
+    addWeatherText(
+      panel,
+      "Páratartalom",
+      currentWeather.relative_humidity_2m + " %"
+    );
+
+    addWeatherText(
+      panel,
+      "Csapadék",
+      currentWeather.precipitation + " mm"
+    );
+
+    addWeatherText(
+      panel,
+      "Szélsebesség",
+      currentWeather.wind_speed_10m + " km/h"
+    );
+
+    if (daily.temperature_2m_min && daily.temperature_2m_max) {
+      addWeatherText(
+        panel,
+        "Mai minimum / maximum",
+        daily.temperature_2m_min[0] + " / " +
+        daily.temperature_2m_max[0] + " °C"
+      );
+    }
+
+    const source = document.createElement("p");
+    source.textContent = "Adatforrás: Open-Meteo";
+    source.style.fontSize = "12px";
+    source.style.color = "#b9d1c0";
+    panel.appendChild(source);
+
+    panel.dataset.loaded = "true";
+
+  } catch (error) {
+    console.error("Időjárási adatok betöltése sikertelen:", error);
+
+    panel.innerHTML = "";
+    panel.appendChild(heading);
+
+    const message = document.createElement("p");
+    message.textContent = "Az időjárási adatok most nem érhetők el. Kérjük, próbáld meg később.";
+    panel.appendChild(message);
+
+  } finally {
+    panel.dataset.loading = "false";
   }
 }
 
@@ -344,6 +584,7 @@ function renderWaterCard(item) {
   details.className = "details-content";
   details.hidden = true;
 
+  addWaterDetail(details, "Vízterület azonosító", item.vizId);
   addWaterDetail(details, "Vízterület kódja", item.vizteruletKod);
   addWaterDetail(details, "Kezelő", item.kezelo);
   addWaterDetail(details, "Engedély típusa", item.engedelyTipus);
@@ -359,6 +600,56 @@ function renderWaterCard(item) {
   addWaterLink(links, "🎫 Napijegy vásárlása", item.napijegyLink);
   details.appendChild(links);
 
+  const connection = getConnectionForWater(item);
+
+  const weatherPanel = document.createElement("div");
+  weatherPanel.className = "weather-panel";
+  details.appendChild(weatherPanel);
+
+  const weatherHeading = document.createElement("h3");
+  weatherHeading.textContent = "🌤️ Aktuális időjárás";
+  weatherPanel.appendChild(weatherHeading);
+
+  const weatherIntro = document.createElement("p");
+  weatherIntro.textContent = "A részletek megnyitásakor lekérjük az aktuális adatokat.";
+  weatherPanel.appendChild(weatherIntro);
+
+  if (connection) {
+    if (
+      connection.vizallasMerce &&
+      connection.vizallasMerce.toLowerCase().includes("nincs igazolt")
+    ) {
+      addWaterDetail(
+        details,
+        "Vízállás",
+        "Közvetlen tóvízmérce nincs igazolva. A megadott mérceadat nem tekinthető a tó aktuális vízállásának."
+      );
+    } else {
+      addWaterDetail(
+        details,
+        "Vízállásmérce",
+        connection.vizallasMerce || "Nincs megadva"
+      );
+    }
+
+    if (connection.vizallasForrasUrl) {
+      const waterLevelLinks = document.createElement("div");
+      addWaterLink(
+        waterLevelLinks,
+        "🌊 Vízügyi vízállásadatok megtekintése",
+        connection.vizallasForrasUrl
+      );
+      details.appendChild(waterLevelLinks);
+    }
+
+  } else {
+    addWaterDetail(
+      details,
+      "Vízállás",
+      "Ehhez a vízterülethez még nincs kapcsolati adat."
+    );
+  }
+
   const button = document.createElement("button");
   button.className = "details-button";
   button.type = "button";
@@ -366,9 +657,14 @@ function renderWaterCard(item) {
 
   button.addEventListener("click", () => {
     details.hidden = !details.hidden;
+
     button.textContent = details.hidden
       ? "Részletek megjelenítése"
       : "Részletek elrejtése";
+
+    if (!details.hidden) {
+      loadWeatherForWater(item, weatherPanel, connection);
+    }
   });
 
   card.appendChild(button);
@@ -444,6 +740,7 @@ function filterItems() {
 render(data[current]);
 loadWaterData();
 loadFishData();
+loadConnectionData();
 </script>
 </body>
 </html>
