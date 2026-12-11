@@ -504,9 +504,9 @@ function showPage(page, button) {
     status.textContent = data.Vizteruletek.length
       ? data.Vizteruletek.length + " vízterület betöltve"
       : loadingStatus[page];
-  } else if (page === "Halfajok") {
-    status.textContent = data.Halfajok.length
-      ? data.Halfajok.length + " halfaj betöltve"
+  } else if (page === "Meretkorlatozasok") {
+    status.textContent = data.Meretkorlatozasok.length
+      ? data.Meretkorlatozasok.length + " halfaj betöltve"
       : loadingStatus[page];
   } else {
     status.textContent = loadingStatus[page];
