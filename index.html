@@ -203,7 +203,7 @@ async function loadFishData() {
     const csv = await response.text();
     const rows = parseCSV(csv);
 
-    data.Halfajok = rows.map(item => {
+    data.Meretkorlatozasok = rows.map(item => {
       const normalized = normalizeRow(item);
 
       const nameKeys = [
