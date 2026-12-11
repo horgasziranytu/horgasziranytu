@@ -599,6 +599,54 @@ function loadWaterLevel(panel) {
 
   document.body.appendChild(script);
 }
+  function renderSolyazohelyCard(item) {
+  const card = document.createElement("div");
+  card.className = "item";
+
+  const name = document.createElement("strong");
+  name.textContent = item.nev || item.solyazohelyNev || "Névtelen sólyázóhely";
+  card.appendChild(name);
+
+  const info = document.createElement("p");
+  info.className = "info";
+
+  const parts = [
+    item.vizterulet,
+    item.telepules,
+    item.cim
+  ].filter(Boolean);
+
+  info.textContent = parts.join(" • ");
+  card.appendChild(info);
+
+  const status = document.createElement("p");
+  status.className = "info";
+  status.textContent =
+    "Hozzáférés: " +
+    (item.hozzaferesiBesorolas || "Ellenőrzés szükséges");
+
+  card.appendChild(status);
+
+  if (item.dijazas) {
+    addDetail(card, "Díjazás", item.dijazas);
+  }
+
+  if (item.ellenorzesiMegjegyzes) {
+    addDetail(card, "Ellenőrzési megjegyzés", item.ellenorzesiMegjegyzes);
+  }
+
+  if (item.gps) {
+    const link = document.createElement("a");
+    link.href = "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(item.gps);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "📍 Megnyitás térképen";
+    card.appendChild(link);
+  }
+
+  return card;
+}
 function renderWaterCard(item) {
   const card = document.createElement("div");
   card.className = "item";
