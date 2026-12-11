@@ -65,16 +65,11 @@ const CONNECTIONS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQM
 const WATER_LEVEL_API_URL = "https://script.google.com/macros/s/AKfycbzWbMJJHzj1-edanxqoY9hGcREa-6bxhBR-SvdhHQKaS34GPBUpR1ySPQbP9dRKS6XOGQ/exec";
 const data = {
   Vizteruletek: [],
-  Halfajok: [],
+  Meretkorlatozasok: [],
   VizteruletKapcsolatok: [],
-  Tilalmak: [
-    {nev:"Tilalmi naptár",leiras:"A hivatalos tilalmi időszakok adatai hamarosan."}
-  ],
-  Jegyinformaciok: [
-    {nev:"Állami horgászjegy",leiras:"Jegyinformációk hamarosan."}
-  ]
+  Solyazohelyek: [],
+  Horgaszboltok: []
 };
-
 let current = "Vizteruletek";
 
 const pageTitles = {
