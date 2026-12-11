@@ -154,6 +154,7 @@ function normalizeRow(item) {
 async function loadWaterData() {
   try {
     const response = await fetch(CSV_URL);
+    console.log("Vízterületek CSV válasz:", response.status);
     if (!response.ok) throw new Error("CSV betöltési hiba: " + response.status);
 
     const csv = await response.text();
