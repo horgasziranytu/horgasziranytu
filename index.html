@@ -716,12 +716,15 @@ function render(items) {
   const box = document.getElementById("results");
   box.innerHTML = "";
 
-  items.forEach(item => {
-    if (current === "Vizteruletek") {
       if (current === "Solyazohelyek") {
-  box.appendChild(renderSolyazohelyCard(item));
-  return;
-}
+      box.appendChild(renderSolyazohelyCard(item));
+      return;
+    }
+
+    if (current === "Vizteruletek") {
+      box.appendChild(renderWaterCard(item));
+      return;
+    }
       box.appendChild(renderWaterCard(item));
       return;
     }
