@@ -232,7 +232,7 @@ async function loadFishData() {
       };
     }).filter(item => item.nev);
 
-    if current === "Meretkorlatozasok"
+    if (current === "Meretkorlatozasok") {
       document.getElementById("status").textContent =
         data.Meretkorlatozasok.length + " halfaj betöltve";
       filterItems();
