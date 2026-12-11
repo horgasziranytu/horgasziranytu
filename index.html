@@ -240,9 +240,9 @@ async function loadFishData() {
   } catch (error) {
     console.error("Halfajok betöltése sikertelen:", error);
 
-    if (current === "Halfajok") {
-      document.getElementById("status").textContent =
-        "Nem sikerült betölteni a halfajokat.";
+    if (current === "Meretkorlatozasok") {
+  document.getElementById("status").textContent =
+    "Nem sikerült betölteni a halfajokat.";
     }
   }
 }
@@ -728,7 +728,7 @@ function render(items) {
     name.textContent = item.nev || "";
     card.appendChild(name);
 
-    if (current === "Halfajok") {
+    if (current === "Meretkorlatozasok") {
 
       if (item.tilalomKezdete || item.tilalomVege) {
         addDetail(
