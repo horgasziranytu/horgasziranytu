@@ -718,6 +718,10 @@ function render(items) {
 
   items.forEach(item => {
     if (current === "Vizteruletek") {
+      if (current === "Solyazohelyek") {
+  box.appendChild(renderSolyazohelyCard(item));
+  return;
+}
       box.appendChild(renderWaterCard(item));
       return;
     }
