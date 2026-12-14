@@ -295,7 +295,8 @@ async function loadSolyazohelyek() {
 
     const csv = await response.text();
     const rows = parseCSV(csv);
-
+console.log("SÓLYÁZÓHELY CSV első sora:", rows[0]);
+console.log("SÓLYÁZÓHELY CSV oszlopnevek:", Object.keys(rows[0] || {}));
     data.Solyazohelyek = rows.map(item => {
       const normalized = normalizeRow(item);
 
