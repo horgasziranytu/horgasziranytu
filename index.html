@@ -1160,7 +1160,7 @@ function filterItems() {
           .replace(/^Vármegye:\s*/i, "")
           .trim();
 
-        return itemCounty === county;
+        return itreturn itemCounty.toLocaleLowerCase("hu") === county.toLocaleLowerCase("hu");emCounty === county;
       });
     }
   }
