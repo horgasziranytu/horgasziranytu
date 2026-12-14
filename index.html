@@ -842,8 +842,7 @@ function renderWaterCard(item) {
   addWaterDetail(details, "Kezelő", item.kezelo);
   addWaterDetail(details, "Engedély típusa", item.engedelyTipus);
   addWaterDetail(details, "Tilalmi kivétel", item.tilalmiKivetel);
-  addWaterDetail(details, "Megjegyzés", item.megjegyzes);
-
+  
   if (item.gpsLat && item.gpsLon) {
     addWaterDetail(details, "GPS koordináták", item.gpsLat + ", " + item.gpsLon);
   }
