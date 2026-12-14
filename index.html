@@ -371,6 +371,44 @@ console.log("SÓLYÁZÓHELY CSV oszlopnevek:", Object.keys(rows[0] || {}));
     console.error("Csaliautomaták betöltése sikertelen:", error);
   }
 } 
+  async function loadHorgaszboltok() {
+  try {
+    const response = await fetch(HORGASZBOLTOK_CSV_URL);
+
+    if (!response.ok) {
+      throw new Error("Horgászboltok CSV betöltési hiba: " + response.status);
+    }
+
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+
+    console.log("HORGÁSZBOLTOK CSV első sora:", rows[0]);
+    console.log("HORGÁSZBOLTOK oszlopnevek:", Object.keys(rows[0] || {}));
+
+    data.Horgaszboltok = rows.map(item => {
+      const normalized = normalizeRow(item);
+
+      return {
+        nev: normalized["boltneve"] || "",
+        varos: normalized["varos"] || "",
+        cim: normalized["cim"] || "",
+        telefon: normalized["telefonszam"] || "",
+        weboldal: normalized["weboldal"] || "",
+        nyitvatartas: normalized["nyitvatartas"] || "",
+        megjegyzes: normalized["megjegyzes"] || ""
+      };
+    }).filter(item => item.nev);
+
+    console.log(data.Horgaszboltok.length + " horgászbolt betöltve");
+
+    if (current === "Horgaszboltok") {
+      filterItems();
+    }
+
+  } catch (error) {
+    console.error("Horgászboltok betöltése sikertelen:", error);
+  }
+}
 function getConnectionForWater(item) {
   if (!item || !item.vizId) return null;
 
