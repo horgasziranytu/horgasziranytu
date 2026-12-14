@@ -300,15 +300,15 @@ async function loadSolyazohelyek() {
       const normalized = normalizeRow(item);
 
       return {
-        nev: normalized["solyazohely / kikoto neve"] || "",
-        vizterulet: normalized["vizterulet"] || "",
-        telepules: normalized["telepules"] || "",
-        cim: normalized["cim / elhelyezkedes"] || "",
-        dijazas: normalized["dijazas"] || "",
-        hozzaferesiBesorolas: normalized["elozetes hozzaferesi besorolas"] || "",
-        gps: normalized["gps-koordinata"] || "",
-        ellenorzesiMegjegyzes: normalized["ellenorzesi megjegyzes"] || ""
-      };
+  nev: normalized["solyazohelykikotoneve"] || "",
+  vizterulet: normalized["vizterulet"] || "",
+  telepules: normalized["telepules"] || "",
+  cim: normalized["cimelhelyezkedes"] || "",
+  dijazas: normalized["dijazas"] || "",
+  hozzaferesiBesorolas: normalized["elozeteshozzaferesibesorolas"] || "",
+  gps: normalized["gpskoordinata"] || "",
+  ellenorzesiMegjegyzes: normalized["ellenorzesimegjegyzes"] || ""
+};
     }).filter(item => item.nev);
 
     console.log(data.Solyazohelyek.length + " sólyázóhely betöltve");
