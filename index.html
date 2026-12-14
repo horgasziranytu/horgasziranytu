@@ -897,6 +897,7 @@ if (item.vizId === "V001") {
 }
 
 
+
 function render(items) {
   const box = document.getElementById("results");
   box.innerHTML = "";
@@ -912,106 +913,101 @@ function render(items) {
       box.appendChild(renderWaterCard(item));
       return;
     }
-if (current === "Csaliautomatak") {
-  const card = document.createElement("div");
-  card.className = "item";
 
-  const name = document.createElement("strong");
-  name.textContent = item.nev || "Névtelen automata";
-  card.appendChild(name);
+    if (current === "Csaliautomatak") {
+      const card = document.createElement("div");
+      card.className = "item";
 
-  const details = [
-    ["Település", item.telepules],
-    ["Pontos cím", item.cim],
-    ["Fizetési mód", item.fizetes],
-    ["Kínálat, megjegyzések", item.kinalat]
-  ];
+      const name = document.createElement("strong");
+      name.textContent = item.nev || "Névtelen automata";
+      card.appendChild(name);
 
-  details.forEach(([label, value]) => {
-    if (value) {
-      const p = document.createElement("p");
-      p.className = "info";
-      p.textContent = label + ": " + value;
-      card.appendChild(p);
+      const details = [
+        ["Település", item.telepules],
+        ["Pontos cím", item.cim],
+        ["Fizetési mód", item.fizetes],
+        ["Kínálat, megjegyzések", item.kinalat]
+      ];
+
+      details.forEach(([label, value]) => {
+        if (value) {
+          const p = document.createElement("p");
+          p.className = "info";
+          p.textContent = label + ": " + value;
+          card.appendChild(p);
+        }
+      });
+
+      box.appendChild(card);
+      return;
     }
-  });
 
-  box.appendChild(card);
-  return;
-}
+    if (current === "Horgaszboltok") {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const name = document.createElement("strong");
+      name.textContent = item.nev || "Névtelen horgászbolt";
+      card.appendChild(name);
+
+      const details = [
+        ["Település", item.varos],
+        ["Cím", item.cim],
+        ["Nyitvatartás", item.nyitvatartas],
+        ["Megjegyzés", item.megjegyzes]
+      ];
+
+      details.forEach(([label, value]) => {
+        if (value) {
+          const p = document.createElement("p");
+          p.className = "info";
+          p.textContent = label + ": " + value;
+          card.appendChild(p);
+        }
+      });
+
+      if (item.telefon) {
+        const p = document.createElement("p");
+        p.className = "info";
+
+        const link = document.createElement("a");
+        link.href = "tel:" + item.telefon.replace(/[^\d+]/g, "");
+        link.textContent = "Telefonszám: " + item.telefon;
+
+        p.appendChild(link);
+        card.appendChild(p);
+      }
+
+      if (item.weboldal) {
+        const p = document.createElement("p");
+        p.className = "info";
+
+        const link = document.createElement("a");
+        const url = item.weboldal.trim();
+
+        link.href = /^https?:\/\//i.test(url)
+          ? url
+          : "https://" + url;
+
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Weboldal megnyitása";
+
+        p.appendChild(link);
+        card.appendChild(p);
+      }
+
+      box.appendChild(card);
+      return;
+    }
+
     const card = document.createElement("div");
     card.className = "item";
 
     const name = document.createElement("strong");
     name.textContent = item.nev || "";
     card.appendChild(name);
-if (current === "Horgaszboltok") {
-  const card = document.createElement("div");
-  card.className = "item";
 
-  const name = document.createElement("strong");
-  name.textContent = item.nev || "Névtelen horgászbolt";
-  card.appendChild(name);
-
-  const details = [
-    ["Település", item.varos],
-    ["Cím", item.cim],
-    ["Nyitvatartás", item.nyitvatartas],
-    ["Megjegyzés", item.megjegyzes]
-  ];
-
-  details.forEach(([label, value]) => {
-    if (value) {
-      const p = document.createElement("p");
-      p.className = "info";
-      p.textContent = label + ": " + value;
-      card.appendChild(p);
-    }
-  });
-
-  if (item.telefon) {
-    const p = document.createElement("p");
-    p.className = "info";
-
-    const link = document.createElement("a");
-    link.href = "tel:" + item.telefon.replace(/[^\d+]/g, "");
-    link.textContent = "Telefonszám: " + item.telefon;
-
-    p.appendChild(link);
-    card.appendChild(p);
-  }
-
-  if (item.weboldal) {
-    const p = document.createElement("p");
-    p.className = "info";
-
-    const link = document.createElement("a");
-    const url = item.weboldal.trim();
-    link.href = /^https?:\/\//i.test(url) ? url : "https://" + url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Weboldal megnyitása";
-
-    p.appendChild(link);
-    card.appendChild(p);
-  }
-
-  box.appendChild(card);
-  return;
-}
-
-  details.forEach(([label, value]) => {
-    if (value) {
-      const p = document.createElement("p");
-      p.className = "info";
-      p.textContent = label + ": " + value;
-      card.appendChild(p);
-    }
-  });
-
-  box.appendChild(card);
-  return;
-}
     if (current === "Meretkorlatozasok") {
       if (item.tilalomKezdete || item.tilalomVege) {
         addDetail(
@@ -1048,7 +1044,6 @@ if (current === "Horgaszboltok") {
     box.appendChild(card);
   });
 }
-
 
 function filterItems() {
   const q = document.getElementById("search").value.toLowerCase();
