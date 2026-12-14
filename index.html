@@ -285,7 +285,49 @@ async function loadConnectionData() {
     console.error("Kapcsolati adatok betöltése sikertelen:", error);
   }
 }
+async function loadSolyazohelyek() {
+  try {
+    const response = await fetch(SOLYAZOHELYEK_CSV_URL);
 
+    if (!response.ok) {
+      throw new Error("Sólyázóhelyek CSV betöltési hiba: " + response.status);
+    }
+
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+
+    data.Solyazohelyek = rows.map(item => {
+      const normalized = normalizeRow(item);
+
+      return {
+        nev: normalized["solyazohely / kikoto neve"] || "",
+        vizterulet: normalized["vizterulet"] || "",
+        telepules: normalized["telepules"] || "",
+        cim: normalized["cim / elhelyezkedes"] || "",
+        dijazas: normalized["dijazas"] || "",
+        hozzaferesiBesorolas: normalized["elozetes hozzaferesi besorolas"] || "",
+        gps: normalized["gps-koordinata"] || "",
+        ellenorzesiMegjegyzes: normalized["ellenorzesi megjegyzes"] || ""
+      };
+    }).filter(item => item.nev);
+
+    console.log(data.Solyazohelyek.length + " sólyázóhely betöltve");
+
+    if (current === "Solyazohelyek") {
+      document.getElementById("status").textContent =
+        data.Solyazohelyek.length + " sólyázóhely betöltve";
+      filterItems();
+    }
+
+  } catch (error) {
+    console.error("Sólyázóhelyek betöltése sikertelen:", error);
+
+    if (current === "Solyazohelyek") {
+      document.getElementById("status").textContent =
+        "Nem sikerült betölteni a sólyázóhelyeket.";
+    }
+  }
+}
 function getConnectionForWater(item) {
   if (!item || !item.vizId) return null;
 
