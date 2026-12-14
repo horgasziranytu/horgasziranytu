@@ -628,6 +628,18 @@ function showPage(page, button) {
     status.textContent = data.Meretkorlatozasok.length
       ? data.Meretkorlatozasok.length + " halfaj betöltve"
       : loadingStatus[page];
+    } else if (page === "Horgaszboltok") {
+    status.textContent = data.Horgaszboltok.length
+      ? data.Horgaszboltok.length + " horgászbolt betöltve"
+      : loadingStatus[page];
+  } else if (page === "Solyazohelyek") {
+    status.textContent = data.Solyazohelyek.length
+      ? data.Solyazohelyek.length + " sólyázóhely betöltve"
+      : loadingStatus[page];
+  } else if (page === "Csaliautomatak") {
+    status.textContent = data.Csaliautomatak.length
+      ? data.Csaliautomatak.length + " csaliautomata betöltve"
+      : loadingStatus[page];
   } else {
     status.textContent = loadingStatus[page];
   }
