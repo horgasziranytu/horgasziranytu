@@ -1074,9 +1074,22 @@ function render(items) {
 function filterItems() {
   const q = document.getElementById("search").value.toLowerCase();
 
-  const filtered = data[current].filter(item =>
-    JSON.stringify(item).toLowerCase().includes(q)
-  );
+  const countyFilter = document.getElementById("countyFilter");
+const selectedCounty = current === "Horgaszboltok" && countyFilter
+  ? countyFilter.value
+  : "";
+
+const filtered = data[current].filter(item => {
+  const matchesSearch = JSON.stringify(item).toLowerCase().includes(q);
+
+  const itemCounty = (item.megjegyzes || "")
+    .replace(/^Vármegye:\s*/i, "")
+    .trim();
+
+  const matchesCounty = !selectedCounty || itemCounty === selectedCounty;
+
+  return matchesSearch && matchesCounty;
+});
 
   const status = document.getElementById("status");
 
