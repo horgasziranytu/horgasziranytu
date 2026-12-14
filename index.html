@@ -1144,7 +1144,36 @@ function renderShopMap(items) {
   shopMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
   setTimeout(() => shopMap.invalidateSize(), 100);
 }
+function filterItems() {
+  const searchInput = document.getElementById("search");
+  const countySelect = document.getElementById("countyFilter");
 
+  const search = searchInput ? searchInput.value.toLowerCase().trim() : "";
+  const county = countySelect ? countySelect.value : "";
+
+  let items = data[current] || [];
+
+  if (current === "Horgaszboltok") {
+    if (county) {
+      items = items.filter(item => {
+        const itemCounty = (item.megjegyzes || "")
+          .replace(/^Vármegye:\s*/i, "")
+          .trim();
+
+        return itemCounty === county;
+      });
+    }
+  }
+
+  if (search) {
+    items = items.filter(item =>
+      Object.values(item).join(" ").toLowerCase().includes(search)
+    );
+  }
+
+  render(items);
+  renderShopMap(items);
+}
 render(data[current]);
 loadWaterData();
 loadFishData();
