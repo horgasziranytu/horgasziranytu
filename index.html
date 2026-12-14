@@ -426,7 +426,7 @@ function populateCountyFilter() {
   const counties = [...new Set(
     data.Horgaszboltok
       .map(item => (item.megjegyzes || "")
-        .replace(/^Megye:\s*/i, "").trim())
+        .replace(/^Vármegye:\s*/i, "")
       .filter(Boolean)
   )].sort((a, b) => a.localeCompare(b, "hu"));
 
