@@ -760,19 +760,19 @@ if (item.vizId === "V001") {
   return card;
 }
 
+
 function render(items) {
   const box = document.getElementById("results");
   box.innerHTML = "";
 
-      if (current === "Solyazohelyek") {
+  items.forEach(item => {
+
+    if (current === "Solyazohelyek") {
       box.appendChild(renderSolyazohelyCard(item));
       return;
     }
 
     if (current === "Vizteruletek") {
-      box.appendChild(renderWaterCard(item));
-      return;
-    }
       box.appendChild(renderWaterCard(item));
       return;
     }
@@ -785,12 +785,12 @@ function render(items) {
     card.appendChild(name);
 
     if (current === "Meretkorlatozasok") {
-
       if (item.tilalomKezdete || item.tilalomVege) {
         addDetail(
           card,
           "Tilalmi időszak",
-          (item.tilalomKezdete || "—") + " – " + (item.tilalomVege || "—")
+          (item.tilalomKezdete || "—") + " – " +
+          (item.tilalomVege || "—")
         );
       }
 
@@ -820,6 +820,7 @@ function render(items) {
     box.appendChild(card);
   });
 }
+
 
 function filterItems() {
   const q = document.getElementById("search").value.toLowerCase();
