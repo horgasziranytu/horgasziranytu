@@ -403,7 +403,7 @@ console.log("SÓLYÁZÓHELY CSV oszlopnevek:", Object.keys(rows[0] || {}));
     }).filter(item => item.nev);
 
     console.log(data.Horgaszboltok.length + " horgászbolt betöltve");
-
+populateCountyFilter();
     if (current === "Horgaszboltok") {
       filterItems();
     }
