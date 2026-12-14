@@ -1078,7 +1078,65 @@ function render(items) {
     box.appendChild(card);
   });
 }
+let shopMap = null;
+let shopMarkers = [];
 
+function renderShopMap(items) {
+  const mapElement = document.getElementById("shopMap");
+  if (!mapElement) return;
+
+  if (current !== "Horgaszboltok") {
+    mapElement.style.display = "none";
+    return;
+  }
+
+  const mappedItems = items.filter(item =>
+    Number.isFinite(Number(item.szelesseg)) &&
+    Number.isFinite(Number(item.hosszusag)) &&
+    item.szelesseg !== "" &&
+    item.hosszusag !== ""
+  );
+
+  if (mappedItems.length === 0) {
+    mapElement.style.display = "none";
+    return;
+  }
+
+  mapElement.style.display = "block";
+
+  if (!shopMap) {
+    shopMap = L.map("shopMap");
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(shopMap);
+  }
+
+  shopMarkers.forEach(marker => shopMap.removeLayer(marker));
+  shopMarkers = [];
+
+  mappedItems.forEach(item => {
+    const marker = L.marker([
+      Number(item.szelesseg),
+      Number(item.hosszusag)
+    ]).addTo(shopMap);
+
+    const popup = document.createElement("div");
+    popup.textContent = item.nev + " – " + item.cim;
+    marker.bindPopup(popup);
+
+    shopMarkers.push(marker);
+  });
+
+  const bounds = L.latLngBounds(
+    mappedItems.map(item => [
+      Number(item.szelesseg),
+      Number(item.hosszusag)
+    ])
+  );
+
+  shopMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+  setTimeout(() => shopMap.invalidateSize(), 100);
+}
 function filterItems() {
   const q = document.getElementById("search").value.toLowerCase();
 
