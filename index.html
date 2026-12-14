@@ -873,6 +873,13 @@ function filterItems() {
     JSON.stringify(item).toLowerCase().includes(q)
   );
 
+  const status = document.getElementById("status");
+
+  if (status) {
+    status.textContent =
+      filtered.length + " találat";
+  }
+
   render(filtered);
 }
 
