@@ -419,7 +419,26 @@ function getConnectionForWater(item) {
     connection.vizId === item.vizId.trim().toUpperCase()
   ) || null;
 }
+function populateCountyFilter() {
+  const select = document.getElementById("countyFilter");
+  if (!select) return;
 
+  const counties = [...new Set(
+    data.Horgaszboltok
+      .map(item => (item.megjegyzes || "")
+        .replace(/^Vármegye:\s*/i, "").trim())
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, "hu"));
+
+  select.innerHTML = '<option value="">Minden vármegye</option>';
+
+  counties.forEach(county => {
+    const option = document.createElement("option");
+    option.value = county;
+    option.textContent = county;
+    select.appendChild(option);
+  });
+}
 function parseCoordinates(value) {
   if (!value) return null;
 
