@@ -1092,11 +1092,11 @@ function renderShopMap(items) {
   }
 
   const mappedItems = items.filter(item =>
-    Number.isFinite(Number(item.szelesseg)) &&
-    Number.isFinite(Number(item.hosszusag)) &&
-    item.szelesseg !== "" &&
-    item.hosszusag !== ""
-  );
+  Number.isFinite(Number(String(item.szelesseg).replace(",", "."))) &&
+  Number.isFinite(Number(String(item.hosszusag).replace(",", "."))) &&
+  item.szelesseg !== "" &&
+  item.hosszusag !== ""
+);
 
   if (mappedItems.length === 0) {
     mapElement.style.display = "none";
