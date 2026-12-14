@@ -392,14 +392,16 @@ console.log("SÓLYÁZÓHELY CSV oszlopnevek:", Object.keys(rows[0] || {}));
       const normalized = normalizeRow(item);
 
       return {
-        nev: normalized["boltneve"] || "",
-        varos: normalized["varos"] || "",
-        cim: normalized["cim"] || "",
-        telefon: normalized["telefonszam"] || "",
-        weboldal: normalized["weboldal"] || "",
-        nyitvatartas: normalized["nyitvatartas"] || "",
-        megjegyzes: normalized["megjegyzes"] || ""
-      };
+  nev: normalized["boltneve"] || "",
+  varos: normalized["varos"] || "",
+  cim: normalized["cim"] || "",
+  telefon: normalized["telefonszam"] || "",
+  weboldal: normalized["weboldal"] || "",
+  nyitvatartas: normalized["nyitvatartas"] || "",
+  megjegyzes: normalized["megjegyzes"] || "",
+  szelesseg: normalized["szelesseg"] || "",
+  hosszusag: normalized["hosszusag"] || ""
+};
     }).filter(item => item.nev);
 
     console.log(data.Horgaszboltok.length + " horgászbolt betöltve");
