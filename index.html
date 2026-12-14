@@ -877,7 +877,10 @@ function filterItems() {
 
   if (status) {
     status.textContent =
-      filtered.length + " találat";
+      "Megjelenített rekordok: " + filtered.length + " db";
+    status.style.display = "block";
+    status.style.color = "#ffffff";
+    status.style.padding = "10px";
   }
 
   render(filtered);
