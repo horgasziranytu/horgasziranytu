@@ -861,7 +861,33 @@ function render(items) {
       box.appendChild(renderWaterCard(item));
       return;
     }
+if (current === "Csaliautomatak") {
+  const card = document.createElement("div");
+  card.className = "item";
 
+  const name = document.createElement("strong");
+  name.textContent = item.nev || "Névtelen automata";
+  card.appendChild(name);
+
+  const details = [
+    ["Település", item.telepules],
+    ["Pontos cím", item.cim],
+    ["Fizetési mód", item.fizetes],
+    ["Kínálat, megjegyzések", item.kinalat]
+  ];
+
+  details.forEach(([label, value]) => {
+    if (value) {
+      const p = document.createElement("p");
+      p.className = "info";
+      p.textContent = label + ": " + value;
+      card.appendChild(p);
+    }
+  });
+
+  box.appendChild(card);
+  return;
+}
     const card = document.createElement("div");
     card.className = "item";
 
