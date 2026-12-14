@@ -1082,6 +1082,7 @@ function render(items) {
 let shopMap = null;
 let shopMarkers = [];
 
+
 function renderShopMap(items) {
   const mapElement = document.getElementById("shopMap");
   if (!mapElement) return;
@@ -1091,12 +1092,17 @@ function renderShopMap(items) {
     return;
   }
 
-  const mappedItems = items.filter(item =>
-  Number.isFinite(Number(String(item.szelesseg).replace(",", "."))) &&
-  Number.isFinite(Number(String(item.hosszusag).replace(",", "."))) &&
-  item.szelesseg !== "" &&
-  item.hosszusag !== ""
-);
+  const mappedItems = items.filter(item => {
+    const lat = Number(String(item.szelesseg).replace(",", "."));
+    const lng = Number(String(item.hosszusag).replace(",", "."));
+
+    return item.szelesseg !== "" &&
+      item.hosszusag !== "" &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      lat >= -90 && lat <= 90 &&
+      lng >= -180 && lng <= 180;
+  });
 
   if (mappedItems.length === 0) {
     mapElement.style.display = "none";
@@ -1116,10 +1122,10 @@ function renderShopMap(items) {
   shopMarkers = [];
 
   mappedItems.forEach(item => {
-    const marker = L.marker([
-      Number(item.szelesseg),
-      Number(item.hosszusag)
-    ]).addTo(shopMap);
+    const lat = Number(String(item.szelesseg).replace(",", "."));
+    const lng = Number(String(item.hosszusag).replace(",", "."));
+
+    const marker = L.marker([lat, lng]).addTo(shopMap);
 
     const popup = document.createElement("div");
     popup.textContent = item.nev + " – " + item.cim;
@@ -1130,46 +1136,13 @@ function renderShopMap(items) {
 
   const bounds = L.latLngBounds(
     mappedItems.map(item => [
-      Number(item.szelesseg),
-      Number(item.hosszusag)
+      Number(String(item.szelesseg).replace(",", ".")),
+      Number(String(item.hosszusag).replace(",", "."))
     ])
   );
 
   shopMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
   setTimeout(() => shopMap.invalidateSize(), 100);
-}
-function filterItems() {
-  const q = document.getElementById("search").value.toLowerCase();
-
-  const countyFilter = document.getElementById("countyFilter");
-const selectedCounty = current === "Horgaszboltok" && countyFilter
-  ? countyFilter.value
-  : "";
-
-const filtered = data[current].filter(item => {
-  const matchesSearch = JSON.stringify(item).toLowerCase().includes(q);
-
-  const itemCounty = (item.megjegyzes || "")
-    .replace(/^Vármegye:\s*/i, "")
-    .trim();
-
-  const matchesCounty = !selectedCounty || itemCounty === selectedCounty;
-
-  return matchesSearch && matchesCounty;
-});
-
-  const status = document.getElementById("status");
-
-  if (status) {
-    status.textContent =
-      "Megjelenített rekordok: " + filtered.length + " db";
-    status.style.display = "block";
-    status.style.color = "#ffffff";
-    status.style.padding = "10px";
-  }
-
-  render(filtered);
-  renderShopMap(filtered);
 }
 
 render(data[current]);
