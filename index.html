@@ -1085,7 +1085,7 @@ const filtered = data[current].filter(item => {
   const matchesSearch = JSON.stringify(item).toLowerCase().includes(q);
 
   const itemCounty = (item.megjegyzes || "")
-    .replace(/^Megye:\s*/i, "")
+    .replace(/^Vármegye:\s*/i, "")
     .trim();
 
   const matchesCounty = !selectedCounty || itemCounty === selectedCounty;
