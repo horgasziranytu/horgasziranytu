@@ -334,6 +334,42 @@ console.log("SÓLYÁZÓHELY CSV oszlopnevek:", Object.keys(rows[0] || {}));
     }
   }
 }
+ async function loadCaliautomatak() {
+  try {
+    const response = await fetch(CSALIAUTOMATAK_CSV_URL);
+
+    if (!response.ok) {
+      throw new Error("Csaliautomaták CSV betöltési hiba: " + response.status);
+    }
+
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+
+    console.log("CSALIAUTOMATÁK CSV első sora:", rows[0]);
+    console.log("CSALIAUTOMATÁK oszlopnevek:", Object.keys(rows[0] || {}));
+
+    data.Caliautomatak = rows.map(item => {
+      const normalized = normalizeRow(item);
+
+      return {
+        telepules: normalized["telepules"] || "",
+        nev: normalized["automataneve"] || "",
+        cim: normalized["pontoscim"] || "",
+        fizetes: normalized["fizetesimod"] || "",
+        kinalat: normalized["kinalatmegjegyzes"] || ""
+      };
+    }).filter(item => item.nev);
+
+    console.log(data.Caliautomatak.length + " csaliautomata betöltve");
+
+    if (current === "Caliautomatak") {
+      filterItems();
+    }
+
+  } catch (error) {
+    console.error("Csaliautomaták betöltése sikertelen:", error);
+  }
+} 
 function getConnectionForWater(item) {
   if (!item || !item.vizId) return null;
 
