@@ -956,11 +956,49 @@ if (current === "Horgaszboltok") {
   const details = [
     ["Település", item.varos],
     ["Cím", item.cim],
-    ["Telefonszám", item.telefon],
-    ["Weboldal", item.weboldal],
     ["Nyitvatartás", item.nyitvatartas],
     ["Megjegyzés", item.megjegyzes]
   ];
+
+  details.forEach(([label, value]) => {
+    if (value) {
+      const p = document.createElement("p");
+      p.className = "info";
+      p.textContent = label + ": " + value;
+      card.appendChild(p);
+    }
+  });
+
+  if (item.telefon) {
+    const p = document.createElement("p");
+    p.className = "info";
+
+    const link = document.createElement("a");
+    link.href = "tel:" + item.telefon.replace(/[^\d+]/g, "");
+    link.textContent = "Telefonszám: " + item.telefon;
+
+    p.appendChild(link);
+    card.appendChild(p);
+  }
+
+  if (item.weboldal) {
+    const p = document.createElement("p");
+    p.className = "info";
+
+    const link = document.createElement("a");
+    const url = item.weboldal.trim();
+    link.href = /^https?:\/\//i.test(url) ? url : "https://" + url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Weboldal megnyitása";
+
+    p.appendChild(link);
+    card.appendChild(p);
+  }
+
+  box.appendChild(card);
+  return;
+}
 
   details.forEach(([label, value]) => {
     if (value) {
