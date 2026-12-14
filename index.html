@@ -54,6 +54,9 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 
 <h2 id="title">Vízterületek</h2>
 <input id="search" placeholder="🔎 Keresés..." oninput="filterItems()">
+  <select id="countyFilter" onchange="filterItems()" style="display:none; width:100%; padding:14px; border-radius:10px; margin:8px 0; font-size:16px;">
+  <option value="">Minden vármegye</option>
+</select>
 <div id="status" class="info">Adatok betöltése...</div>
 <div id="results"></div>
 </main>
@@ -617,7 +620,11 @@ function showPage(page, button) {
 
   document.getElementById("title").textContent = pageTitles[page];
   document.getElementById("search").value = "";
-
+const countyFilter = document.getElementById("countyFilter");
+if (countyFilter) {
+  countyFilter.style.display = page === "Horgaszboltok" ? "block" : "none";
+  countyFilter.value = "";
+}
   const status = document.getElementById("status");
 
   if (page === "Vizteruletek") {
