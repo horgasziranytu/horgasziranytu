@@ -982,7 +982,7 @@ function render(items) {
         ["Település", item.varos],
         ["Cím", item.cim],
         ["Nyitvatartás", item.nyitvatartas],
-        ["Megjegyzés", item.megjegyzes]
+        ["Megye", (item.megjegyzes || "").replace(/^Vármegye:\s*/i, "")]
       ];
 
       details.forEach(([label, value]) => {
