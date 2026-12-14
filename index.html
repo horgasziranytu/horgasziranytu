@@ -427,6 +427,8 @@ function populateCountyFilter() {
     data.Horgaszboltok
       .map(item => (item.megjegyzes || "")
         .replace(/^Vármegye:\s*/i, "")
+        .trim()
+      )
       .filter(Boolean)
   )].sort((a, b) => a.localeCompare(b, "hu"));
 
