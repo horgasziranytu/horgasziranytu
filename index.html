@@ -638,7 +638,8 @@ async function loadFishingWidget() {
       ${hourlyForecast.slice(0, 12).map(item => `
         <div style="flex:1;text-align:center;">
             <div style="
-            height:${item.activity * 13}px;
+            height:${item.activity * 10}px;
+            min-height:10px;
             background:${item.activity >= 4 ? '#55a66c' : item.activity === 3 ? '#8b9b70' : '#a9aaa0'};
             border-radius:4px 4px 0 0;
           "></div>
