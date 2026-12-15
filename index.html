@@ -1064,7 +1064,7 @@ function renderHorgaszszallasCard(item) {
     addDetail(card, "Horgászati lehetőség", item.horgaszhelyTipus);
   }
 
-  if (item.kepUrl) {
+  if (item.kepUrl && /^https:\/\//i.test(item.kepUrl.trim())) {
     const img = document.createElement("img");
     img.src = item.kepUrl;
     img.alt = item.nev || "Horgászszállás";
