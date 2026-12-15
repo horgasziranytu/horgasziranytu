@@ -1086,6 +1086,103 @@ function loadWaterLevel(panel) {
 
   return card;
 }
+  function openAccommodationDetails(item) {
+  const modal = document.getElementById("accommodationModal");
+
+  modal.innerHTML = "";
+  modal.style.display = "block";
+
+  const content = document.createElement("div");
+  content.className = "item";
+  content.style.maxWidth = "800px";
+  content.style.margin = "20px auto";
+  content.style.padding = "20px";
+
+  const close = document.createElement("button");
+  close.textContent = "✕ Bezárás";
+  close.onclick = () => {
+    modal.style.display = "none";
+  };
+  content.appendChild(close);
+
+  const title = document.createElement("h2");
+  title.textContent = item.nev || "Horgászszállás";
+  content.appendChild(title);
+
+  const location = document.createElement("p");
+  location.className = "info";
+  location.textContent = [
+    item.telepules,
+    item.megye,
+    item.kozeliViz
+  ].filter(Boolean).join(" • ");
+  content.appendChild(location);
+
+  if (item.kepUrl && /^https:\/\//i.test(item.kepUrl.trim())) {
+    const img = document.createElement("img");
+    img.src = item.kepUrl.trim();
+    img.alt = item.nev || "Horgászszállás";
+    img.style.width = "100%";
+    img.style.maxHeight = "400px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "12px";
+    content.appendChild(img);
+  }
+
+  if (item.leiras) {
+    addDetail(content, "A szállás bemutatása", item.leiras);
+  }
+
+  if (item.horgaszhelyTipus) {
+    addDetail(content, "Horgászati lehetőség", item.horgaszhelyTipus);
+  }
+
+  if (item.kapcsolat) {
+    addDetail(content, "Kapcsolat", item.kapcsolat);
+  }
+
+  if (item.horgaszatForrasa && /^https:\/\//i.test(item.horgaszatForrasa.trim())) {
+    const source = document.createElement("a");
+    source.href = item.horgaszatForrasa.trim();
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "Horgászati információk";
+    source.style.display = "block";
+    content.appendChild(source);
+  }
+
+  if (item.latitude && item.longitude) {
+    const map = document.createElement("a");
+    map.href = "https://www.google.com/maps?q=" +
+      encodeURIComponent(item.latitude + "," + item.longitude);
+    map.target = "_blank";
+    map.rel = "noopener noreferrer";
+    map.textContent = "📍 Megtekintés a térképen";
+    map.style.display = "block";
+    map.style.marginTop = "15px";
+    content.appendChild(map);
+  }
+
+  if (item.foglalasiLink && /^https:\/\//i.test(item.foglalasiLink.trim())) {
+    const booking = document.createElement("a");
+    booking.href = item.foglalasiLink.trim();
+    booking.target = "_blank";
+    booking.rel = "noopener noreferrer sponsored";
+    booking.textContent = "Szállás megtekintése és foglalása";
+    booking.style.display = "inline-block";
+    booking.style.marginTop = "20px";
+    booking.style.padding = "12px 20px";
+    booking.style.background = "#286341";
+    booking.style.color = "#ffffff";
+    booking.style.borderRadius = "8px";
+    booking.style.textDecoration = "none";
+    booking.style.fontWeight = "bold";
+    content.appendChild(booking);
+  }
+
+  modal.appendChild(content);
+  modal.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 function renderHorgaszszallasCard(item) {
   const card = document.createElement("div");
   card.className = "item";
