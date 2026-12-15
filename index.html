@@ -1028,6 +1028,60 @@ function loadWaterLevel(panel) {
 
   return card;
 }
+function renderHorgaszszallasCard(item) {
+  const card = document.createElement("div");
+  card.className = "item";
+
+  const name = document.createElement("strong");
+  name.textContent = item.nev || "Névtelen horgászszállás";
+  card.appendChild(name);
+
+  const info = document.createElement("p");
+  info.className = "info";
+
+  const parts = [
+    item.telepules,
+    item.megye,
+    item.kozeliViz
+  ].filter(Boolean);
+
+  info.textContent = parts.join(" • ");
+  card.appendChild(info);
+
+  if (item.leiras) {
+    addDetail(card, "Leírás", item.leiras);
+  }
+
+  if (item.horgaszhelyTipus) {
+    addDetail(card, "Horgászati lehetőség", item.horgaszhelyTipus);
+  }
+
+  if (item.kepUrl) {
+    const img = document.createElement("img");
+    img.src = item.kepUrl;
+    img.alt = item.nev || "Horgászszállás";
+    img.style.width = "100%";
+    img.style.borderRadius = "10px";
+    img.style.marginTop = "10px";
+    img.loading = "lazy";
+    card.appendChild(img);
+  }
+
+  if (item.kapcsolat) {
+    addDetail(card, "Kapcsolat", item.kapcsolat);
+  }
+
+  if (item.foglalasiLink) {
+    const link = document.createElement("a");
+    link.href = item.foglalasiLink;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Szállás megtekintése és foglalása";
+    card.appendChild(link);
+  }
+
+  return card;
+}
 function renderWaterCard(item) {
   const card = document.createElement("div");
   card.className = "item";
