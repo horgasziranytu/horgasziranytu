@@ -565,7 +565,7 @@ async function loadFishingWidget() {
       const temp = hourly.temperature_2m[i];
       const windSpeed = hourly.wind_speed_10m[i];
       const precipitation = hourly.precipitation[i];
-      const pressure = hourly.pressure_msl[i];
+      const pressure = hourly.pressure_msl?.[i] ?? current.pressure_msl;
 
       if (temp >= 10 && temp <= 24) activity++;
       if (windSpeed >= 5 && windSpeed <= 20) activity++;
