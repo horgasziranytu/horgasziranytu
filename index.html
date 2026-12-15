@@ -487,7 +487,6 @@ function populateCountyFilter() {
   "https://api.open-meteo.com/v1/forecast?latitude=46.5&longitude=18.0&current=temperature_2m,pressure_msl,wind_speed_10m,precipitation,weather_code&hourly=pressure_msl&daily=sunrise,sunset,uv_index_max,precipitation_probability_max,weather_code&timezone=Europe%2FBudapest&forecast_days=7";
 async function loadFishingWidget() {
   const box = document.getElementById("fishingIndex");
-  console.log("Horgászati widget betöltése elindult");
   if (!box) return;
 
   try {
@@ -495,26 +494,53 @@ async function loadFishingWidget() {
     if (!response.ok) throw new Error("Időjárási adat nem érhető el");
 
     const result = await response.json();
-
     const current = result.current;
     const hourly = result.hourly;
 
+    const timeIndex = hourly.time.indexOf(current.time);
+    const pastIndex = Math.max(0, timeIndex - 3);
+
+    const pressureBefore = hourly.pressure_msl[pastIndex];
     const pressureNow = current.pressure_msl;
-    const pressureBefore = hourly.pressure_msl[0];
-    const pressureLater = hourly.pressure_msl[3];
+    const pressureChange = pressureNow - pressureBefore;
 
     let trend = "Stagnáló légnyomás";
 
-    if (pressureLater > pressureBefore + 0.8) {
+    if (pressureChange > 1) {
       trend = "Emelkedő légnyomás";
-    } else if (pressureLater < pressureBefore - 0.8) {
+    } else if (pressureChange < -1) {
       trend = "Csökkenő légnyomás";
     }
 
-    box.innerHTML =
-      current.temperature_2m + " °C • " +
-      pressureNow + " hPa<br>" +
-      trend;
+    let score = 3;
+    const temperature = current.temperature_2m;
+    const wind = current.wind_speed_10m;
+    const rain = current.precipitation;
+
+    if (temperature >= 10 && temperature <= 24) score++;
+    if (wind >= 5 && wind <= 20) score++;
+    if (wind > 30) score--;
+    if (rain > 1) score--;
+    if (pressureChange > 1) score++;
+    if (pressureChange < -1) score--;
+
+    score = Math.max(1, Math.min(5, score));
+
+    const labels = [
+      "",
+      "Kedvezőtlen kapási esély",
+      "Gyenge kapási esély",
+      "Közepes kapási esély",
+      "Jó kapási esély",
+      "Nagyon kedvező körülmények"
+    ];
+
+    box.innerHTML = `
+      <div>${temperature} °C • ${pressureNow} hPa</div>
+      <div>${trend}</div>
+      <div style="font-size:21px;margin-top:5px">${"🐟".repeat(score)}</div>
+      <div>${score}/5 – ${labels[score]}</div>
+    `;
 
   } catch (error) {
     console.error("Horgászati widget hiba:", error);
