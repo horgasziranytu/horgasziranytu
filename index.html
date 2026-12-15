@@ -866,7 +866,10 @@ function showPage(page, button) {
   document.getElementById("search").value = "";
 const countyFilter = document.getElementById("countyFilter");
 if (countyFilter) {
-  countyFilter.style.display = page === "Horgaszboltok" ? "block" : "none";
+  countyFilter.style.display =
+  (page === "Horgaszboltok" || page === "Horgaszszallasok")
+    ? "block"
+    : "none";
   countyFilter.value = "";
 }
   const status = document.getElementById("status");
