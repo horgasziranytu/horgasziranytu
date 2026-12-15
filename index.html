@@ -300,6 +300,7 @@ async function loadFishData() {
     if (!response.ok) throw new Error("CSV betöltési hiba: " + response.status);
 
     const csv = await response.text();
+    console.log("SZÁLLÁS CSV NYERS ADAT:", csv);
     const rows = parseCSV(csv);
 
     data.Meretkorlatozasok = rows.map(item => {
