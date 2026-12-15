@@ -1670,13 +1670,12 @@ if (current === "Horgaszszallasok") {
     );
   }
 
-  if (water) {
+    if (water) {
     items = items.filter(item =>
       (item.kozeliViz || "").trim().toLocaleLowerCase("hu") ===
       water.toLocaleLowerCase("hu")
     );
   }
-}
 
   if (search) {
     items = items.filter(item =>
