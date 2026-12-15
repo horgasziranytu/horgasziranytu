@@ -288,10 +288,9 @@ async function loadHorgaszszallasok() {
         horgaszatForrasa: normalized["horgaszatforrasa"] || "",
         ellenorzes: normalized["ellenorzes"] || ""
       };
-    }).filter(item =>
+   }).filter(item =>
   item.nev &&
-  item.aktiv.toUpperCase() === "IGEN" &&
-  item.ellenorzes.toUpperCase() !== "TESZT"
+  item.aktiv.toUpperCase() === "IGEN"
 );
 
     console.log("Horgászszállások betöltve:", data.Horgaszszallasok.length);
