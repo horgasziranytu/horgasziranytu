@@ -1123,18 +1123,29 @@ function addWaterLink(container, label, value) {
     console.warn("Érvénytelen hivatkozás:", value);
   }
 }
-function loadWaterLevel(panel) {
-  if (panel.dataset.loading === "true" ||
-      panel.dataset.loaded === "true") return;
+function loadWaterLevel(panel, merceAzonosito, merceNev) {
+  if (
+    panel.dataset.loading === "true" ||
+    panel.dataset.loaded === "true"
+  ) return;
+
+  if (!merceAzonosito) {
+    panel.textContent = "Nincs megadva mérőállomás.";
+    return;
+  }
 
   panel.dataset.loading = "true";
-  panel.textContent = "🌊 Aktuális balatoni vízállás lekérése...";
+  panel.textContent = "🌊 " + (merceNev || "Vízállás") +
+    " adatainak lekérése...";
 
-  window.waterLevelCallback = function(result) {
+  const callbackName =
+    "waterLevelCallback_" + Math.random().toString(36).substring(2);
+
+  window[callbackName] = function(result) {
     panel.innerHTML = "";
 
     const heading = document.createElement("h3");
-    heading.textContent = "🌊 Balaton aktuális vízállása";
+    heading.textContent = "🌊 " + (merceNev || "Aktuális vízállás");
     panel.appendChild(heading);
 
     const message = document.createElement("p");
@@ -1149,15 +1160,20 @@ function loadWaterLevel(panel) {
 
     panel.appendChild(message);
     panel.dataset.loading = "false";
+
+    delete window[callbackName];
   };
 
   const script = document.createElement("script");
+
   script.src = WATER_LEVEL_API_URL +
-    "?action=waterlevel&callback=waterLevelCallback";
+    "?action=waterlevel&callback=" + callbackName +
+    "&merce=" + encodeURIComponent(merceAzonosito);
 
   script.onerror = function() {
     panel.textContent = "A vízállásadat most nem érhető el.";
     panel.dataset.loading = "false";
+    delete window[callbackName];
   };
 
   document.body.appendChild(script);
