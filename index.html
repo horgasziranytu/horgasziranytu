@@ -483,7 +483,44 @@ function populateCountyFilter() {
     select.appendChild(option);
   });
 }
-function parseCoordinates(value) {
+  const FISHING_WEATHER_URL =
+  "https://api.open-meteo.com/v1/forecast?latitude=46.5&longitude=18.0&current=temperature_2m,pressure_msl,wind_speed_10m,precipitation,weather_code&hourly=pressure_msl&daily=sunrise,sunset,uv_index_max,precipitation_probability_max,weather_code&timezone=Europe%2FBudapest&forecast_days=7";
+async function loadFishingWidget() {
+  const box = document.getElementById("fishingIndex");
+  if (!box) return;
+
+  try {
+    const response = await fetch(FISHING_WEATHER_URL);
+    if (!response.ok) throw new Error("Időjárási adat nem érhető el");
+
+    const result = await response.json();
+
+    const current = result.current;
+    const hourly = result.hourly;
+
+    const pressureNow = current.pressure_msl;
+    const pressureBefore = hourly.pressure_msl[0];
+    const pressureLater = hourly.pressure_msl[3];
+
+    let trend = "Stagnáló légnyomás";
+
+    if (pressureLater > pressureBefore + 0.8) {
+      trend = "Emelkedő légnyomás";
+    } else if (pressureLater < pressureBefore - 0.8) {
+      trend = "Csökkenő légnyomás";
+    }
+
+    box.innerHTML =
+      current.temperature_2m + " °C • " +
+      pressureNow + " hPa<br>" +
+      trend;
+
+  } catch (error) {
+    console.error("Horgászati widget hiba:", error);
+    box.textContent = "Az adatok most nem érhetők el.";
+  }
+}
+  function parseCoordinates(value) {
   if (!value) return null;
 
   const matches = String(value).match(/-?\d+(?:[.,]\d+)?/g);
