@@ -1429,11 +1429,17 @@ function renderWaterCard(item) {
   details.appendChild(links);
 
   const connection = getConnectionForWater(item);
-if (item.vizId === "V001") {
+
+if (connection && connection.vizallasMerceAzonosito) {
   const waterLevelPanel = document.createElement("div");
   waterLevelPanel.className = "weather-panel";
   details.appendChild(waterLevelPanel);
-  loadWaterLevel(waterLevelPanel);
+
+  loadWaterLevel(
+    waterLevelPanel,
+    connection.vizallasMerceAzonosito,
+    connection.vizallasMerce
+  );
 }
   const weatherPanel = document.createElement("div");
   weatherPanel.className = "weather-panel";
