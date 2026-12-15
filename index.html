@@ -1063,7 +1063,17 @@ function renderHorgaszszallasCard(item) {
   if (item.horgaszhelyTipus) {
     addDetail(card, "Horgászati lehetőség", item.horgaszhelyTipus);
   }
+if (item.latitude && item.longitude) {
+  const mapLink = document.createElement("a");
+  mapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(item.latitude + "," + item.longitude)}`;
+  mapLink.target = "_blank";
+  mapLink.rel = "noopener noreferrer";
+  mapLink.textContent = "📍 Szállás megtekintése a térképen";
+  mapLink.style.display = "block";
+  mapLink.style.marginTop = "10px";
 
+  card.appendChild(mapLink);
+}
   if (item.kepUrl && /^https:\/\//i.test(item.kepUrl.trim())) {
     const img = document.createElement("img");
     img.src = item.kepUrl;
