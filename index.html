@@ -1076,13 +1076,23 @@ function renderHorgaszszallasCard(item) {
   }
 
   if (item.foglalasiLink) {
-    const link = document.createElement("a");
-    link.href = item.foglalasiLink;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Szállás megtekintése és foglalása";
-    card.appendChild(link);
-  }
+  const link = document.createElement("a");
+  link.href = item.foglalasiLink;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer sponsored";
+  link.textContent = "Szállás megtekintése és foglalása";
+
+  link.style.display = "inline-block";
+  link.style.marginTop = "12px";
+  link.style.padding = "10px 16px";
+  link.style.background = "#286341";
+  link.style.color = "#ffffff";
+  link.style.borderRadius = "8px";
+  link.style.textDecoration = "none";
+  link.style.fontWeight = "bold";
+
+  card.appendChild(link);
+}
 
   return card;
 }
