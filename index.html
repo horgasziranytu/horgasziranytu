@@ -1511,10 +1511,20 @@ function filterItems() {
 }
 
 if (current === "Horgaszszallasok") {
+  const waterSelect = document.getElementById("waterFilter");
+  const water = waterSelect ? waterSelect.value : "";
+
   if (county) {
     items = items.filter(item =>
       (item.megye || "").trim().toLocaleLowerCase("hu") ===
       county.toLocaleLowerCase("hu")
+    );
+  }
+
+  if (water) {
+    items = items.filter(item =>
+      (item.kozeliViz || "").trim().toLocaleLowerCase("hu") ===
+      water.toLocaleLowerCase("hu")
     );
   }
 }
