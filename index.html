@@ -252,7 +252,46 @@ async function loadWaterData() {
     }
   }
 }
+async function loadHorgaszszallasok() {
+  try {
+    const response = await fetch(HORGASZSZALLASOK_CSV_URL);
 
+    if (!response.ok) {
+      throw new Error("Szállás CSV betöltési hiba: " + response.status);
+    }
+
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+
+    data.Horgaszszallasok = rows.map(item => {
+      const normalized = normalizeRow(item);
+
+      return {
+        id: normalized["szallasid"] || "",
+        nev: normalized["nev"] || "",
+        megye: normalized["megye"] || "",
+        telepules: normalized["telepules"] || "",
+        kozeliViz: normalized["kozeliviz"] || "",
+        kapcsolat: normalized["kapcsolat"] || "",
+        cim: normalized["cim"] || "",
+        leiras: normalized["leiras"] || "",
+        kepUrl: normalized["kepurl"] || "",
+        foglalasiLink: normalized["foglalasilink"] || "",
+        latitude: normalized["latitude"] || "",
+        longitude: normalized["longitude"] || "",
+        aktiv: normalized["aktiv"] || "",
+        horgaszhelyTipus: normalized["horgaszhelytipus"] || "",
+        horgaszatForrasa: normalized["horgaszatforrasa"] || "",
+        ellenorzes: normalized["ellenorzes"] || ""
+      };
+    }).filter(item => item.nev);
+
+    console.log("Horgászszállások betöltve:", data.Horgaszszallasok.length);
+
+  } catch (error) {
+    console.error("Horgászszállások betöltése sikertelen:", error);
+  }
+}
 async function loadFishData() {
   try {
     const response = await fetch(HALFAJ_CSV_URL);
