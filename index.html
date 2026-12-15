@@ -584,7 +584,7 @@ async function loadFishingWidget() {
     const timeIndex = hourly.time.indexOf(current.time);
     const pastIndex = Math.max(0, timeIndex - 3);
 
-    const pressureBefore = hourly.pressure_msl[pastIndex];
+    const pressureBefore = hourly.pressure_msl?.[pastIndex] ?? current.pressure_msl;
     const pressureNow = current.pressure_msl;
     const pressureChange = pressureNow - pressureBefore;
 
