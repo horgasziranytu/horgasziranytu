@@ -217,7 +217,8 @@ async function loadWaterData() {
 
     const csv = await response.text();
     const rows = parseCSV(csv);
-
+    console.log("Szállás CSV első rekord:", rows[0]);
+console.log("Szállás CSV feldolgozott adatok:", normalizeRow(rows[0]));
     data.Vizteruletek = rows.map(item => {
       const normalized = normalizeRow(item);
 
