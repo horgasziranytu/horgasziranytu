@@ -868,6 +868,8 @@ function showPage(page, button) {
   document.getElementById("title").textContent = pageTitles[page];
   document.getElementById("search").value = "";
 const countyFilter = document.getElementById("countyFilter");
+const waterFilter = document.getElementById("waterFilter");
+
 if (countyFilter) {
   countyFilter.style.display =
     (page === "Horgaszboltok" || page === "Horgaszszallasok")
@@ -890,6 +892,30 @@ if (countyFilter) {
       option.value = county;
       option.textContent = county;
       countyFilter.appendChild(option);
+    });
+  }
+}
+
+if (waterFilter) {
+  waterFilter.style.display =
+    page === "Horgaszszallasok" ? "block" : "none";
+
+  waterFilter.value = "";
+
+  if (page === "Horgaszszallasok") {
+    waterFilter.innerHTML = '<option value="">Minden horgászvíz</option>';
+
+    const waters = [...new Set(
+      (data.Horgaszszallasok || [])
+        .map(item => (item.kozeliViz || "").trim())
+        .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b, "hu"));
+
+    waters.forEach(water => {
+      const option = document.createElement("option");
+      option.value = water;
+      option.textContent = water;
+      waterFilter.appendChild(option);
     });
   }
 }
