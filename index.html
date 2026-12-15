@@ -1484,16 +1484,32 @@ function renderShopMap(items) {
 
     const popup = document.createElement("div");
 
-    if (isAccommodation) {
-      popup.textContent = item.nev + " – " +
-        item.telepules + " – " + item.kozeliViz;
-    } else {
-      popup.textContent = item.nev + " – " + item.cim;
-    }
+if (isAccommodation) {
+  const name = document.createElement("strong");
+  name.textContent = item.nev || "Horgászszállás";
+  popup.appendChild(name);
 
-    marker.bindPopup(popup);
-    shopMarkers.push(marker);
-  });
+  const info = document.createElement("p");
+  info.textContent = (item.telepules || "") + " – " +
+    (item.kozeliViz || "");
+  popup.appendChild(info);
+
+  if (item.foglalasiLink &&
+      /^https:\/\//i.test(item.foglalasiLink.trim())) {
+    const link = document.createElement("a");
+    link.href = item.foglalasiLink.trim();
+    link.target = "_blank";
+    link.rel = "noopener noreferrer sponsored";
+    link.textContent = "Szállás megtekintése és foglalása";
+
+    popup.appendChild(link);
+  }
+} else {
+  popup.textContent = item.nev + " – " + item.cim;
+}
+
+marker.bindPopup(popup);
+shopMarkers.push(marker);
 
   const bounds = L.latLngBounds(
     mappedItems.map(item => {
