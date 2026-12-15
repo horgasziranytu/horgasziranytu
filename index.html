@@ -620,37 +620,92 @@ async function loadFishingWidget() {
     ];
 
    box.innerHTML = `
-  <div style="display:flex;align-items:flex-end;gap:4px;height:75px;margin-top:8px;width:100%;">
-    <span>${temperature} °C</span>
-    <span>${pressureNow} hPa</span>
-    <span style="font-size:18px;">${"🐟".repeat(score)}</span>
-    <span><strong>${score}/5</strong></span>
-  </div>
+  <div style="
+    display:grid;
+    grid-template-columns: minmax(125px, 0.8fr) minmax(0, 1.5fr);
+    gap:14px;
+    align-items:center;
+    width:100%;
+  ">
 
-  <div style="font-size:11px;margin-top:3px;">
-    ${trend} · ${labels[score]}
-  </div>
+    <!-- BAL OLDAL: AKTUÁLIS ADATOK -->
+    <div style="text-align:center;min-width:0;">
 
-  <div style="margin-top:14px;text-align:left;">
-    <strong style="font-size:13px;">Óránkénti kapási előrejelzés</strong>
+      <div style="
+        display:flex;
+        justify-content:center;
+        gap:10px;
+        white-space:nowrap;
+        font-size:12px;
+      ">
+        <span>${temperature} °C</span>
+        <span>${pressureNow} hPa</span>
+      </div>
 
-    <div style="display:flex;align-items:end;gap:4px;height:60px;margin-top:8px;">
-      ${hourlyForecast.slice(0, 12).map(item => `
-        <div style="flex:1;text-align:center;">
+      <div style="font-size:19px;margin-top:8px;">
+        ${"🐟".repeat(score)}
+      </div>
+
+      <div style="font-size:13px;font-weight:bold;">
+        ${score}/5
+      </div>
+
+      <div style="font-size:10px;margin-top:5px;">
+        ${trend}
+      </div>
+
+      <div style="font-size:10px;margin-top:3px;color:#aaa;">
+        ${labels[score]}
+      </div>
+
+    </div>
+
+    <!-- JOBB OLDAL: ÓRÁNKÉNTI GRAFIKON -->
+    <div style="min-width:0;">
+
+      <div style="font-size:12px;font-weight:bold;text-align:center;margin-bottom:8px;">
+        Óránkénti kapási esély
+      </div>
+
+      <div style="
+        display:flex;
+        align-items:flex-end;
+        gap:3px;
+        height:75px;
+        width:100%;
+      ">
+
+        ${hourlyForecast.slice(0, 12).map(item => `
+          <div style="
+            flex:1;
+            min-width:0;
+            text-align:center;
+            display:flex;
+            flex-direction:column;
+            justify-content:flex-end;
+            height:100%;
+          ">
+
             <div style="
-            height:${item.activity * 10}px;
-            min-height:10px;
-            background:${item.activity >= 4 ? '#55a66c' : item.activity === 3 ? '#8b9b70' : '#a9aaa0'};
-            border-radius:4px 4px 0 0;
-          "></div>
-          <div style="font-size:9px;margin-top:4px;">${String(item.hour).padStart(2, "0")}</div>
-        </div>
-      `).join("")}
-    </div>
+              height:${item.activity * 10}px;
+              min-height:10px;
+              background:${item.activity >= 4 ? '#55a66c' : item.activity === 3 ? '#8b9b70' : '#a9aaa0'};
+              border-radius:4px 4px 0 0;
+            "></div>
 
-    <div style="font-size:10px;margin-top:5px;color:#aaa;">
-      A következő 12 óra becsült kapási aktivitása (1–5).
+            <div style="font-size:9px;margin-top:4px;">
+              ${String(item.hour).padStart(2, "0")}
+            </div>
+
+          </div>
+        `).join("")}
+
+      </div>
     </div>
+  </div>
+
+  <div style="font-size:10px;color:#aaa;text-align:center;margin-top:8px;">
+    Következő 12 óra · Becsült kapási aktivitás (1–5)
   </div>
 `;
 
