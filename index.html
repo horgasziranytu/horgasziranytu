@@ -867,10 +867,28 @@ function showPage(page, button) {
 const countyFilter = document.getElementById("countyFilter");
 if (countyFilter) {
   countyFilter.style.display =
-  (page === "Horgaszboltok" || page === "Horgaszszallasok")
-    ? "block"
-    : "none";
+    (page === "Horgaszboltok" || page === "Horgaszszallasok")
+      ? "block"
+      : "none";
+
   countyFilter.value = "";
+
+  if (page === "Horgaszszallasok") {
+    countyFilter.innerHTML = '<option value="">Minden megye</option>';
+
+    const counties = [...new Set(
+      (data.Horgaszszallasok || [])
+        .map(item => (item.megye || "").trim())
+        .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b, "hu"));
+
+    counties.forEach(county => {
+      const option = document.createElement("option");
+      option.value = county;
+      option.textContent = county;
+      countyFilter.appendChild(option);
+    });
+  }
 }
   const status = document.getElementById("status");
 
