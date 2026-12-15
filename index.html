@@ -290,7 +290,7 @@ async function loadHorgaszszallasok() {
       };
    }).filter(item =>
   item.nev &&
-  item.aktiv.toUpperCase() === "IGEN"
+  String(item.aktiv || "").trim().toUpperCase() === "IGEN"
 );
 
     console.log("Horgászszállások betöltve:", data.Horgaszszallasok.length);
