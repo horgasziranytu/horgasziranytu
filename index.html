@@ -264,6 +264,8 @@ async function loadHorgaszszallasok() {
 
     const csv = await response.text();
     const rows = parseCSV(csv);
+    console.log("SZÁLLÁS CSV ELSŐ REKORD:", rows[0]);
+    console.log("SZÁLLÁS CSV FEJLÉCEK:", Object.keys(rows[0] || {}));
 
     data.Horgaszszallasok = rows.map(item => {
       const normalized = normalizeRow(item);
