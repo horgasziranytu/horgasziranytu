@@ -688,14 +688,14 @@ async function loadFishingWidget() {
       <div style="
         display:flex;
         align-items:flex-end;
-        gap:2px;
+        gap:4px;
         height:55px;
         width:100%;
       ">
 
         ${hourlyForecast.slice(0, 12).map(item => `
           <div style="
-            flex:1;
+            flex:0 0 5px;
             min-width:0;
             text-align:center;
             display:flex;
@@ -718,11 +718,11 @@ async function loadFishingWidget() {
 
       </div>
     </div>
+          <div style="font-size:9px;color:#aaa;text-align:center;margin-top:5px;">
+        Következő 12 óra · Becsült kapási aktivitás (1–5)
+      </div>
   </div>
-
-  <div style="font-size:9px;color:#aaa;text-align:center;margin-top:5px;">
-    Következő 12 óra · Becsült kapási aktivitás (1–5)
-  </div>
+  
 `;
 
   } catch (error) {
