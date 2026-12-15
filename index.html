@@ -554,7 +554,33 @@ async function loadFishingWidget() {
     const result = await response.json();
     const current = result.current;
     const hourly = result.hourly;
+        const hourlyForecast = [];
 
+    for (let i = 0; i < hourly.time.length; i++) {
+      const hour = new Date(hourly.time[i]).getHours();
+
+      if (hourly.time[i] < current.time) continue;
+
+      let activity = 3;
+      const temp = hourly.temperature_2m[i];
+      const windSpeed = hourly.wind_speed_10m[i];
+      const precipitation = hourly.precipitation[i];
+      const pressure = hourly.pressure_msl[i];
+
+      if (temp >= 10 && temp <= 24) activity++;
+      if (windSpeed >= 5 && windSpeed <= 20) activity++;
+      if (windSpeed > 30) activity--;
+      if (precipitation > 1) activity--;
+      if (pressure > current.pressure_msl + 1) activity++;
+
+      activity = Math.max(1, Math.min(5, activity));
+
+      hourlyForecast.push({
+        hour,
+        activity
+      });
+    }
+    
     const timeIndex = hourly.time.indexOf(current.time);
     const pastIndex = Math.max(0, timeIndex - 3);
 
@@ -600,7 +626,32 @@ async function loadFishingWidget() {
     <span style="font-size:18px;">${"🐟".repeat(score)}</span>
     <span><strong>${score}/5</strong></span>
   </div>
-  <div style="font-size:11px;margin-top:3px;">${trend} · ${labels[score]}</div>
+
+  <div style="font-size:11px;margin-top:3px;">
+    ${trend} · ${labels[score]}
+  </div>
+
+  <div style="margin-top:14px;text-align:left;">
+    <strong style="font-size:13px;">Óránkénti kapási előrejelzés</strong>
+
+    <div style="display:flex;align-items:end;gap:4px;height:85px;margin-top:12px;">
+      ${hourlyForecast.slice(0, 12).map(item => `
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:10px;">${item.activity}/5</div>
+          <div style="
+            height:${item.activity * 13}px;
+            background:${item.activity >= 4 ? '#55a66c' : item.activity === 3 ? '#8b9b70' : '#a9aaa0'};
+            border-radius:4px 4px 0 0;
+          "></div>
+          <div style="font-size:9px;margin-top:4px;">${String(item.hour).padStart(2, "0")}</div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div style="font-size:10px;margin-top:5px;color:#aaa;">
+      A következő 12 óra becsült kapási aktivitása (1–5).
+    </div>
+  </div>
 `;
 
   } catch (error) {
