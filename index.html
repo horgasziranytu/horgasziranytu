@@ -1432,17 +1432,24 @@ function renderShopMap(items) {
   const mapElement = document.getElementById("shopMap");
   if (!mapElement) return;
 
-  if (current !== "Horgaszboltok") {
+  if (current !== "Horgaszboltok" && current !== "Horgaszszallasok") {
     mapElement.style.display = "none";
     return;
   }
 
-  const mappedItems = items.filter(item => {
-    const lat = Number(String(item.szelesseg).replace(",", "."));
-    const lng = Number(String(item.hosszusag).replace(",", "."));
+  const isAccommodation = current === "Horgaszszallasok";
 
-    return item.szelesseg !== "" &&
-      item.hosszusag !== "" &&
+  const mappedItems = items.filter(item => {
+    const latValue = isAccommodation ? item.latitude : item.szelesseg;
+    const lngValue = isAccommodation ? item.longitude : item.hosszusag;
+
+    const lat = Number(String(latValue).replace(",", "."));
+    const lng = Number(String(lngValue).replace(",", "."));
+
+    return latValue !== "" &&
+      lngValue !== "" &&
+      latValue != null &&
+      lngValue != null &&
       Number.isFinite(lat) &&
       Number.isFinite(lng) &&
       lat >= -90 && lat <= 90 &&
@@ -1467,23 +1474,37 @@ function renderShopMap(items) {
   shopMarkers = [];
 
   mappedItems.forEach(item => {
-    const lat = Number(String(item.szelesseg).replace(",", "."));
-    const lng = Number(String(item.hosszusag).replace(",", "."));
+    const latValue = isAccommodation ? item.latitude : item.szelesseg;
+    const lngValue = isAccommodation ? item.longitude : item.hosszusag;
+
+    const lat = Number(String(latValue).replace(",", "."));
+    const lng = Number(String(lngValue).replace(",", "."));
 
     const marker = L.marker([lat, lng]).addTo(shopMap);
 
     const popup = document.createElement("div");
-    popup.textContent = item.nev + " – " + item.cim;
-    marker.bindPopup(popup);
 
+    if (isAccommodation) {
+      popup.textContent = item.nev + " – " +
+        item.telepules + " – " + item.kozeliViz;
+    } else {
+      popup.textContent = item.nev + " – " + item.cim;
+    }
+
+    marker.bindPopup(popup);
     shopMarkers.push(marker);
   });
 
   const bounds = L.latLngBounds(
-    mappedItems.map(item => [
-      Number(String(item.szelesseg).replace(",", ".")),
-      Number(String(item.hosszusag).replace(",", "."))
-    ])
+    mappedItems.map(item => {
+      const latValue = isAccommodation ? item.latitude : item.szelesseg;
+      const lngValue = isAccommodation ? item.longitude : item.hosszusag;
+
+      return [
+        Number(String(latValue).replace(",", ".")),
+        Number(String(lngValue).replace(",", "."))
+      ];
+    })
   );
 
   shopMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
