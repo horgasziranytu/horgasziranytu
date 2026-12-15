@@ -1079,7 +1079,7 @@ function renderHorgaszszallasCard(item) {
     addDetail(card, "Kapcsolat", item.kapcsolat);
   }
 
-  if (item.foglalasiLink) {
+  if (item.foglalasiLink && /^https:\/\//i.test(item.foglalasiLink.trim())) {
   const link = document.createElement("a");
   link.href = item.foglalasiLink;
   link.target = "_blank";
