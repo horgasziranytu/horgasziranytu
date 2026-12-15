@@ -542,11 +542,14 @@ async function loadFishingWidget() {
     ];
 
     box.innerHTML = `
-      <div>${temperature} °C • ${pressureNow} hPa</div>
-      <div>${trend}</div>
-      <div style="font-size:21px;margin-top:5px">${"🐟".repeat(score)}</div>
-      <div>${score}/5 – ${labels[score]}</div>
-    `;
+  <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;">
+    <span>${temperature} °C</span>
+    <span>${pressureNow} hPa</span>
+    <span>${trend}</span>
+    <span style="font-size:19px;">${"🐟".repeat(score)}</span>
+    <span>${score}/5 – ${labels[score]}</span>
+  </div>
+`;
 
   } catch (error) {
     console.error("Horgászati widget hiba:", error);
