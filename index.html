@@ -1448,17 +1448,26 @@ function filterItems() {
 
   let items = data[current] || [];
 
-  if (current === "Horgaszboltok") {
-    if (county) {
-      items = items.filter(item => {
-        const itemCounty = (item.megjegyzes || "")
-          .replace(/^Vármegye:\s*/i, "")
-          .trim();
+ if (current === "Horgaszboltok") {
+  if (county) {
+    items = items.filter(item => {
+      const itemCounty = (item.megjegyzes || "")
+        .replace(/^Vármegye:\s*/i, "")
+        .trim();
 
-        return itemCounty.toLocaleLowerCase("hu") === county.toLocaleLowerCase("hu");
-      });
-    }
+      return itemCounty.toLocaleLowerCase("hu") === county.toLocaleLowerCase("hu");
+    });
   }
+}
+
+if (current === "Horgaszszallasok") {
+  if (county) {
+    items = items.filter(item =>
+      (item.megye || "").trim().toLocaleLowerCase("hu") ===
+      county.toLocaleLowerCase("hu")
+    );
+  }
+}
 
   if (search) {
     items = items.filter(item =>
