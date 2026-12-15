@@ -1190,7 +1190,20 @@ function renderHorgaszszallasCard(item) {
   const name = document.createElement("strong");
   name.textContent = item.nev || "Névtelen horgászszállás";
   card.appendChild(name);
+const detailsButton = document.createElement("button");
+detailsButton.textContent = "Részletek megtekintése";
+detailsButton.style.display = "block";
+detailsButton.style.marginTop = "12px";
+detailsButton.style.padding = "10px 16px";
+detailsButton.style.background = "#286341";
+detailsButton.style.color = "#ffffff";
+detailsButton.style.border = "none";
+detailsButton.style.borderRadius = "8px";
+detailsButton.style.cursor = "pointer";
 
+detailsButton.onclick = () => openAccommodationDetails(item);
+
+card.appendChild(detailsButton);
   const info = document.createElement("p");
   info.className = "info";
 
