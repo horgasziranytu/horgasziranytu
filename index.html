@@ -521,6 +521,66 @@ async function loadFishingWidget() {
     box.textContent = "Az adatok most nem érhetők el.";
   }
 }
+  async function showFishingForecast() {
+  let panel = document.getElementById("fishingForecast");
+
+  if (panel) {
+    panel.remove();
+    return;
+  }
+
+  panel = document.createElement("div");
+  panel.id = "fishingForecast";
+  panel.className = "item";
+  panel.style.marginTop = "15px";
+  panel.innerHTML = "<strong>7 napos horgászati előrejelzés</strong><p>Adatok betöltése...</p>";
+
+  const menu = document.querySelector(".menu");
+  menu.insertAdjacentElement("afterend", panel);
+
+  try {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=46.5&longitude=18.0&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,weather_code&timezone=Europe%2FBudapest&forecast_days=7";
+
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Előrejelzés nem érhető el");
+
+    const result = await response.json();
+    const daily = result.daily;
+
+    let html = "<strong>7 napos horgászati előrejelzés</strong>";
+
+    for (let i = 0; i < daily.time.length; i++) {
+      const date = new Date(daily.time[i] + "T12:00:00");
+
+      const day = date.toLocaleDateString("hu-HU", {
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      });
+
+      const sunrise = new Date(daily.sunrise[i])
+        .toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"});
+
+      const sunset = new Date(daily.sunset[i])
+        .toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"});
+
+      html += `
+        <div style="padding:12px 0;border-bottom:1px solid #456;">
+          <strong>${day}</strong><br>
+          Hőmérséklet: ${daily.temperature_2m_min[i]}–${daily.temperature_2m_max[i]} °C<br>
+          Csapadék esélye: ${daily.precipitation_probability_max[i]}%<br>
+          Napkelte: ${sunrise} | Napnyugta: ${sunset}
+        </div>
+      `;
+    }
+
+    panel.innerHTML = html;
+
+  } catch (error) {
+    console.error("Előrejelzés hiba:", error);
+    panel.textContent = "Az előrejelzés most nem érhető el.";
+  }
+}
   function parseCoordinates(value) {
   if (!value) return null;
 
