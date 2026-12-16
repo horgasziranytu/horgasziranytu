@@ -1678,7 +1678,20 @@ function render(items) {
     const name = document.createElement("strong");
     name.textContent = item.nev || "";
     card.appendChild(name);
-
+    if (item.kepUrl) {
+  const fishImage = document.createElement("img");
+  fishImage.src = item.kepUrl;
+  fishImage.alt = item.nev;
+  fishImage.style.width = "100%";
+  fishImage.style.maxWidth = "320px";
+  fishImage.style.height = "180px";
+  fishImage.style.objectFit = "cover";
+  fishImage.style.borderRadius = "10px";
+  fishImage.style.display = "block";
+  fishImage.style.margin = "12px auto";
+  card.appendChild(fishImage);
+}
+    
     if (current === "Meretkorlatozasok") {
       if (item.tilalomKezdete || item.tilalomVege) {
         addDetail(
