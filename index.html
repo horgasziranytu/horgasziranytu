@@ -406,36 +406,43 @@ async function loadFishData() {
     }
   }
 }
-async function loadTilalomData() {
-  try {
-    const response = await fetch(TILALOM_CSV_URL);
-    if (!response.ok) {
-      throw new Error("CSV betöltési hiba: " + response.status);
+
+function loadTilalomData() {
+  const callbackName = "tilalmakCallback";
+
+  window[callbackName] = function(rows) {
+    try {
+      data.Tilalmak = rows.map(item => {
+        const normalized = normalizeRow(item);
+
+        return {
+          tilalomId: normalized["tilalomid"] || "",
+          halfajId: normalized["halfajid"] || "",
+          tilalomKezdete: normalized["tilalomkezdete"] || "",
+          tilalomVege: normalized["tilalomvege"] || "",
+          tilalomTipus: normalized["tilalomtipus"] || "",
+          ervenyesEv: normalized["ervenyesev"] || "",
+          megjegyzes: normalized["megjegyzes"] || ""
+        };
+      }).filter(item => item.halfajId || item.megjegyzes);
+
+      console.log("Tilalmak betöltve:", data.Tilalmak.length);
+    } catch (error) {
+      console.error("Tilalmak feldolgozása sikertelen:", error);
     }
+  };
 
-    const csv = await response.text();
-    const rows = parseCSV(csv);
+  const script = document.createElement("script");
+  script.src = WATER_LEVEL_API_URL +
+    "?action=tilalmak&callback=" + callbackName;
 
-    data.Tilalmak = rows.map(item => {
-      const normalized = normalizeRow(item);
+  script.onerror = function() {
+    console.error("Tilalmak betöltése sikertelen.");
+  };
 
-      return {
-        tilalomId: normalized["tilalomid"] || "",
-        halfajId: normalized["halfajid"] || "",
-        tilalomKezdete: normalized["tilalomkezdete"] || "",
-        tilalomVege: normalized["tilalomvege"] || "",
-        tilalomTipus: normalized["tilalomtipus"] || "",
-        ervenyesEv: normalized["ervenyesev"] || "",
-        megjegyzes: normalized["megjegyzes"] || ""
-      };
-    }).filter(item => item.halfajId || item.megjegyzes);
-
-    console.log("Tilalmak betöltve:", data.Tilalmak.length);
-
-  } catch (error) {
-    console.error("Tilalmak betöltése sikertelen:", error);
-  }
+  document.body.appendChild(script);
 }
+
   
 async function loadConnectionData() {
   try {
