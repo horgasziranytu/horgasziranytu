@@ -1096,11 +1096,11 @@ function renderTilalmiNaptar() {
     const start = new Date(item.tilalomKezdete + "T00:00:00");
     const end = new Date(item.tilalomVege + "T23:59:59");
 
-    if (start <= today && end >= today) {
-      active.push(item);
-    } else if (start > today) {
-      upcoming.push(item);
-    }
+   if (start <= today && end >= today) {
+  active.push(item);
+} else if (start > today) {
+  upcoming.push(item);
+}
   });
 
   function addSection(title, items, emptyText) {
