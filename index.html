@@ -25,8 +25,33 @@ header{
   flex-direction:column;
   justify-content:center;
 }
-header h1{margin:0;font-size:26px}
-header p{color:#c3d8c9;margin-bottom:0}
+.brand-container{
+  display:inline-flex;
+  flex-direction:column;
+  max-width:100%;
+}
+
+.brand-container h1{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0;
+  font-size:26px;
+}
+
+.brand-container h1 img{
+  width:52px;
+  height:52px;
+  object-fit:contain;
+  flex-shrink:0;
+}
+
+.brand-container p{
+  color:#c3d8c9;
+  margin:8px 0 0;
+  text-align:center;
+}
 main{max-width:700px;margin:auto;padding:18px}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .menu button{background:#1b382a;color:white;border:1px solid #477456;border-radius:14px;padding:22px 10px;font-size:16px;font-weight:bold;cursor:pointer}
