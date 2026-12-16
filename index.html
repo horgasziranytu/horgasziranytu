@@ -1146,7 +1146,11 @@ function renderTilalmiNaptar() {
         card.appendChild(img);
       }
 
-      addDetail(card, "Tilalom kezdete", item.tilalomKezdete);
+      addDetail(
+  card,
+  "Tilalom kezdete",
+  new Date(item.tilalomKezdete + "T00:00:00").toLocaleDateString("hu-HU")
+);
       addDetail(card, "Tilalom vége", item.tilalomVege);
       addDetail(card, "Típus", item.tilalomTipus);
 
