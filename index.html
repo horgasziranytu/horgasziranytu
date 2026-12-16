@@ -1706,7 +1706,10 @@ function render(items) {
       if (item.legkisebbMeret) {
         addDetail(card, "Legkisebb méret", item.legkisebbMeret + " cm");
       }
-
+      if (item.legnagyobbMeret) {
+  addDetail(card, "Legnagyobb méret", item.legnagyobbMeret + " cm");
+}
+      
       if (item.napiDbLimit) {
         addDetail(card, "Napi darabszám", item.napiDbLimit + " db");
       }
