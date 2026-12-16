@@ -1145,8 +1145,11 @@ if (waterFilter) {
     status.textContent = loadingStatus[page];
   }
 
+  if (page === "TilalmiNaptar") {
+  renderTilalmiNaptar();
+} else {
   render(data[current]);
-renderShopMap(data[current]);
+  renderShopMap(data[current]);
 }
 
 function addDetail(card, label, value) {
