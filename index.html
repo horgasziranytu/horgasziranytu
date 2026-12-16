@@ -668,16 +668,17 @@ async function loadFishingWidget() {
       "Nagyon kedvező körülmények"
     ];
 
-   box.innerHTML = `
+   
+box.innerHTML = `
   <div style="
     display:grid;
-    grid-template-columns: 1fr auto 2fr;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 2fr);
     gap:12px;
     align-items:center;
     width:100%;
   ">
 
-    <!-- BAL OLDAL: IDŐJÁRÁSI ADATOK -->
+    <!-- BAL OLDAL: IDŐJÁRÁS ÉS KAPÁSI INDEX -->
     <div style="
       display:flex;
       flex-direction:column;
@@ -695,34 +696,21 @@ async function loadFishingWidget() {
         ${trend}
       </div>
 
-      <div style="font-size:11px;">
-  <strong>${pressureChange > 0 ? "+" : ""}${pressureChange.toFixed(1)} hPa</strong>
-</div>
-
-    </div>
-
-    <!-- KÖZÉP: KAPÁSI INDEX -->
-    <div style="
-      text-align:center;
-      min-width:0;
-      white-space:nowrap;
-    ">
-
-      <div style="font-size:20px;">
+      <div style="font-size:20px;margin-top:3px;">
         ${"🐟".repeat(score)}
       </div>
 
-      <div style="font-size:13px;font-weight:bold;margin-top:3px;">
+      <div style="font-size:13px;font-weight:bold;">
         ${score}/5
       </div>
-      
-      <div style="font-size:9px;color:#aaa;margin-top:3px;">
+
+      <div style="font-size:9px;color:#aaa;">
         ${labels[score]}
       </div>
 
     </div>
 
-        <!-- JOBB OLDAL: ÓRÁNKÉNTI GRAFIKON -->
+    <!-- JOBB OLDAL: ÓRÁNKÉNTI GRAFIKON -->
     <div style="min-width:0;">
 
       <div style="font-size:11px;font-weight:bold;text-align:center;margin-bottom:5px;">
@@ -767,8 +755,10 @@ async function loadFishingWidget() {
       </div>
 
     </div>
-  
+
+  </div>
 `;
+
 
   } catch (error) {
     console.error("Horgászati widget hiba:", error);
