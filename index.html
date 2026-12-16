@@ -1056,6 +1056,119 @@ async function loadWeatherForWater(item, panel, connection) {
   }
 }
 
+function renderTilalmiNaptar() {
+  const box = document.getElementById("results");
+  box.innerHTML = "";
+
+  const now = new Date();
+  const today = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+
+  const monthNames = [
+    "január", "február", "március", "április",
+    "május", "június", "július", "augusztus",
+    "szeptember", "október", "november", "december"
+  ];
+
+  const heading = document.createElement("h2");
+  heading.textContent =
+    "📅 " + now.getFullYear() + ". " +
+    monthNames[now.getMonth()];
+  box.appendChild(heading);
+
+  const intro = document.createElement("p");
+  intro.className = "info";
+  intro.textContent =
+    "Az aktuálisan érvényes és a közelgő fajlagos tilalmak.";
+  box.appendChild(intro);
+
+  const tilalmak = (data.Tilalmak || []).filter(item =>
+    item.tilalomKezdete && item.tilalomVege
+  );
+
+  const active = [];
+  const upcoming = [];
+
+  tilalmak.forEach(item => {
+    const start = new Date(item.tilalomKezdete + "T00:00:00");
+    const end = new Date(item.tilalomVege + "T23:59:59");
+
+    if (start <= today && end >= today) {
+      active.push(item);
+    } else if (start > today) {
+      upcoming.push(item);
+    }
+  });
+
+  function addSection(title, items, emptyText) {
+    const section = document.createElement("section");
+
+    const sectionTitle = document.createElement("h3");
+    sectionTitle.textContent = title;
+    section.appendChild(sectionTitle);
+
+    if (items.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "info";
+      empty.textContent = emptyText;
+      section.appendChild(empty);
+    }
+
+    items.sort((a, b) =>
+      a.tilalomKezdete.localeCompare(b.tilalomKezdete)
+    );
+
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const fish = document.createElement("strong");
+      fish.textContent = "🐟 " + (item.megjegyzes || item.halfajId);
+      card.appendChild(fish);
+
+      const fishData = (data.Meretkorlatozasok || []).find(
+        f => f.halfajId === item.halfajId
+      );
+
+      if (fishData && fishData.kepUrl) {
+        const img = document.createElement("img");
+        img.src = fishData.kepUrl;
+        img.alt = item.megjegyzes || "Halfaj";
+        img.style.width = "100%";
+        img.style.maxWidth = "320px";
+        img.style.height = "160px";
+        img.style.objectFit = "contain";
+        img.style.display = "block";
+        img.style.margin = "10px auto";
+        card.appendChild(img);
+      }
+
+      addDetail(card, "Tilalom kezdete", item.tilalomKezdete);
+      addDetail(card, "Tilalom vége", item.tilalomVege);
+      addDetail(card, "Típus", item.tilalomTipus);
+
+      section.appendChild(card);
+    });
+
+    box.appendChild(section);
+  }
+
+  addSection(
+    "🔴 Jelenleg érvényes tilalmak",
+    active,
+    "Jelenleg nincs érvényes fajlagos tilalom."
+  );
+
+  addSection(
+    "🟡 Közelgő tilalmak",
+    upcoming,
+    "Nincs rögzített közelgő tilalom."
+  );
+}
+
 function showPage(page, button) {
   current = page;
 
