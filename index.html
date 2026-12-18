@@ -2189,9 +2189,9 @@ function filterItems() {
 
   render(items);
 
-  if (current === "Horgaszszallasok") {
-    renderShopMap(items);
-  }
+  if (current === "Horgaszboltok" || current === "Horgaszszallasok") {
+  renderShopMap(items);
+}
 }
 render(data[current]);
 loadWaterData();
