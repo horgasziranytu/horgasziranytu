@@ -1326,6 +1326,8 @@ window.toggleShopMenu = function(button) {
 };
 function showPage(page, button) {
   current = page;
+    const forecastPanel = document.getElementById("fishingForecast");
+  if (forecastPanel) forecastPanel.remove();
   if (page !== "Horgaszboltok" && page !== "Csaliautomatak") {
     const submenu = document.getElementById("shopSubmenu");
 const shopButton = document.querySelector("#shopSubmenu").previousElementSibling;
