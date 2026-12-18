@@ -18,12 +18,42 @@ body{
 }
 header{
   background:linear-gradient(rgba(16,37,29,0.25),rgba(16,37,29,0.25));
-  padding:55px 18px;
-  text-align:center;
+  padding:35px 18px;
   min-height:190px;
   display:flex;
-  flex-direction:column;
+  align-items:center;
   justify-content:center;
+}
+
+.header-layout{
+  width:100%;
+  max-width:1100px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:1fr 300px;
+  align-items:center;
+  gap:30px;
+}
+
+.header-ad{
+  width:300px;
+  height:250px;
+  box-sizing:border-box;
+  background:rgba(37,71,53,0.85);
+  border:1px dashed #659b73;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:#c3d8c9;
+  gap:8px;
+  font-weight:bold;
+}
+
+.header-ad small{
+  font-size:12px;
+  font-weight:normal;
 }
 .brand-container{
   display:flex;
