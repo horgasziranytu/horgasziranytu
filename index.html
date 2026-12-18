@@ -140,6 +140,33 @@ input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:
 .weather-panel p{margin:6px 0;color:#e0eee4;line-height:1.5}
 .weather-loading{color:#c3d8c9}
 footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
+@media (max-width: 700px){
+  header{
+    padding:25px 14px;
+  }
+
+  .header-layout{
+    grid-template-columns:1fr;
+    gap:18px;
+  }
+
+  .header-ad{
+    width:100%;
+    max-width:300px;
+    height:120px;
+    margin:0 auto;
+  }
+
+  .brand-container h1{
+    font-size:26px;
+    white-space:normal;
+  }
+
+  .brand-container h1 img{
+    width:46px;
+    height:46px;
+  }
+}  
 </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
