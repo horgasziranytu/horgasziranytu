@@ -764,32 +764,50 @@ async function loadFishingWidget() {
     const result = await response.json();
     const current = result.current;
     const hourly = result.hourly;
-        const hourlyForecast = [];
+        
+const hourlyForecast = [];
 
-    for (let i = 0; i < hourly.time.length; i++) {
-      const hour = new Date(hourly.time[i]).getHours();
+for (let i = 0; i < hourly.time.length; i++) {
+  const hour = new Date(hourly.time[i]).getHours();
 
-      if (hourly.time[i] < current.time) continue;
+  if (hourly.time[i] < current.time) continue;
 
-      let activity = 3;
-      const temp = hourly.temperature_2m?.[i] ?? current.temperature_2m;
-      const windSpeed = hourly.wind_speed_10m?.[i] ?? current.wind_speed_10m;
-      const precipitation = hourly.precipitation?.[i] ?? current.precipitation ?? 0;
-      const pressure = hourly.pressure_msl?.[i] ?? current.pressure_msl;
+  const temp = hourly.temperature_2m?.[i] ?? current.temperature_2m;
+  const windSpeed = hourly.wind_speed_10m?.[i] ?? current.wind_speed_10m;
+  const precipitation = hourly.precipitation?.[i] ?? current.precipitation ?? 0;
+  const pressure = hourly.pressure_msl?.[i] ?? current.pressure_msl;
 
-      if (temp >= 10 && temp <= 24) activity++;
-      if (windSpeed >= 5 && windSpeed <= 20) activity++;
-      if (windSpeed > 30) activity--;
-      if (precipitation > 1) activity--;
-      if (pressure > current.pressure_msl + 1) activity++;
+  let activity = 3;
 
-      activity = Math.max(1, Math.min(5, activity));
+  // Hőmérséklet: a 18 °C körüli érték kedvezőbb
+  activity += 1 - Math.abs(temp - 18) / 10;
 
-      hourlyForecast.push({
-        hour,
-        activity
-      });
-    }
+  // Szél: mérsékelt szél kedvezőbb
+  activity += 0.7 - Math.abs(windSpeed - 8) / 15;
+
+  // Csapadék
+  activity -= Math.min(1.2, precipitation * 0.35);
+
+  // Légnyomás változása az előző 3 órához képest
+  const previousPressure =
+    hourly.pressure_msl?.[Math.max(0, i - 3)] ?? pressure;
+
+  const pressureChange = pressure - previousPressure;
+
+  activity += Math.max(-0.6, Math.min(0.6, pressureChange * 0.25));
+
+  // Érték 1 és 5 között, tizedes pontossággal
+  activity = Math.max(1, Math.min(5, activity));
+  activity = Math.round(activity * 10) / 10;
+
+  hourlyForecast.push({
+    hour,
+    activity
+  });
+
+  if (hourlyForecast.length >= 12) break;
+}
+
     
     const timeIndex = hourly.time.indexOf(current.time);
     const pastIndex = Math.max(0, timeIndex - 3);
