@@ -93,6 +93,29 @@ main{max-width:700px;margin:auto;padding:18px}
   .shop-menu-group{
   width:100%;
   min-width:0;
+  height:100%;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+}
+
+.shop-menu-group > button{
+  width:100%;
+  height:100%;
+  flex:1;
+  box-sizing:border-box;
+}
+
+#shopSubmenu{
+  width:100%;
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+#shopSubmenu button{
+  width:100%;
   box-sizing:border-box;
 }
 
