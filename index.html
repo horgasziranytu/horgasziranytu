@@ -752,7 +752,7 @@ function populateCountyFilter() {
   });
 }
   const FISHING_WEATHER_URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=46.5&longitude=18.0&current=temperature_2m,pressure_msl,wind_speed_10m,precipitation,weather_code&hourly=pressure_msl&daily=sunrise,sunset,uv_index_max,precipitation_probability_max,weather_code&timezone=Europe%2FBudapest&forecast_days=7";
+  "https://api.open-meteo.com/v1/forecast?latitude=46.5&longitude=18.0&current=temperature_2m,pressure_msl,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,wind_speed_10m,precipitation,pressure_msl&daily=sunrise,sunset,uv_index_max,precipitation_probability_max,weather_code&timezone=Europe%2FBudapest&forecast_days=7";
 async function loadFishingWidget() {
   const box = document.getElementById("fishingIndex");
   if (!box) return;
