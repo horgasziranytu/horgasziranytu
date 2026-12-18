@@ -1267,8 +1267,7 @@ function showPage(page, button) {
   current = page;
   if (page !== "Horgaszboltok" && page !== "Csaliautomatak") {
     const submenu = document.getElementById("shopSubmenu");
-    const shopButton = document.querySelector(".shop-menu-group > button");
-
+const shopButton = document.querySelector("#shopSubmenu").previousElementSibling;
     if (submenu) submenu.style.display = "none";
 
     if (shopButton) {
