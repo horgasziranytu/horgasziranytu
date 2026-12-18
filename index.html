@@ -1245,7 +1245,17 @@ function renderTilalmiNaptar() {
     "Nincs rögzített közelgő tilalom."
   );
 }
+function toggleShopMenu(button) {
+  const submenu = document.getElementById("shopSubmenu");
 
+  if (submenu.style.display === "none") {
+    submenu.style.display = "block";
+    button.innerHTML = "🏪 Horgászboltok és csaliautomaták ▲";
+  } else {
+    submenu.style.display = "none";
+    button.innerHTML = "🏪 Horgászboltok és csaliautomaták ▼";
+  }
+}
 function showPage(page, button) {
   current = page;
 
