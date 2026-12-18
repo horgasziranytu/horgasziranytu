@@ -1265,7 +1265,16 @@ window.toggleShopMenu = function(button) {
 };
 function showPage(page, button) {
   current = page;
+  if (page !== "Horgaszboltok" && page !== "Csaliautomatak") {
+    const submenu = document.getElementById("shopSubmenu");
+    const shopButton = document.querySelector(".shop-menu-group > button");
 
+    if (submenu) submenu.style.display = "none";
+
+    if (shopButton) {
+      shopButton.innerHTML = "🏪 Horgászboltok és csaliautomaták ▼";
+    }
+  }
   document.querySelectorAll(".menu button").forEach(b => {
     b.classList.remove("active");
   });
