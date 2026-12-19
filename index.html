@@ -1393,7 +1393,8 @@ function showPage(page, button) {
     const submenu = document.getElementById("shopSubmenu");
 const shopButton = document.querySelector("#shopSubmenu").previousElementSibling;
     if (submenu) submenu.style.display = "none";
-
+const shopGroup = submenu.parentElement;
+if (shopGroup) shopGroup.classList.remove("open");
     if (shopButton) {
       shopButton.innerHTML = "🏪 Horgászboltok és csaliautomaták ▼";
     }
