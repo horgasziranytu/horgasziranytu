@@ -1501,11 +1501,11 @@ window.toggleShopMenu = function(button) {
   if (submenu.style.display === "none" || submenu.style.display === "") {
     submenu.style.display = "grid";
     group.classList.add("open");
-    button.innerHTML = "🏪 Horgászboltok és csaliautomaták ▲";
+    button.textContent = "Horgászboltok és csaliautomaták ▲";
   } else {
     submenu.style.display = "none";
     group.classList.remove("open");
-    button.innerHTML = "🏪 Horgászboltok és csaliautomaták ▼";
+    button.textContent = "Horgászboltok és csaliautomaták ▼";
   }
 };
 function showPage(page, button) {
