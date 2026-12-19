@@ -1519,7 +1519,7 @@ const shopButton = document.querySelector("#shopSubmenu").previousElementSibling
 const shopGroup = submenu.parentElement;
 if (shopGroup) shopGroup.classList.remove("open");
     if (shopButton) {
-      shopButton.innerHTML = "🏪 Horgászboltok és csaliautomaták ▼";
+      shopButton.textContent = "Horgászboltok és csaliautomaták ▼";
     }
   }
   document.querySelectorAll(".menu button").forEach(b => {
