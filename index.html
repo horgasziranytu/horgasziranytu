@@ -2008,7 +2008,30 @@ function renderWaterCard(item) {
   if (item.gpsLat && item.gpsLon) {
     addWaterDetail(details, "GPS koordináták", item.gpsLat + ", " + item.gpsLon);
   }
+  const waterGuards = data.Halorok.filter(
+  halor => halor.vizId === item.vizId
+);
 
+if (waterGuards.length > 0) {
+  const guardSection = document.createElement("div");
+  guardSection.className = "water-guards";
+
+  const guardHeading = document.createElement("h3");
+  guardHeading.textContent = "🎣 Halőrök";
+  guardSection.appendChild(guardHeading);
+
+  waterGuards.forEach(halor => {
+    const guardInfo = document.createElement("p");
+
+    guardInfo.textContent = halor.nev +
+      (halor.telefon ? " • Telefon: " + halor.telefon : "") +
+      (halor.megjegyzes ? " • " + halor.megjegyzes : "");
+
+    guardSection.appendChild(guardInfo);
+  });
+
+  details.appendChild(guardSection);
+}
   const links = document.createElement("div");
   addWaterLink(links, "📄 Hivatalos horgászrend", item.horgaszrendLink);
   addWaterLink(links, "🎫 Napijegy vásárlása", item.napijegyLink);
