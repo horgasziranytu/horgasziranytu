@@ -30,28 +30,29 @@ header{
   max-width:1100px;
   margin:auto;
   display:grid;
-  grid-template-columns:1fr 300px;
-  align-items:center;
-  gap:30px;
+  grid-template-columns:1fr;
+  justify-items:center;
+  gap:12px;
 }
 
 .header-ad{
-  width:250px;
-  height:180px;
+  width:100%;
+  max-width:500px;
+  height:auto;
   box-sizing:border-box;
   padding:0;
   background:transparent;
   border:0;
   border-radius:10px;
   overflow:hidden;
-  display:block;
+  margin:0 auto;
 }
 
 .header-ad img{
   display:block;
   width:100%;
-  height:100%;
-  object-fit:fill;
+  height:auto;
+  object-fit:contain;
   border-radius:10px;
 }
 
@@ -237,22 +238,22 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 }
 
   .header-layout{
-    grid-template-columns:1fr;
-    gap:12px;
-  }
+  grid-template-columns:1fr;
+  gap:12px;
+}
 
-  .header-ad{
+.header-ad{
   width:100%;
-  max-width:220px;
+  max-width:500px;
   height:auto;
-  aspect-ratio: 2.5 / 1;
+  aspect-ratio:auto;
   margin:0 auto;
 }
 
 .header-ad img{
   width:100%;
-  height:100%;
-  object-fit:contain !important;
+  height:auto;
+  object-fit:contain;
 }
 
   .brand-container h1{
