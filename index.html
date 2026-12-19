@@ -710,7 +710,35 @@ async function loadFishData() {
     }
   }
 }
+async function loadHalorData() {
+  try {
+    const response = await fetch(HALOROK_CSV_URL);
+    if (!response.ok) {
+      throw new Error("Halőr CSV betöltési hiba: " + response.status);
+    }
 
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+
+    data.Halorok = rows.map(item => {
+      const normalized = normalizeRow(item);
+
+      return {
+        halorId: normalized["halorid"] || "",
+        vizId: normalized["vizid"] || "",
+        nev: normalized["halornev"] || "",
+        telefon: normalized["halortelefon"] || "",
+        megjegyzes: normalized["megjegyzes"] || "",
+        aktiv: normalized["aktiv"] || ""
+      };
+    }).filter(item => item.nev && item.aktiv.toUpperCase() === "IGEN");
+
+    console.log("Halőrök betöltve:", data.Halorok.length);
+
+  } catch (error) {
+    console.error("Halőrök betöltése sikertelen:", error);
+  }
+}
 function loadTilalomData() {
   const callbackName = "tilalmakCallback";
 
