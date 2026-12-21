@@ -1,0 +1,11 @@
+worker.js
+wrangler.jsonc
+.assetsignore
+README_HU.md
+*.xlsx
+*.xls
+*.zip
+.git/**
+.github/**
+.wrangler/**
+node_modules/**
