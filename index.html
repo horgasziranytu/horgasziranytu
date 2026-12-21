@@ -2476,5 +2476,97 @@ loadHorgaszboltok();
 loadHorgaszszallasok();
 loadFishingWidget();
 </script>
+<style>
+#feedback-mail-button {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 99999;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #286341;
+  border: 1px solid #659b73;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+#feedback-mail-button:hover {
+  background: #347b50;
+  transform: scale(1.06);
+}
+
+#feedback-mail-button svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: white;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  #feedback-mail-button {
+    right: 14px;
+    bottom: 14px;
+    width: 48px;
+    height: 48px;
+  }
+}
+</style>
+
+<a id="feedback-mail-button"
+   href="#"
+   title="Adatjavítás és információküldés"
+   aria-label="Adatjavítás és információküldés">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+    <path d="m3 7 9 7 9-7"></path>
+  </svg>
+</a>
+
+<script>
+(function () {
+  const button = document.getElementById("feedback-mail-button");
+
+  if (!button) return;
+
+  button.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    const pageTitle =
+      document.getElementById("title")?.textContent?.trim()
+      || document.title;
+
+    const subject = "Adatpontosítás - " + pageTitle;
+
+    const body = [
+      "Szia!",
+      "",
+      "Szeretnék egy információt javítani vagy kiegészíteni.",
+      "",
+      "Érintett oldal: " + pageTitle,
+      "Oldal címe: " + window.location.href,
+      "",
+      "A javítás vagy új információ:",
+      "",
+      "",
+      "Köszönöm!"
+    ].join("\n");
+
+    const mailto =
+      "mailto:horgasziranytu@gmail.com" +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+
+    window.location.href = mailto;
+  });
+})();
+</script>
 </body>
 </html>
