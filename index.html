@@ -215,6 +215,11 @@ input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:
 .item{background:#1b382a;border:1px solid #315640;border-radius:13px;padding:16px;margin:12px 0}
 .item strong{font-size:18px}
 .info{color:#c3d8c9;line-height:1.6}
+.status-message{padding:10px 13px;margin:12px 0;border:1px solid #477456;border-radius:10px;background:#1b382a;color:#dce9df;line-height:1.5}
+.status-message.status-loading{border-color:#659b73;color:#c3d8c9}
+.status-message.status-success{border-color:#477456;color:#b9e2c5}
+.status-message.status-error{border-color:#a66a55;background:#39271f;color:#ffd9c9}
+.status-message.status-empty{border-color:#659b73;color:#c3d8c9}
 .detail-label{color:#a8d5b5;font-weight:bold}
 .water-summary{color:#c3d8c9;line-height:1.6;margin:9px 0}
 .details-button{background:#286341;color:white;border:1px solid #659b73;border-radius:9px;padding:10px 15px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px}
@@ -500,6 +505,13 @@ const loadingStatus = {
   Horgaszszallasok:"Horgászszállások betöltése..."
 };
 
+function setStatus(message, type = "loading") {
+  const status = document.getElementById("status");
+  if (!status) return;
+  status.className = "info status-message status-" + type;
+  status.textContent = message;
+}
+
 function parseCSVLine(line) {
   const result = [];
   let value = "";
@@ -596,8 +608,7 @@ console.log("Szállás CSV feldolgozott adatok:", normalizeRow(rows[0]));
     }).filter(item => item.nev);
 
     if (current === "Vizteruletek") {
-      document.getElementById("status").textContent =
-        data.Vizteruletek.length + " vízterület betöltve";
+      setStatus(data.Vizteruletek.length + " vízterület betöltve", "success");
       filterItems();
     }
 
@@ -605,8 +616,7 @@ console.log("Szállás CSV feldolgozott adatok:", normalizeRow(rows[0]));
     console.error("Vízterületek betöltése sikertelen:", error);
 
     if (current === "Vizteruletek") {
-      document.getElementById("status").textContent =
-        "Nem sikerült betölteni a vízterületeket.";
+      setStatus("Nem sikerült betölteni a vízterületeket. Kérjük, próbáld újra később.", "error");
     }
   }
 }
@@ -695,8 +705,7 @@ async function loadFishData() {
     }).filter(item => item.nev);
 
     if (current === "Meretkorlatozasok") {
-      document.getElementById("status").textContent =
-        data.Meretkorlatozasok.length + " halfaj betöltve";
+      setStatus(data.Meretkorlatozasok.length + " halfaj betöltve", "success");
       filterItems();
     }
 
@@ -704,8 +713,7 @@ async function loadFishData() {
     console.error("Halfajok betöltése sikertelen:", error);
 
     if (current === "Meretkorlatozasok") {
-  document.getElementById("status").textContent =
-    "Nem sikerült betölteni a halfajokat.";
+  setStatus("Nem sikerült betölteni a halfajokat. Kérjük, próbáld újra később.", "error");
     }
   }
 }
@@ -851,8 +859,7 @@ console.log("SÓLYÁZÓHELY CSV oszlopnevek:", Object.keys(rows[0] || {}));
     console.log(data.Solyazohelyek.length + " sólyázóhely betöltve");
 
     if (current === "Solyazohelyek") {
-      document.getElementById("status").textContent =
-        data.Solyazohelyek.length + " sólyázóhely betöltve";
+      setStatus(data.Solyazohelyek.length + " sólyázóhely betöltve", "success");
       filterItems();
     }
 
@@ -860,8 +867,7 @@ console.log("SÓLYÁZÓHELY CSV oszlopnevek:", Object.keys(rows[0] || {}));
     console.error("Sólyázóhelyek betöltése sikertelen:", error);
 
     if (current === "Solyazohelyek") {
-      document.getElementById("status").textContent =
-        "Nem sikerült betölteni a sólyázóhelyeket.";
+      setStatus("Nem sikerült betölteni a sólyázóhelyeket. Kérjük, próbáld újra később.", "error");
     }
   }
 }
@@ -1654,8 +1660,10 @@ if (waterFilter) {
       ? data.Csaliautomatak.length + " csaliautomata betöltve"
       : loadingStatus[page];
   } else {
-    status.textContent = loadingStatus[page];
+    status.textContent = loadingStatus[page] || "Adatok betöltése...";
   }
+
+  setStatus(status.textContent, status.textContent.includes("betöltése...") ? "loading" : "success");
 
   if (page === "TilalmiNaptar") {
   renderTilalmiNaptar();
