@@ -273,7 +273,7 @@ async function getWaterContacts(waterId) {
 
 function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) {
   const title = `${item.name} – horgászati információk | HorgászIránytű`;
-  const locationText = item.county ? `, ${item.county} vármegye területén` : " Magyarországon";
+  const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const descParts = [`${item.name}${locationText}`];
   if (item.type) descParts.push(`víztípus: ${item.type}`);
   if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -282,7 +282,6 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
 
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
-  addDetail(rows, "Vármegye", item.county);
   addDetail(rows, "Kezelő", item.manager);
   contacts.forEach(contact => {
     const phone = contact.phone ? ` • Telefon: <a href="tel:${escapeHtml(contact.phone.replace(/[^0-9+]/g, ""))}">${escapeHtml(contact.phone)}</a>` : "";
