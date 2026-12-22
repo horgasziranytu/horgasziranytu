@@ -1748,7 +1748,7 @@ function loadWaterLevel(panel, merceAzonosito, merceNev, forrasUrl) {
     panel.innerHTML = "";
 
     const heading = document.createElement("h3");
-    heading.textContent = "🌊 " + (merceNev || "Aktuális vízállás");
+    heading.textContent = "🌊 Vízállás: " + (merceNev || "Aktuális mérce");
     panel.appendChild(heading);
 
     const message = document.createElement("p");
@@ -1762,6 +1762,18 @@ function loadWaterLevel(panel, merceAzonosito, merceNev, forrasUrl) {
     }
 
     panel.appendChild(message);
+
+    if (forrasUrl) {
+      const waterLevelLinks = document.createElement("div");
+      waterLevelLinks.style.marginTop = "8px";
+      addWaterLink(
+        waterLevelLinks,
+        "Vízügyi vízállásmérés megtekintése",
+        forrasUrl
+      );
+      panel.appendChild(waterLevelLinks);
+    }
+
     panel.dataset.loading = "false";
 
     delete window[callbackName];
