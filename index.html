@@ -744,9 +744,18 @@ async function loadHalorData() {
         megjegyzes: normalized["megjegyzes"] || "",
         aktiv: normalized["aktiv"] || ""
       };
-    }).filter(item => item.nev && item.aktiv.toUpperCase() === "IGEN");
+    }).filter(item =>
+      item.nev &&
+      String(item.aktiv || "").trim().toUpperCase() === "IGEN"
+    );
 
     console.log("Halőrök betöltve:", data.Halorok.length);
+
+    // A vízterületek betöltése és a kapcsolattartók betöltése párhuzamos.
+    // Ha a kártyák korábban elkészültek, frissítsük őket a kapcsolattartókkal.
+    if (current === "Vizteruletek" && data.Vizteruletek.length) {
+      filterItems();
+    }
 
   } catch (error) {
     console.error("Halőrök betöltése sikertelen:", error);
