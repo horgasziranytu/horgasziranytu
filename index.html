@@ -738,15 +738,15 @@ async function loadHalorData() {
 
       return {
         halorId: normalized["halorid"] || "",
-        vizId: normalized["vizid"] || "",
+        vizId: String(normalized["vizid"] || "").trim().toUpperCase(),
         nev: normalized["halornev"] || "",
         telefon: normalized["halortelefon"] || "",
         megjegyzes: normalized["megjegyzes"] || "",
-        aktiv: normalized["aktiv"] || ""
+        aktiv: String(normalized["aktiv"] || "").trim().toUpperCase()
       };
     }).filter(item =>
       item.nev &&
-      String(item.aktiv || "").trim().toUpperCase() === "IGEN"
+      ["IGEN", "AKTÍV", "AKTIV", "TRUE", "1"].includes(item.aktiv)
     );
 
     console.log("Halőrök betöltve:", data.Halorok.length);
@@ -2018,8 +2018,9 @@ function renderWaterCard(item) {
   if (item.gpsLat && item.gpsLon) {
     addWaterDetail(details, "GPS koordináták", item.gpsLat + ", " + item.gpsLon);
   }
+  const waterId = String(item.vizId || "").trim().toUpperCase();
   const waterGuards = data.Halorok.filter(
-    halor => halor.vizId === item.vizId
+    halor => halor.vizId === waterId
   );
 
   if (waterGuards.length > 0) {
