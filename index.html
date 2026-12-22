@@ -823,6 +823,17 @@ function loadTilalomData() {
 }
 
   
+function getWaterMeterIdFromUrl(url) {
+  if (!url) return "";
+  const match = String(url).match(/[?&]AllomasVOA=([^&]+)/i);
+  if (!match) return "";
+  try {
+    return decodeURIComponent(match[1]).replace(/[{}]/g, "").trim();
+  } catch (error) {
+    return match[1].replace(/[{}]/g, "").trim();
+  }
+}
+
 async function loadConnectionData() {
   try {
     const response = await fetch(CONNECTIONS_CSV_URL);
@@ -842,7 +853,9 @@ async function loadConnectionData() {
         koordinatak: normalized["szelesseghosszusag"] || "",
         idojarasForras: normalized["idojarasforras"] || "",
         vizallasMerce: normalized["vizallasmerce"] || "",
-        vizallasMerceAzonosito: normalized["vizallasmerceazonosito"] || "",
+        vizallasMerceAzonosito:
+          normalized["vizallasmerceazonosito"] ||
+          getWaterMeterIdFromUrl(normalized["vizallasforrasurl"] || ""),
         vizallasForrasUrl: normalized["vizallasforrasurl"] || ""
       };
     }).filter(item => item.vizId);
@@ -1750,7 +1763,7 @@ function addWaterLink(container, label, value) {
     console.warn("Érvénytelen hivatkozás:", value);
   }
 }
-function loadWaterLevel(panel, merceAzonosito, merceNev, forrasUrl) {
+function loadWaterLevel(panel, vizId, merceNev, forrasUrl) {
   if (
     panel.dataset.loading === "true" ||
     panel.dataset.loaded === "true"
@@ -1764,8 +1777,8 @@ function loadWaterLevel(panel, merceAzonosito, merceNev, forrasUrl) {
     panel.appendChild(row);
   };
 
-  if (!merceAzonosito) {
-    showPanelMessage("Nincs megadva mérőállomás.");
+  if (!vizId) {
+    showPanelMessage("Ehhez a vízterülethez még nincs vízállás-lekérdezés beállítva.");
     return;
   }
 
@@ -1819,7 +1832,7 @@ function loadWaterLevel(panel, merceAzonosito, merceNev, forrasUrl) {
   const script = document.createElement("script");
   script.src = WATER_LEVEL_API_URL +
     "?action=waterlevel&callback=" + callbackName +
-    "&merce=" + encodeURIComponent(merceAzonosito);
+    "&vizid=" + encodeURIComponent(vizId);
 
   script.onerror = function() {
     showPanelMessage("A vízállásadat most nem érhető el.");
@@ -2124,7 +2137,7 @@ if (connection && connection.vizallasMerceAzonosito) {
 
   loadWaterLevel(
     waterLevelPanel,
-    connection.vizallasMerceAzonosito,
+    connection.vizId,
     connection.vizallasMerce,
     connection.vizallasForrasUrl
   );
