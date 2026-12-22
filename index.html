@@ -2129,6 +2129,11 @@ if (connection && connection.vizallasMerceAzonosito) {
     );
   }
 
+  const pageLink = document.createElement("a");
+  pageLink.href = "/vizteruletek/" + getWaterPageSlug(item);
+  pageLink.textContent = "Részletes adatlap";
+  pageLink.className = "detail-link";
+
   const button = document.createElement("button");
   button.className = "details-button";
   button.type = "button";
