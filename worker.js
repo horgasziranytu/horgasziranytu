@@ -273,7 +273,7 @@ async function getWaterContacts(waterId) {
 
 function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) {
   const title = `${item.name} – horgászati információk | HorgászIránytű`;
-  const locationText = item.county ? `, ${item.county} vármegye területén` : " Magyarországon";
+  const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const descParts = [`${item.name}${locationText}`];
   if (item.type) descParts.push(`víztípus: ${item.type}`);
   if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -282,7 +282,6 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
 
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
-  addDetail(rows, "Vármegye", item.county);
   addDetail(rows, "Kezelő", item.manager);
   contacts.forEach(contact => {
     const phone = contact.phone ? ` • Telefon: <a href="tel:${escapeHtml(contact.phone.replace(/[^0-9+]/g, ""))}">${escapeHtml(contact.phone)}</a>` : "";
@@ -364,7 +363,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
 
 <div class="actions">${links.join("\n") || `<span class="note">Ehhez a vízterülethez még nincs ellenőrzött horgászrend- vagy jegyvásárlási hivatkozás feltöltve.</span>`}</div>
 ${note ? `<p class="note">${escapeHtml(note)}</p>` : ""}
-${missingData ? `<p class="missing">A horgászati feltételek változhatnak. Horgászat előtt mindig ellenőrizd az illetékes kezelő aktuális tájékoztatását.</p>` : ""}
+<p class="missing">A horgászati feltételek változhatnak. Horgászat előtt mindig ellenőrizd az illetékes kezelő aktuális tájékoztatását.</p>
 </article>
 ${relatedHtml}
 <div class="bottom-links"><a class="home-link" href="/">Vissza a HorgászIránytű főoldalára</a></div>
@@ -377,9 +376,9 @@ ${relatedHtml}
  const level=document.getElementById("waterLevelPanel"), weather=document.getElementById("weatherPanel");
  function add(parent,text){const p=document.createElement("p");p.textContent=text;parent.appendChild(p);}
  function parseCsv(text){
-  const lines=String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/).filter(Boolean);
+  const lines=String(text||"").replace(/^\\uFEFF/,"").split(/\\r?\\n/).filter(Boolean);
   function split(line){let out=[],v="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(ch===","&&!quoted){out.push(v);v="";}else v+=ch;}out.push(v);return out;}
-  if(!lines.length)return[];const headers=split(lines[0]).map(x=>x.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,""));
+  if(!lines.length)return[];const headers=split(lines[0]).map(x=>x.trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]/g,""));
   return lines.slice(1).map(line=>{const values=split(line),row={};headers.forEach((h,i)=>row[h]=values[i]||"");return row;});
  }
  function loadLevel(c){
@@ -397,7 +396,7 @@ ${relatedHtml}
  }
  async function loadWeather(c){
   weather.innerHTML="<h2>🌤️ Aktuális időjárás</h2>";
-  const parts=String(c.szelesseghosszusag||"").match(/-?\d+(?:[.,]\d+)?/g);
+  const parts=String(c.szelesseghosszusag||"").match(/-?\\d+(?:[.,]\\d+)?/g);
   if(!parts||parts.length<2){add(weather,"Ehhez a vízterülethez még nincs megfelelő koordináta.");return;}
   try{
    const url=new URL("https://api.open-meteo.com/v1/forecast");
