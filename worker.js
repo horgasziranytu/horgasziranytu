@@ -1,0 +1,574 @@
+const WATER_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=0&single=true&output=csv";
+const HALOROK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=733208687&single=true&output=csv";
+const MAIL_TO = "horgasziranytu@gmail.com";
+const CSV_CACHE_SECONDS = 600;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const siteUrl = url.origin;
+    const pathname = url.pathname.replace(/\/+$/, "") || "/";
+    const isTest = env.ENVIRONMENT === "test";
+    let response;
+    try {
+      if (pathname === "/sitemap.xml") {
+        response = await serveSitemap(request, siteUrl);
+      } else if (pathname === "/robots.txt") {
+        const robots = isTest
+          ? "User-agent: *\nDisallow: /\n"
+          : `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`;
+        response = new Response(robots, {headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=600"
+        }});
+      } else if (pathname === "/vizteruletek" || pathname.startsWith("/vizteruletek/")) {
+        response = await serveWaterPage(request, pathname, siteUrl);
+      } else if (pathname === "/" || pathname === "/index.html") {
+        response = await serveHomeWithWaterLinks(request, env);
+      } else {
+        response = await env.ASSETS.fetch(request);
+      }
+    } catch (error) {
+      console.error("HorgászIránytű SEO Worker hiba:", error);
+      response = htmlResponse(errorPage(
+        "Az adatlap most nem érhető el",
+        "A vízterületi adatok betöltése átmenetileg nem sikerült. Kérjük, próbáld újra később."
+      ), 503, {"retry-after": "300"});
+    }
+    return isTest ? addTestNoIndex(response, siteUrl, pathname) : response;
+  }
+};
+
+async function addTestNoIndex(response, siteUrl, pathname) {
+  const headers = new Headers(response.headers);
+  headers.set("x-robots-tag", "noindex, nofollow");
+  const contentType = headers.get("content-type") || "";
+  if (!contentType.includes("text/html")) {
+    return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
+  }
+  let html = await response.text();
+  const canonicalUrl = `${siteUrl}${pathname === "/index.html" ? "/" : pathname}`;
+  if (/<link\s+rel=["']canonical["'][^>]*>/i.test(html)) {
+    html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i,
+      `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">`);
+  }
+  if (!/<meta\s+name=["']robots["']/i.test(html)) {
+    html = html.replace(/<head[^>]*>/i,
+      match => `${match}\n<meta name="robots" content="noindex,nofollow">`);
+  } else {
+    html = html.replace(/<meta\s+name=["']robots["'][^>]*>/i,
+      '<meta name="robots" content="noindex,nofollow">');
+  }
+  headers.delete("content-length");
+  headers.delete("etag");
+  return new Response(html, {status: response.status, statusText: response.statusText, headers});
+}
+
+async function getWaterItems(request, siteUrl) {
+  const cache = caches.default;
+  const cacheKey = new Request(`${siteUrl}/__internal-cache/vizteruletek.csv`);
+  let csvText = "";
+
+  try {
+    const cached = await cache.match(cacheKey);
+    if (cached) csvText = await cached.text();
+  } catch (error) {
+    console.warn("CSV cache olvasási hiba, friss lekérés következik:", error);
+  }
+
+  if (!csvText) {
+    const response = await fetch(WATER_CSV_URL, {
+      headers: { "accept": "text/csv,text/plain;q=0.9,*/*;q=0.8" }
+    });
+    if (!response.ok) {
+      throw new Error(`A Google Táblázat CSV-je nem tölthető be (${response.status}).`);
+    }
+
+    csvText = await response.text();
+    if (!csvText.trim()) throw new Error("A vízterületi CSV üres.");
+
+    try {
+      await cache.put(cacheKey, new Response(csvText, {
+        headers: {
+          "content-type": "text/csv; charset=utf-8",
+          "cache-control": `public, max-age=${CSV_CACHE_SECONDS}`
+        }
+      }));
+    } catch (error) {
+      console.warn("CSV cache mentési hiba:", error);
+    }
+  }
+
+  const rows = parseCSV(csvText);
+  if (!rows.length) throw new Error("A vízterületi táblázatban nem található adat.");
+
+  const items = rows.map(row => {
+    const n = normalizeRow(row);
+    return {
+      id: value(n, "vizid"),
+      name: value(n, "vizneve", "viznev", "nev"),
+      type: value(n, "viztipus"),
+      county: value(n, "varmegye"),
+      code: value(n, "vizteruletkod"),
+      manager: value(n, "kezelo"),
+      permit: value(n, "engedelytipus"),
+      lat: value(n, "gpslat"),
+      lon: value(n, "gpslon"),
+      banException: value(n, "tilalmikivetel"),
+      note: value(n, "megjegyzes"),
+      regulationUrl: value(n, "hivataloshorgaszrendlink"),
+      ticketUrl: value(n, "napijegyvasarlasilink")
+    };
+  }).filter(item => item.name);
+
+  const counts = new Map();
+  for (const item of items) {
+    const base = slugify(item.name) || slugify(item.id) || "vizterulet";
+    counts.set(base, (counts.get(base) || 0) + 1);
+  }
+
+  return items.map(item => {
+    const base = slugify(item.name) || slugify(item.id) || "vizterulet";
+    const slug = counts.get(base) > 1
+      ? `${base}-${slugify(item.id) || "azonosito"}`
+      : base;
+    return { ...item, slug };
+  });
+}
+
+async function serveWaterPage(request, pathname, siteUrl) {
+  if (pathname === "/vizteruletek") {
+    return Response.redirect(`${siteUrl}/vizteruletek/`, 301);
+  }
+
+  const requestedSlug = decodeURIComponent(pathname.slice("/vizteruletek/".length));
+  if (!requestedSlug || requestedSlug.includes("/")) {
+    return htmlResponse(errorPage("Az adatlap nem található", "A megadott vízterületi cím nem érvényes."), 404);
+  }
+
+  const waters = await getWaterItems(request, siteUrl);
+  const item = waters.find(water => water.slug === requestedSlug);
+  if (!item) {
+    return htmlResponse(errorPage(
+      "A vízterület nem található",
+      "Ezt a vízterületi adatlapot nem találtuk. Nézd meg a főoldalon elérhető vízterületeket."
+    ), 404);
+  }
+
+  const pageUrl = `${siteUrl}/vizteruletek/${item.slug}`;
+  const contacts = await getWaterContacts(item.id);
+  const connection = await getWaterConnection(item.id).catch(error => {
+    console.warn("Vízterületi kapcsolati adatok nem érhetők el:", error);
+    return null;
+  });
+  return htmlResponse(waterPageHtml(item, waters, pageUrl, contacts, connection), 200, {
+    "cache-control": "public, max-age=300, s-maxage=600",
+    "x-robots-tag": "index, follow"
+  });
+}
+
+async function serveSitemap(request, siteUrl) {
+  const waters = await getWaterItems(request, siteUrl);
+  const urls = [siteUrl + "/", ...waters.map(item => `${siteUrl}/vizteruletek/${item.slug}`)];
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    urls.map(url => `  <url><loc>${xmlEscape(url)}</loc></url>`).join("\n") +
+    `\n</urlset>`;
+
+  return new Response(body, {
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=300, s-maxage=600"
+    }
+  });
+}
+
+async function serveHomeWithWaterLinks(request, env) {
+  const assetResponse = await env.ASSETS.fetch(request);
+  if (!assetResponse.ok) return assetResponse;
+
+  const contentType = assetResponse.headers.get("content-type") || "";
+  if (!contentType.includes("text/html")) return assetResponse;
+
+  let html = await assetResponse.text();
+  const helper = `\nfunction getWaterPageSlug(item) {\n` +
+    `  const slugify = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");\n` +
+    `  const base = slugify(item.nev) || slugify(item.vizId) || "vizterulet";\n` +
+    `  const matches = (data.Vizteruletek || []).filter(w => (slugify(w.nev) || slugify(w.vizId) || "vizterulet") === base);\n` +
+    `  return matches.length > 1 ? base + "-" + (slugify(item.vizId) || "azonosito") : base;\n` +
+    `}\n`;
+
+  const functionMarker = "function renderWaterCard(item) {";
+  if (!html.includes("function getWaterPageSlug(item) {") && html.includes(functionMarker)) {
+    html = html.replace(functionMarker, helper + "\n" + functionMarker);
+  }
+
+  const waterFunctionStart = html.indexOf(functionMarker);
+  const renderFunctionStart = html.indexOf("function render(items)", waterFunctionStart);
+  if (waterFunctionStart !== -1 && renderFunctionStart !== -1) {
+    const before = html.slice(0, waterFunctionStart);
+    let waterFunction = html.slice(waterFunctionStart, renderFunctionStart);
+    const oldName = /const name = document\.createElement\("strong"\);\s*name\.textContent = item\.nev;\s*card\.appendChild\(name\);/;
+    if (oldName.test(waterFunction)) {
+      waterFunction = waterFunction.replace(oldName,
+        `const name = document.createElement("a");\n` +
+        `  name.href = "/vizteruletek/" + getWaterPageSlug(item);\n` +
+        `  name.textContent = item.nev;\n` +
+        `  name.style.color = "#a8d5b5";\n` +
+        `  name.style.textDecoration = "underline";\n` +
+        `  name.style.fontWeight = "bold";\n` +
+        `  card.appendChild(name);`
+      );
+      html = before + waterFunction + html.slice(renderFunctionStart);
+    }
+  }
+
+  const headers = new Headers(assetResponse.headers);
+  headers.delete("content-length");
+  headers.delete("etag");
+  headers.delete("last-modified");
+  headers.set("cache-control", "public, max-age=60, s-maxage=60");
+  headers.set("x-horgasziranytu-water-links", "enabled");
+  return new Response(html, {
+    status: assetResponse.status,
+    statusText: assetResponse.statusText,
+    headers
+  });
+}
+
+async function getWaterConnection(waterId) {
+  const url = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=119985734&single=true&output=csv";
+  const response = await fetch(url, { headers: { "accept": "text/csv,text/plain;q=0.9,*/*;q=0.8" } });
+  if (!response.ok) throw new Error(`A vízterületi kapcsolati CSV nem tölthető be (${response.status}).`);
+  const rows = parseCSV(await response.text());
+  const targetId = String(waterId || "").trim().toUpperCase();
+  const row = rows.map(record => normalizeRow(record)).find(record =>
+    String(value(record, "vizid")).trim().toUpperCase() === targetId
+  );
+  if (!row) return null;
+  return {
+    waterLevelStation: value(row, "vizallasmerce"),
+    waterLevelStationId: value(row, "vizallasmerceazonosito"),
+    waterLevelSourceUrl: value(row, "vizallasforrasurl"),
+    coordinates: value(row, "szelesseghosszusag")
+  };
+}
+
+async function getWaterContacts(waterId) {
+  const response = await fetch(HALOROK_CSV_URL, { headers: { "accept": "text/csv,text/plain;q=0.9,*/*;q=0.8" } });
+  if (!response.ok) throw new Error(`A kapcsolattartói CSV nem tölthető be (${response.status}).`);
+  const rows = parseCSV(await response.text());
+  const targetId = String(waterId || "").trim().toUpperCase();
+  return rows.map(row => {
+    const n = normalizeRow(row);
+    return {
+      waterId: String(value(n, "vizid")).trim().toUpperCase(),
+      name: value(n, "halornev"),
+      phone: value(n, "halortelefon"),
+      note: value(n, "megjegyzes"),
+      active: String(value(n, "aktiv")).trim().toUpperCase()
+    };
+  }).filter(contact => contact.waterId === targetId && contact.name && ["IGEN", "AKTÍV", "AKTIV", "TRUE", "1"].includes(contact.active));
+}
+
+function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) {
+  const title = `${item.name} – horgászati információk | HorgászIránytű`;
+  const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
+  const descParts = [`${item.name}${locationText}`];
+  if (item.type) descParts.push(`víztípus: ${item.type}`);
+  if (item.manager) descParts.push(`kezelő: ${item.manager}`);
+  descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
+  const description = truncate(descParts.join(". "), 158);
+
+  const rows = [];
+  addDetail(rows, "Víz típusa", item.type);
+  addDetail(rows, "Kezelő", item.manager);
+  contacts.forEach(contact => {
+    const phone = contact.phone ? ` • Telefon: <a href="tel:${escapeHtml(contact.phone.replace(/[^0-9+]/g, ""))}">${escapeHtml(contact.phone)}</a>` : "";
+    const note = contact.note ? ` • ${escapeHtml(contact.note)}` : "";
+    rows.push(`<div class="detail-row"><strong>Kapcsolattartó:</strong> ${escapeHtml(contact.name)}${phone}${note}</div>`);
+  });
+  addDetail(rows, "Tilalmi kivétel", item.banException);
+
+  const coordinates = validCoordinates(item.lat, item.lon)
+    ? `${escapeHtml(formatCoordinate(item.lat))}, ${escapeHtml(formatCoordinate(item.lon))}`
+    : "";
+  if (coordinates) {
+    const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(`${item.lat},${item.lon}`)}`;
+    rows.push(`<div class="detail-row"><strong>GPS-koordináták:</strong> ${coordinates}<br><a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">Megtekintés a térképen</a></div>`);
+  }
+
+  const regulationUrl = safeHttpsUrl(item.regulationUrl);
+  const ticketUrl = safeHttpsUrl(item.ticketUrl);
+  const links = [];
+  if (regulationUrl) links.push(`<a class="action-link" href="${escapeHtml(regulationUrl)}" target="_blank" rel="noopener noreferrer">Hivatalos horgászrend</a>`);
+  if (ticketUrl) links.push(`<a class="action-link" href="${escapeHtml(ticketUrl)}" target="_blank" rel="noopener noreferrer">Napijegy és területi jegyek</a>`);
+
+  const note = isInternalPlaceholder(item.note) ? "" : item.note;
+  const related = getRelatedWaters(item, waters);
+  const relatedHtml = related.length
+    ? `<section class="related"><h2>Kapcsolódó horgászvizek</h2><ul>${related.map(w => `<li><a href="/vizteruletek/${w.slug}">${escapeHtml(w.name)}</a></li>`).join("")}</ul></section>`
+    : "";
+
+  const missingData = !item.code || !item.manager || !item.permit || !coordinates || !regulationUrl || !ticketUrl;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": title,
+    "description": description,
+    "url": pageUrl,
+    "inLanguage": "hu-HU",
+    "mainEntity": {
+      "@type": "Place",
+      "name": item.name,
+      ...(item.county ? { "address": { "@type": "PostalAddress", "addressRegion": item.county, "addressCountry": "HU" } } : {}),
+      ...(validCoordinates(item.lat, item.lon) ? { "geo": { "@type": "GeoCoordinates", "latitude": Number(String(item.lat).replace(",", ".")), "longitude": Number(String(item.lon).replace(",", ".")) } } : {})
+    }
+  };
+
+  return `<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#193b2e">
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(description)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${escapeHtml(pageUrl)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:site_name" content="HorgászIránytű">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(pageUrl)}">
+<script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, "\\u003c")}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(rgba(16,37,29,.82),rgba(16,37,29,.88)),url('/fejlec.jpg') center center/cover fixed no-repeat;color:#f3f7f3;font-family:Arial,sans-serif}.site-header{padding:24px 16px 14px;text-align:center}.brand{display:inline-flex;align-items:center;justify-content:center;gap:12px;color:#fff;text-decoration:none;font-size:30px;font-weight:bold}.brand img{width:50px;height:50px;object-fit:contain}.tagline{margin:5px 0 0;color:#c3d8c9;font-size:14px}.container{width:calc(100% - 28px);max-width:760px;margin:12px auto 36px}.breadcrumb{font-size:13px;color:#c3d8c9;margin:12px 0 14px}.breadcrumb a,.detail-row a,.related a{color:#a8d5b5}.card{background:#1b382a;border:1px solid #477456;border-radius:14px;padding:20px;margin:12px 0;box-shadow:0 6px 20px rgba(0,0,0,.18)}h1{font-size:28px;line-height:1.25;margin:0 0 8px;color:#fff}.intro{color:#c3d8c9;line-height:1.6;margin:0 0 18px}.details{display:grid;gap:0}.detail-row{padding:10px 0;border-top:1px solid #315640;line-height:1.55;overflow-wrap:anywhere}.detail-row:first-child{border-top:0}.detail-row strong{color:#a8d5b5}.live-panel{background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin:14px 0}.live-panel h2{margin:0 0 10px;color:#b9e2c5;font-size:17px}.live-panel p{margin:6px 0;color:#e0eee4;line-height:1.5}.live-panel a{color:#a8d5b5}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.action-link,.home-link{display:inline-block;background:#286341;color:#fff;text-decoration:none;border:1px solid #659b73;border-radius:9px;padding:11px 15px;font-weight:bold}.note,.missing{color:#c3d8c9;line-height:1.6;background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin-top:16px}.related{margin-top:22px}.related h2{font-size:18px;color:#b9e2c5}.related li{margin:7px 0}.bottom-links{text-align:center;margin:24px 0}.mail{position:fixed;right:18px;bottom:18px;width:50px;height:50px;border-radius:50%;background:#286341;border:1px solid #659b73;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:23px;box-shadow:0 3px 12px rgba(0,0,0,.4)}footer{text-align:center;color:#a8c8b5;padding:20px;font-size:12px}@media(max-width:600px){.brand{font-size:24px}.brand img{width:42px;height:42px}h1{font-size:23px}.card{padding:16px}.mail{right:13px;bottom:13px;width:46px;height:46px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="/"><img src="/logo.jpg" alt="HorgászIránytű logó"><span>HorgászIránytű</span></a>
+<p class="tagline">Minden fontos horgászati információ egy helyen</p>
+</header>
+<main class="container">
+<nav class="breadcrumb"><a href="/">Főoldal</a> › <a href="/">Vízterületek</a> › ${escapeHtml(item.name)}</nav>
+<article class="card">
+<h1>${escapeHtml(item.name)} – horgászati információk</h1>
+<p class="intro">${escapeHtml(item.name)}${escapeHtml(locationText)}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.</p>
+<div class="details">${rows.join("\n") || `<p class="intro">Ehhez a vízterülethez jelenleg még kevés ellenőrzött adat áll rendelkezésre.</p>`}</div>
+<section class="live-panel" id="waterLevelPanel"><h2>🌊 Aktuális vízállás</h2><p>Vízállásadatok betöltése...</p></section>
+<section class="live-panel" id="weatherPanel"><h2>🌤️ Aktuális időjárás</h2><p>Időjárási adatok betöltése...</p></section>
+
+<div class="actions">${links.join("\n") || `<span class="note">Ehhez a vízterülethez még nincs ellenőrzött horgászrend- vagy jegyvásárlási hivatkozás feltöltve.</span>`}</div>
+${note ? `<p class="note">${escapeHtml(note)}</p>` : ""}
+<p class="missing">A horgászati feltételek változhatnak. Horgászat előtt mindig ellenőrizd az illetékes kezelő aktuális tájékoztatását.</p>
+</article>
+${relatedHtml}
+<div class="bottom-links"><a class="home-link" href="/">Vissza a HorgászIránytű főoldalára</a></div>
+</main>
+
+<script>
+(function(){
+ const levelApi="https://script.google.com/macros/s/AKfycbzWbMJJHzj1-edanxqoY9hGcREa-6bxhBR-SvdhHQKaS34GPBUpR1ySPQbP9dRKS6XOGQ/exec";
+ const connection=${JSON.stringify(connection)};
+ const level=document.getElementById("waterLevelPanel"), weather=document.getElementById("weatherPanel");
+ function add(parent,text){const p=document.createElement("p");p.textContent=text;parent.appendChild(p);}
+ function parseCsv(text){
+  const lines=String(text||"").replace(/^\\uFEFF/,"").split(/\\r?\\n/).filter(Boolean);
+  function split(line){let out=[],v="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(ch===","&&!quoted){out.push(v);v="";}else v+=ch;}out.push(v);return out;}
+  if(!lines.length)return[];const headers=split(lines[0]).map(x=>x.trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]/g,""));
+  return lines.slice(1).map(line=>{const values=split(line),row={};headers.forEach((h,i)=>row[h]=values[i]||"");return row;});
+ }
+ function loadLevel(c){
+  level.innerHTML="<h2>🌊 Aktuális vízállás</h2>";
+  if(!c.vizallasmerceazonosito){add(level,"Ehhez a vízterülethez nincs megadva vízállásmérce.");return;}
+  const callback="waterLevelSeo_"+Math.random().toString(36).slice(2);
+  window[callback]=function(result){
+   level.innerHTML="<h2>🌊 Aktuális vízállás</h2>";
+   add(level,result&&result.meres?(c.vizallasmerce||"Mérce")+" – "+result.vizallas+" cm ("+result.idopont+")":"A vízállásadat most nem érhető el.");
+   if(c.vizallasforrasurl){const a=document.createElement("a");a.href=c.vizallasforrasurl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Vízügyi vízállásmérés megtekintése";level.appendChild(a);}
+   delete window[callback];
+  };
+  const tag=document.createElement("script");tag.src=levelApi+"?action=waterlevel&callback="+callback+"&merce="+encodeURIComponent(c.vizallasmerceazonosito);
+  tag.onerror=function(){add(level,"A vízállásadat most nem érhető el.");delete window[callback];};document.body.appendChild(tag);
+ }
+ async function loadWeather(c){
+  weather.innerHTML="<h2>🌤️ Aktuális időjárás</h2>";
+  const parts=String(c.szelesseghosszusag||"").match(/-?\\d+(?:[.,]\\d+)?/g);
+  if(!parts||parts.length<2){add(weather,"Ehhez a vízterülethez még nincs megfelelő koordináta.");return;}
+  try{
+   const url=new URL("https://api.open-meteo.com/v1/forecast");
+   url.searchParams.set("latitude",parts[0].replace(",","."));
+   url.searchParams.set("longitude",parts[1].replace(",","."));
+   url.searchParams.set("current","temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m");
+   url.searchParams.set("daily","weather_code,temperature_2m_max,temperature_2m_min");
+   url.searchParams.set("timezone","Europe/Budapest");
+   const response=await fetch(url.toString());if(!response.ok)throw Error("Weather API "+response.status);
+   const result=await response.json();if(!result.current)throw Error("No current weather");
+   const names={0:"Derült ég",1:"Többnyire derült",2:"Részben felhős",3:"Borult",45:"Köd",48:"Zúzmarás köd",51:"Szitálás",53:"Mérsékelt szitálás",55:"Sűrű szitálás",61:"Gyenge eső",63:"Mérsékelt eső",65:"Erős eső",71:"Gyenge havazás",73:"Mérsékelt havazás",75:"Erős havazás",80:"Zápor",81:"Mérsékelt zápor",82:"Heves zápor",95:"Zivatar",96:"Jégesős zivatar",99:"Erős jégesős zivatar"};
+   const now=result.current;add(weather,"Időjárás: "+(names[now.weather_code]||"Változó időjárás"));add(weather,"Hőmérséklet: "+now.temperature_2m+" °C");add(weather,"Hőérzet: "+now.apparent_temperature+" °C");add(weather,"Páratartalom: "+now.relative_humidity_2m+" %");add(weather,"Csapadék: "+now.precipitation+" mm");add(weather,"Szélsebesség: "+now.wind_speed_10m+" km/h");
+   if(result.daily&&result.daily.temperature_2m_min&&result.daily.temperature_2m_max)add(weather,"Mai minimum / maximum: "+result.daily.temperature_2m_min[0]+" / "+result.daily.temperature_2m_max[0]+" °C");
+   add(weather,"Adatforrás: Open-Meteo");
+  }catch(error){console.error("SEO adatlap időjárás:",error);add(weather,"Az időjárási adatok most nem érhetők el.");}
+ }
+ if(!connection){
+  level.innerHTML="<h2>🌊 Aktuális vízállás</h2>";add(level,"Ehhez a vízterülethez nincs mérceadat.");
+  weather.innerHTML="<h2>🌤️ Aktuális időjárás</h2>";add(weather,"Ehhez a vízterülethez nincs koordinátaadat.");
+  return;
+ }
+ loadLevel({
+  vizallasmerce:connection.waterLevelStation,
+  vizallasmerceazonosito:connection.waterLevelStationId,
+  vizallasforrasurl:connection.waterLevelSourceUrl
+ });
+ loadWeather({szelesseghosszusag:connection.coordinates});
+})();
+</script>
+
+<footer>HorgászIránytű – Magyarországi horgászati információk</footer>
+<a class="mail" href="mailto:${MAIL_TO}?subject=${encodeURIComponent(`Adatpontosítás – ${item.name}`)}&body=${encodeURIComponent(`Szeretnék pontosítást küldeni a következő vízterület adatlapjához: ${item.name}\n\nAdatlap: ${pageUrl}\n\nJavasolt javítás vagy új információ:\n`) }" aria-label="Adatjavítás küldése" title="Adatjavítás küldése">✉</a>
+</body>
+</html>`;
+}
+
+function getRelatedWaters(item, waters) {
+  if (!item.county) return [];
+  const counties = item.county.split(/[\/;,]/).map(s => s.trim().toLocaleLowerCase("hu")).filter(Boolean);
+  return waters.filter(other => other.slug !== item.slug && other.county &&
+    other.county.split(/[\/;,]/).map(s => s.trim().toLocaleLowerCase("hu")).some(c => counties.includes(c))
+  ).slice(0, 5);
+}
+
+function addDetail(rows, label, value) {
+  const clean = String(value || "").trim();
+  if (!clean) return;
+  rows.push(`<div class="detail-row"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(clean)}</div>`);
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+  const input = String(text || "").replace(/^\uFEFF/, "");
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '"') {
+      if (inQuotes && input[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      row.push(field);
+      field = "";
+    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && input[i + 1] === "\n") i++;
+      row.push(field);
+      if (row.some(cell => String(cell).trim() !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += ch;
+    }
+  }
+
+  row.push(field);
+  if (row.some(cell => String(cell).trim() !== "")) rows.push(row);
+  if (!rows.length) return [];
+
+  const headers = rows[0].map(header => String(header || "").trim());
+  return rows.slice(1).map(values => {
+    const record = {};
+    headers.forEach((header, index) => {
+      record[header] = String(values[index] ?? "").trim();
+    });
+    return record;
+  });
+}
+
+function normalizeRow(row) {
+  const normalized = {};
+  for (const [key, val] of Object.entries(row || {})) {
+    normalized[normalizeHeader(key)] = String(val ?? "").trim();
+  }
+  return normalized;
+}
+
+function normalizeHeader(value) {
+  return String(value || "").replace(/^\uFEFF/, "").trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+}
+
+function value(record, ...keys) {
+  for (const key of keys) {
+    if (record[key]) return record[key];
+  }
+  return "";
+}
+
+function slugify(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+function validCoordinates(latValue, lonValue) {
+  const lat = Number(String(latValue || "").replace(",", "."));
+  const lon = Number(String(lonValue || "").replace(",", "."));
+  return String(latValue || "").trim() !== "" && String(lonValue || "").trim() !== "" &&
+    Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+}
+
+function formatCoordinate(value) {
+  const number = Number(String(value).replace(",", "."));
+  return Number.isFinite(number) ? number.toFixed(6).replace(/0+$/, "").replace(/\.$/, "") : String(value);
+}
+
+function safeHttpsUrl(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function isInternalPlaceholder(value) {
+  const text = String(value || "").trim().toLocaleLowerCase("hu");
+  return !text || text.includes("alapadat felvéve") || text.includes("részletek ellenőrzendők");
+}
+
+function truncate(value, maxLength) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (text.length <= maxLength) return text;
+  return text.slice(0, maxLength - 1).replace(/\s+\S*$/, "") + "…";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function xmlEscape(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
+function htmlResponse(body, status = 200, extraHeaders = {}) {
+  return new Response(body, {
+    status,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      ...extraHeaders
+    }
+  });
+}
+
+function errorPage(title, message) {
+  return `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)} | HorgászIránytű</title><meta name="robots" content="noindex,follow"><style>body{margin:0;background:#10251d;color:#f3f7f3;font-family:Arial,sans-serif}.box{max-width:650px;margin:12vh auto;padding:24px;background:#1b382a;border:1px solid #477456;border-radius:14px}a{color:#a8d5b5}</style></head><body><main class="box"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><a href="/">Vissza a főoldalra</a></main></body></html>`;
+}
