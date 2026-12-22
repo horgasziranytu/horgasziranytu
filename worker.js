@@ -323,7 +323,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = []) {
 <meta property="og:url" content="${escapeHtml(pageUrl)}">
 <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, "\\u003c")}</script>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(rgba(16,37,29,.82),rgba(16,37,29,.88)),url('/fejlec.jpg') center center/cover fixed no-repeat;color:#f3f7f3;font-family:Arial,sans-serif}.site-header{padding:24px 16px 14px;text-align:center}.brand{display:inline-flex;align-items:center;justify-content:center;gap:12px;color:#fff;text-decoration:none;font-size:30px;font-weight:bold}.brand img{width:50px;height:50px;object-fit:contain}.tagline{margin:5px 0 0;color:#c3d8c9;font-size:14px}.container{width:calc(100% - 28px);max-width:760px;margin:12px auto 36px}.breadcrumb{font-size:13px;color:#c3d8c9;margin:12px 0 14px}.breadcrumb a,.detail-row a,.related a{color:#a8d5b5}.card{background:#1b382a;border:1px solid #477456;border-radius:14px;padding:20px;margin:12px 0;box-shadow:0 6px 20px rgba(0,0,0,.18)}h1{font-size:28px;line-height:1.25;margin:0 0 8px;color:#fff}.intro{color:#c3d8c9;line-height:1.6;margin:0 0 18px}.details{display:grid;gap:0}.detail-row{padding:10px 0;border-top:1px solid #315640;line-height:1.55;overflow-wrap:anywhere}.detail-row:first-child{border-top:0}.detail-row strong{color:#a8d5b5}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.action-link,.home-link{display:inline-block;background:#286341;color:#fff;text-decoration:none;border:1px solid #659b73;border-radius:9px;padding:11px 15px;font-weight:bold}.note,.missing{color:#c3d8c9;line-height:1.6;background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin-top:16px}.related{margin-top:22px}.related h2{font-size:18px;color:#b9e2c5}.related li{margin:7px 0}.bottom-links{text-align:center;margin:24px 0}.mail{position:fixed;right:18px;bottom:18px;width:50px;height:50px;border-radius:50%;background:#286341;border:1px solid #659b73;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:23px;box-shadow:0 3px 12px rgba(0,0,0,.4)}footer{text-align:center;color:#a8c8b5;padding:20px;font-size:12px}@media(max-width:600px){.brand{font-size:24px}.brand img{width:42px;height:42px}h1{font-size:23px}.card{padding:16px}.mail{right:13px;bottom:13px;width:46px;height:46px}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(rgba(16,37,29,.82),rgba(16,37,29,.88)),url('/fejlec.jpg') center center/cover fixed no-repeat;color:#f3f7f3;font-family:Arial,sans-serif}.site-header{padding:24px 16px 14px;text-align:center}.brand{display:inline-flex;align-items:center;justify-content:center;gap:12px;color:#fff;text-decoration:none;font-size:30px;font-weight:bold}.brand img{width:50px;height:50px;object-fit:contain}.tagline{margin:5px 0 0;color:#c3d8c9;font-size:14px}.container{width:calc(100% - 28px);max-width:760px;margin:12px auto 36px}.breadcrumb{font-size:13px;color:#c3d8c9;margin:12px 0 14px}.breadcrumb a,.detail-row a,.related a{color:#a8d5b5}.card{background:#1b382a;border:1px solid #477456;border-radius:14px;padding:20px;margin:12px 0;box-shadow:0 6px 20px rgba(0,0,0,.18)}h1{font-size:28px;line-height:1.25;margin:0 0 8px;color:#fff}.intro{color:#c3d8c9;line-height:1.6;margin:0 0 18px}.details{display:grid;gap:0}.detail-row{padding:10px 0;border-top:1px solid #315640;line-height:1.55;overflow-wrap:anywhere}.detail-row:first-child{border-top:0}.detail-row strong{color:#a8d5b5}.live-panel{background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin:14px 0}.live-panel h2{margin:0 0 10px;color:#b9e2c5;font-size:17px}.live-panel p{margin:6px 0;color:#e0eee4;line-height:1.5}.live-panel a{color:#a8d5b5}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.action-link,.home-link{display:inline-block;background:#286341;color:#fff;text-decoration:none;border:1px solid #659b73;border-radius:9px;padding:11px 15px;font-weight:bold}.note,.missing{color:#c3d8c9;line-height:1.6;background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin-top:16px}.related{margin-top:22px}.related h2{font-size:18px;color:#b9e2c5}.related li{margin:7px 0}.bottom-links{text-align:center;margin:24px 0}.mail{position:fixed;right:18px;bottom:18px;width:50px;height:50px;border-radius:50%;background:#286341;border:1px solid #659b73;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:23px;box-shadow:0 3px 12px rgba(0,0,0,.4)}footer{text-align:center;color:#a8c8b5;padding:20px;font-size:12px}@media(max-width:600px){.brand{font-size:24px}.brand img{width:42px;height:42px}h1{font-size:23px}.card{padding:16px}.mail{right:13px;bottom:13px;width:46px;height:46px}}
 </style>
 </head>
 <body>
@@ -337,6 +337,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = []) {
 <h1>${escapeHtml(item.name)} – horgászati információk</h1>
 <p class="intro">${escapeHtml(item.name)}${escapeHtml(locationText)}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.</p>
 <div class="details">${rows.join("\n") || `<p class="intro">Ehhez a vízterülethez jelenleg még kevés ellenőrzött adat áll rendelkezésre.</p>`}</div>
+<section class="live-panel" id="waterLevelPanel"><h2>🌊 Aktuális vízállás</h2><p>Vízállásadatok betöltése...</p></section>
+<section class="live-panel" id="weatherPanel"><h2>🌤️ Aktuális időjárás</h2><p>Időjárási adatok betöltése...</p></section>
+
 <div class="actions">${links.join("\n") || `<span class="note">Ehhez a vízterülethez még nincs ellenőrzött horgászrend- vagy jegyvásárlási hivatkozás feltöltve.</span>`}</div>
 ${note ? `<p class="note">${escapeHtml(note)}</p>` : ""}
 ${missingData ? `<p class="missing">A horgászati feltételek változhatnak. Horgászat előtt mindig ellenőrizd az illetékes kezelő aktuális tájékoztatását.</p>` : ""}
@@ -344,6 +347,60 @@ ${missingData ? `<p class="missing">A horgászati feltételek változhatnak. Hor
 ${relatedHtml}
 <div class="bottom-links"><a class="home-link" href="/">Vissza a HorgászIránytű főoldalára</a></div>
 </main>
+
+<script>
+(function(){
+ const sheetUrl="https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=119985734&single=true&output=csv";
+ const levelApi="https://script.google.com/macros/s/AKfycbzWbMJJHzj1-edanxqoY9hGcREa-6bxhBR-SvdhHQKaS34GPBUpR1ySPQbP9dRKS6XOGQ/exec";
+ const waterId=${JSON.stringify(item.id)};
+ const level=document.getElementById("waterLevelPanel"), weather=document.getElementById("weatherPanel");
+ function add(parent,text){const p=document.createElement("p");p.textContent=text;parent.appendChild(p);}
+ function parseCsv(text){
+  const lines=String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/).filter(Boolean);
+  function split(line){let out=[],v="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(ch===","&&!quoted){out.push(v);v="";}else v+=ch;}out.push(v);return out;}
+  if(!lines.length)return[];const headers=split(lines[0]).map(x=>x.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,""));
+  return lines.slice(1).map(line=>{const values=split(line),row={};headers.forEach((h,i)=>row[h]=values[i]||"");return row;});
+ }
+ function loadLevel(c){
+  level.innerHTML="<h2>🌊 Aktuális vízállás</h2>";
+  if(!c.vizallasmerceazonosito){add(level,"Ehhez a vízterülethez nincs megadva vízállásmérce.");return;}
+  const callback="waterLevelSeo_"+Math.random().toString(36).slice(2);
+  window[callback]=function(result){
+   level.innerHTML="<h2>🌊 Aktuális vízállás</h2>";
+   add(level,result&&result.meres?(c.vizallasmerce||"Mérce")+" – "+result.vizallas+" cm ("+result.idopont+")":"A vízállásadat most nem érhető el.");
+   if(c.vizallasforrasurl){const a=document.createElement("a");a.href=c.vizallasforrasurl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Vízügyi vízállásmérés megtekintése";level.appendChild(a);}
+   delete window[callback];
+  };
+  const tag=document.createElement("script");tag.src=levelApi+"?action=waterlevel&callback="+callback+"&merce="+encodeURIComponent(c.vizallasmerceazonosito);
+  tag.onerror=function(){add(level,"A vízállásadat most nem érhető el.");delete window[callback];};document.body.appendChild(tag);
+ }
+ async function loadWeather(c){
+  weather.innerHTML="<h2>🌤️ Aktuális időjárás</h2>";
+  const parts=String(c.szelesseghosszusag||"").match(/-?\d+(?:[.,]\d+)?/g);
+  if(!parts||parts.length<2){add(weather,"Ehhez a vízterülethez még nincs megfelelő koordináta.");return;}
+  try{
+   const url=new URL("https://api.open-meteo.com/v1/forecast");
+   url.searchParams.set("latitude",parts[0].replace(",","."));
+   url.searchParams.set("longitude",parts[1].replace(",","."));
+   url.searchParams.set("current","temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m");
+   url.searchParams.set("daily","weather_code,temperature_2m_max,temperature_2m_min");
+   url.searchParams.set("timezone","Europe/Budapest");
+   const response=await fetch(url.toString());if(!response.ok)throw Error("Weather API "+response.status);
+   const result=await response.json();if(!result.current)throw Error("No current weather");
+   const names={0:"Derült ég",1:"Többnyire derült",2:"Részben felhős",3:"Borult",45:"Köd",48:"Zúzmarás köd",51:"Szitálás",53:"Mérsékelt szitálás",55:"Sűrű szitálás",61:"Gyenge eső",63:"Mérsékelt eső",65:"Erős eső",71:"Gyenge havazás",73:"Mérsékelt havazás",75:"Erős havazás",80:"Zápor",81:"Mérsékelt zápor",82:"Heves zápor",95:"Zivatar",96:"Jégesős zivatar",99:"Erős jégesős zivatar"};
+   const now=result.current;add(weather,"Időjárás: "+(names[now.weather_code]||"Változó időjárás"));add(weather,"Hőmérséklet: "+now.temperature_2m+" °C");add(weather,"Hőérzet: "+now.apparent_temperature+" °C");add(weather,"Páratartalom: "+now.relative_humidity_2m+" %");add(weather,"Csapadék: "+now.precipitation+" mm");add(weather,"Szélsebesség: "+now.wind_speed_10m+" km/h");
+   if(result.daily&&result.daily.temperature_2m_min&&result.daily.temperature_2m_max)add(weather,"Mai minimum / maximum: "+result.daily.temperature_2m_min[0]+" / "+result.daily.temperature_2m_max[0]+" °C");
+   add(weather,"Adatforrás: Open-Meteo");
+  }catch(error){console.error("SEO adatlap időjárás:",error);add(weather,"Az időjárási adatok most nem érhetők el.");}
+ }
+ fetch(sheetUrl).then(response=>{if(!response.ok)throw Error("Kapcsolati CSV "+response.status);return response.text();}).then(text=>{
+  const rows=parseCsv(text),contact=rows.find(row=>String(row.vizid||"").trim().toUpperCase()===String(waterId).trim().toUpperCase());
+  if(!contact){level.innerHTML="<h2>🌊 Aktuális vízállás</h2>";add(level,"Ehhez a vízterülethez nincs mérceadat.");weather.innerHTML="<h2>🌤️ Aktuális időjárás</h2>";add(weather,"Ehhez a vízterülethez nincs koordinátaadat.");return;}
+  loadLevel(contact);loadWeather(contact);
+ }).catch(error=>{console.error("SEO adatlap kapcsolati adatok:",error);add(level,"A vízállásadatok most nem érhetők el.");add(weather,"Az időjárási adatok most nem érhetők el.");});
+})();
+</script>
+
 <footer>HorgászIránytű – Magyarországi horgászati információk</footer>
 <a class="mail" href="mailto:${MAIL_TO}?subject=${encodeURIComponent(`Adatpontosítás – ${item.name}`)}&body=${encodeURIComponent(`Szeretnék pontosítást küldeni a következő vízterület adatlapjához: ${item.name}\n\nAdatlap: ${pageUrl}\n\nJavasolt javítás vagy új információ:\n`) }" aria-label="Adatjavítás küldése" title="Adatjavítás küldése">✉</a>
 </body>
