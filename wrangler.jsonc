@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
- "name": "seo-teszt",
+ "name": "horgasziranytu-web",
   "main": "./worker.js",
   "compatibility_date": "2026-12-21",
   "workers_dev": true,
