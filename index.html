@@ -2158,6 +2158,24 @@ function render(items) {
   const box = document.getElementById("results");
   box.innerHTML = "";
 
+  if (!items || items.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "item";
+    empty.setAttribute("role", "status");
+
+    const message = document.createElement("strong");
+    message.textContent = "Nincs találat";
+    empty.appendChild(message);
+
+    const hint = document.createElement("p");
+    hint.className = "info";
+    hint.textContent = "A keresésnek megfelelő adatot nem találtunk. Próbálj másik keresőszót, vagy módosítsd a szűrőket.";
+    empty.appendChild(hint);
+
+    box.appendChild(empty);
+    return;
+  }
+
   items.forEach(item => {
 
     if (current === "Solyazohelyek") {
