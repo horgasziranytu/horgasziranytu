@@ -1002,26 +1002,26 @@ for (let i = 0; i < hourly.time.length; i++) {
   const precipitation = hourly.precipitation?.[i] ?? current.precipitation ?? 0;
   const pressure = hourly.pressure_msl?.[i] ?? current.pressure_msl;
 
+  // Óránkénti becslés: a változó időjárási tényezők kiegyensúlyozott súlyozásával.
+  // Az érték tájékoztató jellegű, nem garantált kapási előrejelzés.
   let activity = 3;
 
-  // Hőmérséklet: a 18 °C körüli érték kedvezőbb
-  activity += 1 - Math.abs(temp - 18) / 10;
+  // Hőmérséklet: a mérsékelt, kb. 18 °C körüli érték kap kis pozitív súlyt.
+  activity += Math.max(-0.6, Math.min(0.6, 0.6 - Math.abs(temp - 18) / 20));
 
-  // Szél: mérsékelt szél kedvezőbb
-  activity += 0.7 - Math.abs(windSpeed - 8) / 15;
+  // Szél: a mérsékelt szél kedvezőbb, az erős szél csökkenti a becslést.
+  activity += Math.max(-0.6, Math.min(0.5, 0.5 - Math.abs(windSpeed - 8) / 20));
 
-  // Csapadék
-  activity -= Math.min(1.2, precipitation * 0.35);
+  // Csapadék: az óránkénti mennyiség fokozatosan csökkenti az értéket.
+  activity -= Math.min(1, Math.max(0, precipitation) * 0.5);
 
-  // Légnyomás változása az előző 3 órához képest
+  // Légnyomás-változás az adott órát megelőző három órához képest.
   const previousPressure =
     hourly.pressure_msl?.[Math.max(0, i - 3)] ?? pressure;
-
   const pressureChange = pressure - previousPressure;
+  activity += Math.max(-0.5, Math.min(0.5, pressureChange * 0.2));
 
-  activity += Math.max(-0.6, Math.min(0.6, pressureChange * 0.25));
-
-  // Érték 1 és 5 között, tizedes pontossággal
+  // Érték 1 és 5 között, tizedes pontossággal.
   activity = Math.max(1, Math.min(5, activity));
   activity = Math.round(activity * 10) / 10;
 
