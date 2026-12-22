@@ -1763,7 +1763,7 @@ function addWaterLink(container, label, value) {
     console.warn("Érvénytelen hivatkozás:", value);
   }
 }
-function loadWaterLevel(panel, vizId, merceNev, forrasUrl) {
+function loadWaterLevel(panel, merceAzonosito, merceNev, forrasUrl) {
   if (
     panel.dataset.loading === "true" ||
     panel.dataset.loaded === "true"
@@ -1777,7 +1777,7 @@ function loadWaterLevel(panel, vizId, merceNev, forrasUrl) {
     panel.appendChild(row);
   };
 
-  if (!vizId) {
+  if (!merceAzonosito) {
     showPanelMessage("Ehhez a vízterülethez még nincs vízállás-lekérdezés beállítva.");
     return;
   }
@@ -1832,7 +1832,7 @@ function loadWaterLevel(panel, vizId, merceNev, forrasUrl) {
   const script = document.createElement("script");
   script.src = WATER_LEVEL_API_URL +
     "?action=waterlevel&callback=" + callbackName +
-    "&vizid=" + encodeURIComponent(vizId);
+    "&merce=" + encodeURIComponent(merceAzonosito);
 
   script.onerror = function() {
     showPanelMessage("A vízállásadat most nem érhető el.");
@@ -2137,7 +2137,7 @@ if (connection && connection.vizallasMerceAzonosito) {
 
   loadWaterLevel(
     waterLevelPanel,
-    connection.vizId,
+    connection.vizallasMerceAzonosito,
     connection.vizallasMerce,
     connection.vizallasForrasUrl
   );
