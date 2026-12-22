@@ -2002,39 +2002,35 @@ function renderWaterCard(item) {
   details.className = "details-content";
   details.hidden = true;
 
-  addWaterDetail(details, "Vízterület azonosító", item.vizId);
   addWaterDetail(details, "Vízterület kódja", item.vizteruletKod);
   addWaterDetail(details, "Kezelő", item.kezelo);
-  addWaterDetail(details, "Engedély típusa", item.engedelyTipus);
   addWaterDetail(details, "Tilalmi kivétel", item.tilalmiKivetel);
   
   if (item.gpsLat && item.gpsLon) {
     addWaterDetail(details, "GPS koordináták", item.gpsLat + ", " + item.gpsLon);
   }
   const waterGuards = data.Halorok.filter(
-  halor => halor.vizId === item.vizId
-);
+    halor => halor.vizId === item.vizId
+  );
 
-if (waterGuards.length > 0) {
-  const guardSection = document.createElement("div");
-  guardSection.className = "water-guards";
+  if (waterGuards.length > 0) {
+    const guardSection = document.createElement("div");
+    guardSection.className = "water-guards";
 
-  const guardHeading = document.createElement("h3");
-  guardHeading.textContent = "🎣 Halőrök";
-  guardSection.appendChild(guardHeading);
+    const guardHeading = document.createElement("h3");
+    guardHeading.textContent = "📞 Kapcsolattartó";
+    guardSection.appendChild(guardHeading);
 
-  waterGuards.forEach(halor => {
-    const guardInfo = document.createElement("p");
+    waterGuards.forEach(halor => {
+      const guardInfo = document.createElement("p");
+      guardInfo.textContent = halor.nev +
+        (halor.telefon ? " • Telefon: " + halor.telefon : "") +
+        (halor.megjegyzes ? " • " + halor.megjegyzes : "");
+      guardSection.appendChild(guardInfo);
+    });
 
-    guardInfo.textContent = halor.nev +
-      (halor.telefon ? " • Telefon: " + halor.telefon : "") +
-      (halor.megjegyzes ? " • " + halor.megjegyzes : "");
-
-    guardSection.appendChild(guardInfo);
-  });
-
-  details.appendChild(guardSection);
-}
+    card.appendChild(guardSection);
+  }
   const links = document.createElement("div");
   addWaterLink(links, "📄 Hivatalos horgászrend", item.horgaszrendLink);
   addWaterLink(links, "🎫 Napijegy vásárlása", item.napijegyLink);
