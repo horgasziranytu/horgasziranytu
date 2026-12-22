@@ -2036,14 +2036,6 @@ function renderWaterCard(item) {
   summary.textContent = summaryParts.join(" • ");
   card.appendChild(summary);
 
-  const pageLink = document.createElement("a");
-  pageLink.href = "/vizteruletek/" + getWaterPageSlug(item);
-  pageLink.textContent = "Részletes adatlap";
-  pageLink.className = "detail-link";
-  pageLink.style.display = "inline-block";
-  pageLink.style.marginTop = "4px";
-  card.appendChild(pageLink);
-
   const details = document.createElement("div");
   details.className = "details-content";
   details.hidden = true;
@@ -2155,6 +2147,13 @@ if (connection && connection.vizallasMerceAzonosito) {
   });
 
   card.appendChild(button);
+
+  pageLink.style.display = "block";
+  pageLink.style.width = "fit-content";
+  pageLink.style.marginTop = "8px";
+  pageLink.style.marginBottom = "2px";
+  card.appendChild(pageLink);
+
   card.appendChild(details);
 
   return card;
