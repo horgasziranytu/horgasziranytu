@@ -1751,17 +1751,15 @@ function loadWaterLevel(panel, merceAzonosito, merceNev, forrasUrl) {
     heading.textContent = "🌊 Vízállás: " + (merceNev || "Aktuális mérce");
     panel.appendChild(heading);
 
-    const message = document.createElement("p");
-
     if (result && result.meres) {
-      message.textContent =
-        result.vizallas + " cm (" + result.idopont + ")";
+      heading.textContent +=
+        " – " + result.vizallas + " cm (" + result.idopont + ")";
       panel.dataset.loaded = "true";
     } else {
+      const message = document.createElement("p");
       message.textContent = "Jelenleg nincs elérhető mérési adat.";
+      panel.appendChild(message);
     }
-
-    panel.appendChild(message);
 
     if (forrasUrl) {
       const waterLevelLinks = document.createElement("div");
