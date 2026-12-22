@@ -550,19 +550,45 @@ function normalizeHeader(value) {
 }
 
 function parseCSV(csv) {
-  const rows = csv.split(/\r?\n/).filter(row => row.trim() !== "");
+  const rows = [];
+  let row = [];
+  let value = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < csv.length; i++) {
+    const char = csv[i];
+
+    if (char === '"') {
+      if (inQuotes && csv[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === "," && !inQuotes) {
+      row.push(value);
+      value = "";
+    } else if ((char === "\n" || char === "\r") && !inQuotes) {
+      if (char === "\r" && csv[i + 1] === "\n") i++;
+      row.push(value);
+      if (row.some(cell => cell.trim() !== "")) rows.push(row);
+      row = [];
+      value = "";
+    } else {
+      value += char;
+    }
+  }
+
+  row.push(value);
+  if (row.some(cell => cell.trim() !== "")) rows.push(row);
   if (!rows.length) return [];
 
-  const headers = parseCSVLine(rows[0]).map(h => h.trim());
-
-  return rows.slice(1).map(row => {
-    const values = parseCSVLine(row);
+  const headers = rows[0].map(h => h.trim());
+  return rows.slice(1).map(values => {
     const item = {};
-
     headers.forEach((header, index) => {
       item[header] = (values[index] || "").trim();
     });
-
     return item;
   });
 }
@@ -585,8 +611,6 @@ async function loadWaterData() {
 
     const csv = await response.text();
     const rows = parseCSV(csv);
-    console.log("Szállás CSV első rekord:", rows[0]);
-console.log("Szállás CSV feldolgozott adatok:", normalizeRow(rows[0]));
     data.Vizteruletek = rows.map(item => {
       const normalized = normalizeRow(item);
 
@@ -630,8 +654,6 @@ async function loadHorgaszszallasok() {
 
     const csv = await response.text();
     const rows = parseCSV(csv);
-    console.log("SZÁLLÁS CSV ELSŐ REKORD:", rows[0]);
-    console.log("SZÁLLÁS CSV FEJLÉCEK:", Object.keys(rows[0] || {}));
 
     data.Horgaszszallasok = rows.map(item => {
       const normalized = normalizeRow(item);
@@ -660,9 +682,15 @@ async function loadHorgaszszallasok() {
 );
 
     console.log("Horgászszállások betöltve:", data.Horgaszszallasok.length);
+    if (current === "Horgaszszallasok") {
+      showPage("Horgaszszallasok", document.querySelector('[onclick*="Horgaszszallasok"]'));
+    }
 
   } catch (error) {
     console.error("Horgászszállások betöltése sikertelen:", error);
+    if (current === "Horgaszszallasok") {
+      setStatus("Nem sikerült betölteni a horgászszállásokat. Kérjük, próbáld újra később.", "error");
+    }
   }
 }
 async function loadFishData() {
@@ -671,7 +699,6 @@ async function loadFishData() {
     if (!response.ok) throw new Error("CSV betöltési hiba: " + response.status);
 
     const csv = await response.text();
-    console.log("SZÁLLÁS CSV NYERS ADAT:", csv);
     const rows = parseCSV(csv);
 
     data.Meretkorlatozasok = rows.map(item => {
@@ -775,6 +802,7 @@ function loadTilalomData() {
       }).filter(item => item.halfajId || item.megjegyzes);
 
       console.log("Tilalmak betöltve:", data.Tilalmak.length);
+      if (current === "TilalmiNaptar") renderTilalmiNaptar();
     } catch (error) {
       console.error("Tilalmak feldolgozása sikertelen:", error);
     }
@@ -786,6 +814,9 @@ function loadTilalomData() {
 
   script.onerror = function() {
     console.error("Tilalmak betöltése sikertelen.");
+    if (current === "TilalmiNaptar") {
+      setStatus("Nem sikerült betölteni a tilalmi adatokat. Kérjük, próbáld újra később.", "error");
+    }
   };
 
   document.body.appendChild(script);
@@ -827,6 +858,9 @@ async function loadConnectionData() {
 
   } catch (error) {
     console.error("Kapcsolati adatok betöltése sikertelen:", error);
+    if (current === "Vizteruletek") {
+      setStatus("A vízterületi kapcsolati adatok most nem érhetők el.", "error");
+    }
   }
 }
 async function loadSolyazohelyek() {
@@ -905,6 +939,9 @@ console.log("SÓLYÁZÓHELY CSV oszlopnevek:", Object.keys(rows[0] || {}));
 
   } catch (error) {
     console.error("Csaliautomaták betöltése sikertelen:", error);
+    if (current === "Csaliautomatak") {
+      setStatus("Nem sikerült betölteni a csaliautomatákat. Kérjük, próbáld újra később.", "error");
+    }
   }
 } 
   async function loadHorgaszboltok() {
@@ -945,6 +982,9 @@ populateCountyFilter();
 
   } catch (error) {
     console.error("Horgászboltok betöltése sikertelen:", error);
+    if (current === "Horgaszboltok") {
+      setStatus("Nem sikerült betölteni a horgászboltokat. Kérjük, próbáld újra később.", "error");
+    }
   }
 }
 function getConnectionForWater(item) {
@@ -1309,16 +1349,6 @@ async function loadWeatherForWater(item, panel, connection) {
     const message = document.createElement("p");
     message.textContent = "Ehhez a vízterülethez még nincs megfelelő koordináta megadva.";
     panel.appendChild(message);
-
-    if (forrasUrl) {
-      const waterLevelLinks = document.createElement("div");
-      addWaterLink(
-        waterLevelLinks,
-        "🌊 Vízügyi vízállásmérés megtekintése",
-        forrasUrl
-      );
-      panel.appendChild(waterLevelLinks);
-    }
 
     panel.dataset.loading = "false";
     return;
