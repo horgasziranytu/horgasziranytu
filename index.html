@@ -467,7 +467,6 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 <div id="status" class="info">Adatok betöltése...</div>
   <div id="shopMap" style="display:none; width:100%; height:400px; margin:15px 0; border-radius:12px; overflow:hidden;"></div>
 <div id="results"></div>
-<div id="accommodationModal" style="display:none;"></div>
 </main>
 <footer>HorgászIránytű – 2026</footer>
 
@@ -1809,103 +1808,6 @@ function loadWaterLevel(panel, merceAzonosito, merceNev) {
 
   return card;
 }
-  function openAccommodationDetails(item) {
-  const modal = document.getElementById("accommodationModal");
-
-  modal.innerHTML = "";
-  modal.style.display = "block";
-
-  const content = document.createElement("div");
-  content.className = "item";
-  content.style.maxWidth = "800px";
-  content.style.margin = "20px auto";
-  content.style.padding = "20px";
-
-  const close = document.createElement("button");
-  close.textContent = "✕ Bezárás";
-  close.onclick = () => {
-    modal.style.display = "none";
-  };
-  content.appendChild(close);
-
-  const title = document.createElement("h2");
-  title.textContent = item.nev || "Horgászszállás";
-  content.appendChild(title);
-
-  const location = document.createElement("p");
-  location.className = "info";
-  location.textContent = [
-    item.telepules,
-    item.megye,
-    item.kozeliViz
-  ].filter(Boolean).join(" • ");
-  content.appendChild(location);
-
-  if (item.kepUrl && /^https:\/\//i.test(item.kepUrl.trim())) {
-    const img = document.createElement("img");
-    img.src = item.kepUrl.trim();
-    img.alt = item.nev || "Horgászszállás";
-    img.style.width = "100%";
-    img.style.maxHeight = "400px";
-    img.style.objectFit = "cover";
-    img.style.borderRadius = "12px";
-    content.appendChild(img);
-  }
-
-  if (item.leiras) {
-    addDetail(content, "A szállás bemutatása", item.leiras);
-  }
-
-  if (item.horgaszhelyTipus) {
-    addDetail(content, "Horgászati lehetőség", item.horgaszhelyTipus);
-  }
-
-  if (item.kapcsolat) {
-    addDetail(content, "Kapcsolat", item.kapcsolat);
-  }
-
-  if (item.horgaszatForrasa && /^https:\/\//i.test(item.horgaszatForrasa.trim())) {
-    const source = document.createElement("a");
-    source.href = item.horgaszatForrasa.trim();
-    source.target = "_blank";
-    source.rel = "noopener noreferrer";
-    source.textContent = "Horgászati információk";
-    source.style.display = "block";
-    content.appendChild(source);
-  }
-
-  if (item.latitude && item.longitude) {
-    const map = document.createElement("a");
-    map.href = "https://www.google.com/maps?q=" +
-      encodeURIComponent(item.latitude + "," + item.longitude);
-    map.target = "_blank";
-    map.rel = "noopener noreferrer";
-    map.textContent = "📍 Megtekintés a térképen";
-    map.style.display = "block";
-    map.style.marginTop = "15px";
-    content.appendChild(map);
-  }
-
-  if (item.foglalasiLink && /^https:\/\//i.test(item.foglalasiLink.trim())) {
-    const booking = document.createElement("a");
-    booking.href = item.foglalasiLink.trim();
-    booking.target = "_blank";
-    booking.rel = "noopener noreferrer sponsored";
-    booking.textContent = "Szállás megtekintése és foglalása";
-    booking.style.display = "inline-block";
-    booking.style.marginTop = "20px";
-    booking.style.padding = "12px 20px";
-    booking.style.background = "#286341";
-    booking.style.color = "#ffffff";
-    booking.style.borderRadius = "8px";
-    booking.style.textDecoration = "none";
-    booking.style.fontWeight = "bold";
-    content.appendChild(booking);
-  }
-
-  modal.appendChild(content);
-  modal.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 function renderHorgaszszallasCard(item) {
   const card = document.createElement("div");
   card.className = "item";
@@ -1913,20 +1815,7 @@ function renderHorgaszszallasCard(item) {
   const name = document.createElement("strong");
   name.textContent = item.nev || "Névtelen horgászszállás";
   card.appendChild(name);
-const detailsButton = document.createElement("button");
-detailsButton.textContent = "Részletek megtekintése";
-detailsButton.style.display = "block";
-detailsButton.style.marginTop = "12px";
-detailsButton.style.padding = "10px 16px";
-detailsButton.style.background = "#286341";
-detailsButton.style.color = "#ffffff";
-detailsButton.style.border = "none";
-detailsButton.style.borderRadius = "8px";
-detailsButton.style.cursor = "pointer";
 
-detailsButton.onclick = () => openAccommodationDetails(item);
-
-card.appendChild(detailsButton);
   const info = document.createElement("p");
   info.className = "info";
 
@@ -1946,20 +1835,22 @@ card.appendChild(detailsButton);
   if (item.horgaszhelyTipus) {
     addDetail(card, "Horgászati lehetőség", item.horgaszhelyTipus);
   }
-if (item.latitude && item.longitude) {
-  const mapLink = document.createElement("a");
-  mapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(item.latitude + "," + item.longitude)}`;
-  mapLink.target = "_blank";
-  mapLink.rel = "noopener noreferrer";
-  mapLink.textContent = "📍 Szállás megtekintése a térképen";
-  mapLink.style.display = "block";
-  mapLink.style.marginTop = "10px";
 
-  card.appendChild(mapLink);
-}
+  if (item.latitude && item.longitude) {
+    const mapLink = document.createElement("a");
+    mapLink.href = "https://www.google.com/maps?q=" +
+      encodeURIComponent(item.latitude + "," + item.longitude);
+    mapLink.target = "_blank";
+    mapLink.rel = "noopener noreferrer";
+    mapLink.textContent = "📍 Szállás megtekintése a térképen";
+    mapLink.style.display = "block";
+    mapLink.style.marginTop = "10px";
+    card.appendChild(mapLink);
+  }
+
   if (item.kepUrl && /^https:\/\//i.test(item.kepUrl.trim())) {
     const img = document.createElement("img");
-    img.src = item.kepUrl;
+    img.src = item.kepUrl.trim();
     img.alt = item.nev || "Horgászszállás";
     img.style.width = "100%";
     img.style.borderRadius = "10px";
@@ -1968,31 +1859,32 @@ if (item.latitude && item.longitude) {
     card.appendChild(img);
   }
 
-  if (item.kapcsolat) {
-    addDetail(card, "Kapcsolat", item.kapcsolat);
+  const contactText = String(item.kapcsolat || "").trim();
+  const phoneDigits = contactText.replace(/\D/g, "");
+  if (phoneDigits.length >= 8) {
+    addDetail(card, "Kapcsolat", contactText);
   }
 
   if (item.foglalasiLink && /^https:\/\//i.test(item.foglalasiLink.trim())) {
-  const link = document.createElement("a");
-  link.href = item.foglalasiLink;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer sponsored";
-  link.textContent = "Szállás megtekintése és foglalása";
-
-  link.style.display = "inline-block";
-  link.style.marginTop = "12px";
-  link.style.padding = "10px 16px";
-  link.style.background = "#286341";
-  link.style.color = "#ffffff";
-  link.style.borderRadius = "8px";
-  link.style.textDecoration = "none";
-  link.style.fontWeight = "bold";
-
-  card.appendChild(link);
-}
+    const link = document.createElement("a");
+    link.href = item.foglalasiLink.trim();
+    link.target = "_blank";
+    link.rel = "noopener noreferrer sponsored";
+    link.textContent = "Szállás megtekintése és foglalása";
+    link.style.display = "inline-block";
+    link.style.marginTop = "12px";
+    link.style.padding = "10px 16px";
+    link.style.background = "#286341";
+    link.style.color = "#ffffff";
+    link.style.borderRadius = "8px";
+    link.style.textDecoration = "none";
+    link.style.fontWeight = "bold";
+    card.appendChild(link);
+  }
 
   return card;
 }
+
 function renderWaterCard(item) {
   const card = document.createElement("div");
   card.className = "item";
