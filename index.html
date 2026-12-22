@@ -2032,7 +2032,7 @@ function renderWaterCard(item) {
     if (halor.telefon) {
       guardInfo.appendChild(document.createTextNode(" • Telefon: "));
       const phoneLink = document.createElement("a");
-      phoneLink.href = "tel:" + halor.telefon.replace(/[^\\d+]/g, "");
+      phoneLink.href = "tel:" + halor.telefon.replace(/[^0-9+]/g, "");
       phoneLink.textContent = halor.telefon;
       phoneLink.className = "detail-link";
       phoneLink.style.margin = "0";
