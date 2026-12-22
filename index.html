@@ -2036,6 +2036,14 @@ function renderWaterCard(item) {
   summary.textContent = summaryParts.join(" • ");
   card.appendChild(summary);
 
+  const pageLink = document.createElement("a");
+  pageLink.href = "/vizteruletek/" + getWaterPageSlug(item);
+  pageLink.textContent = "Részletes adatlap";
+  pageLink.className = "detail-link";
+  pageLink.style.display = "inline-block";
+  pageLink.style.marginTop = "4px";
+  card.appendChild(pageLink);
+
   const details = document.createElement("div");
   details.className = "details-content";
   details.hidden = true;
