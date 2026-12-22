@@ -319,8 +319,11 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
     "url": pageUrl,
     "inLanguage": "hu-HU",
     "mainEntity": {
-      "@type": "Place",
+      "@type": "BodyOfWater",
       "name": item.name,
+      "description": description,
+      "url": pageUrl,
+      "mainEntityOfPage": pageUrl,
       ...(item.county ? { "address": { "@type": "PostalAddress", "addressRegion": item.county, "addressCountry": "HU" } } : {}),
       ...(validCoordinates(item.lat, item.lon) ? { "geo": { "@type": "GeoCoordinates", "latitude": Number(String(item.lat).replace(",", ".")), "longitude": Number(String(item.lon).replace(",", ".")) } } : {})
     }
