@@ -1317,6 +1317,17 @@ async function loadWeatherForWater(item, panel, connection) {
     const message = document.createElement("p");
     message.textContent = "Ehhez a vízterülethez még nincs megfelelő koordináta megadva.";
     panel.appendChild(message);
+
+    if (forrasUrl) {
+      const waterLevelLinks = document.createElement("div");
+      addWaterLink(
+        waterLevelLinks,
+        "🌊 Vízügyi vízállásmérés megtekintése",
+        forrasUrl
+      );
+      panel.appendChild(waterLevelLinks);
+    }
+
     panel.dataset.loading = "false";
     return;
   }
@@ -1715,7 +1726,7 @@ function addWaterLink(container, label, value) {
     console.warn("Érvénytelen hivatkozás:", value);
   }
 }
-function loadWaterLevel(panel, merceAzonosito, merceNev) {
+function loadWaterLevel(panel, merceAzonosito, merceNev, forrasUrl) {
   if (
     panel.dataset.loading === "true" ||
     panel.dataset.loaded === "true"
@@ -1737,20 +1748,30 @@ function loadWaterLevel(panel, merceAzonosito, merceNev) {
     panel.innerHTML = "";
 
     const heading = document.createElement("h3");
-    heading.textContent = "🌊 " + (merceNev || "Aktuális vízállás");
+    heading.textContent = "🌊 Vízállás: " + (merceNev || "Aktuális mérce");
     panel.appendChild(heading);
 
-    const message = document.createElement("p");
-
     if (result && result.meres) {
-      message.textContent =
-        result.vizallas + " cm (" + result.idopont + ")";
+      heading.textContent +=
+        " – " + result.vizallas + " cm (" + result.idopont + ")";
       panel.dataset.loaded = "true";
     } else {
+      const message = document.createElement("p");
       message.textContent = "Jelenleg nincs elérhető mérési adat.";
+      panel.appendChild(message);
     }
 
-    panel.appendChild(message);
+    if (forrasUrl) {
+      const waterLevelLinks = document.createElement("div");
+      waterLevelLinks.style.marginTop = "8px";
+      addWaterLink(
+        waterLevelLinks,
+        "Vízügyi vízállásmérés megtekintése",
+        forrasUrl
+      );
+      panel.appendChild(waterLevelLinks);
+    }
+
     panel.dataset.loading = "false";
 
     delete window[callbackName];
@@ -2066,7 +2087,8 @@ if (connection && connection.vizallasMerceAzonosito) {
   loadWaterLevel(
     waterLevelPanel,
     connection.vizallasMerceAzonosito,
-    connection.vizallasMerce
+    connection.vizallasMerce,
+    connection.vizallasForrasUrl
   );
 }
   const weatherPanel = document.createElement("div");
@@ -2081,35 +2103,17 @@ if (connection && connection.vizallasMerceAzonosito) {
   weatherIntro.textContent = "A részletek megnyitásakor lekérjük az aktuális adatokat.";
   weatherPanel.appendChild(weatherIntro);
 
-  if (connection) {
-    if (
-      connection.vizallasMerce &&
-      connection.vizallasMerce.toLowerCase().includes("nincs igazolt")
-    ) {
-      addWaterDetail(
-        details,
-        "Vízállás",
-        "Közvetlen tóvízmérce nincs igazolva. A megadott mérceadat nem tekinthető a tó aktuális vízállásának."
-      );
-    } else {
-      addWaterDetail(
-        details,
-        "Vízállásmérce",
-        connection.vizallasMerce || "Nincs megadva"
-      );
-    }
-
-    if (connection.vizallasForrasUrl) {
-      const waterLevelLinks = document.createElement("div");
-      addWaterLink(
-        waterLevelLinks,
-        "🌊 Vízügyi vízállásadatok megtekintése",
-        connection.vizallasForrasUrl
-      );
-      details.appendChild(waterLevelLinks);
-    }
-
-  } else {
+  if (
+    connection &&
+    connection.vizallasMerce &&
+    connection.vizallasMerce.toLowerCase().includes("nincs igazolt")
+  ) {
+    addWaterDetail(
+      details,
+      "Vízállás",
+      "Közvetlen tóvízmérce nincs igazolva. A megadott mérceadat nem tekinthető a tó aktuális vízállásának."
+    );
+  } else if (!connection) {
     addWaterDetail(
       details,
       "Vízállás",
