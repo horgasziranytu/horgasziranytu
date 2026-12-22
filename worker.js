@@ -1,4 +1,5 @@
 const WATER_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=0&single=true&output=csv";
+const HALOROK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=733208687&single=true&output=csv";
 const MAIL_TO = "horgasziranytu@gmail.com";
 const CSV_CACHE_SECONDS = 600;
 
@@ -155,7 +156,8 @@ async function serveWaterPage(request, pathname, siteUrl) {
   }
 
   const pageUrl = `${siteUrl}/vizteruletek/${item.slug}`;
-  return htmlResponse(waterPageHtml(item, waters, pageUrl), 200, {
+  const contacts = await getWaterContacts(item.id);
+  return htmlResponse(waterPageHtml(item, waters, pageUrl, contacts), 200, {
     "cache-control": "public, max-age=300, s-maxage=600",
     "x-robots-tag": "index, follow"
   });
@@ -230,7 +232,24 @@ async function serveHomeWithWaterLinks(request, env) {
   });
 }
 
-function waterPageHtml(item, waters, pageUrl) {
+async function getWaterContacts(waterId) {
+  const response = await fetch(HALOROK_CSV_URL, { headers: { "accept": "text/csv,text/plain;q=0.9,*/*;q=0.8" } });
+  if (!response.ok) throw new Error(`A kapcsolattartói CSV nem tölthető be (${response.status}).`);
+  const rows = parseCSV(await response.text());
+  const targetId = String(waterId || "").trim().toUpperCase();
+  return rows.map(row => {
+    const n = normalizeRow(row);
+    return {
+      waterId: String(value(n, "vizid")).trim().toUpperCase(),
+      name: value(n, "halornev"),
+      phone: value(n, "halortelefon"),
+      note: value(n, "megjegyzes"),
+      active: String(value(n, "aktiv")).trim().toUpperCase()
+    };
+  }).filter(contact => contact.waterId === targetId && contact.name && ["IGEN", "AKTÍV", "AKTIV", "TRUE", "1"].includes(contact.active));
+}
+
+function waterPageHtml(item, waters, pageUrl, contacts = []) {
   const title = `${item.name} – horgászati információk | HorgászIránytű`;
   const locationText = item.county ? `, ${item.county} vármegye területén` : " Magyarországon";
   const descParts = [`${item.name}${locationText}`];
@@ -242,10 +261,12 @@ function waterPageHtml(item, waters, pageUrl) {
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Vármegye", item.county);
-  addDetail(rows, "Vízterület azonosító", item.id);
-  addDetail(rows, "Víztérkód", item.code);
-  addDetail(rows, "Halgazdálkodási kezelő", item.manager);
-  addDetail(rows, "Engedély típusa", item.permit);
+  addDetail(rows, "Kezelő", item.manager);
+  contacts.forEach(contact => {
+    const phone = contact.phone ? ` • Telefon: <a href="tel:${escapeHtml(contact.phone.replace(/[^0-9+]/g, ""))}">${escapeHtml(contact.phone)}</a>` : "";
+    const note = contact.note ? ` • ${escapeHtml(contact.note)}` : "";
+    rows.push(`<div class="detail-row"><strong>Kapcsolattartó:</strong> ${escapeHtml(contact.name)}${phone}${note}</div>`);
+  });
   addDetail(rows, "Tilalmi kivétel", item.banException);
 
   const coordinates = validCoordinates(item.lat, item.lon)
