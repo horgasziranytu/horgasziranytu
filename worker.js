@@ -318,7 +318,7 @@ function waterPageHtml(item, waters, pageUrl) {
 <div class="details">${rows.join("\n") || `<p class="intro">Ehhez a vízterülethez jelenleg még kevés ellenőrzött adat áll rendelkezésre.</p>`}</div>
 <div class="actions">${links.join("\n") || `<span class="note">Ehhez a vízterülethez még nincs ellenőrzött horgászrend- vagy jegyvásárlási hivatkozás feltöltve.</span>`}</div>
 ${note ? `<p class="note">${escapeHtml(note)}</p>` : ""}
-${missingData ? `<p class="missing">Az adatlap egyes mezői még pontosításra várhatnak. A hivatalos horgászati feltételeket mindig az illetékes kezelő aktuális tájékoztatásában ellenőrizd.</p>` : ""}
+${missingData ? `<p class="missing">A horgászati feltételek változhatnak. Horgászat előtt mindig ellenőrizd az illetékes kezelő aktuális tájékoztatását.</p>` : ""}
 </article>
 ${relatedHtml}
 <div class="bottom-links"><a class="home-link" href="/">Vissza a HorgászIránytű főoldalára</a></div>
