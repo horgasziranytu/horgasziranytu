@@ -7,6 +7,11 @@
   "vars": {
     "ENVIRONMENT": "test"
   },
+  "previews": {
+    "vars": {
+      "ENVIRONMENT": "test"
+    }
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
