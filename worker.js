@@ -157,7 +157,8 @@ async function serveWaterPage(request, pathname, siteUrl) {
 
   const pageUrl = `${siteUrl}/vizteruletek/${item.slug}`;
   const contacts = await getWaterContacts(item.id);
-  return htmlResponse(waterPageHtml(item, waters, pageUrl, contacts), 200, {
+  const connection = await getWaterConnection(item.id);
+  return htmlResponse(waterPageHtml(item, waters, pageUrl, contacts, connection), 200, {
     "cache-control": "public, max-age=300, s-maxage=600",
     "x-robots-tag": "index, follow"
   });
@@ -232,6 +233,24 @@ async function serveHomeWithWaterLinks(request, env) {
   });
 }
 
+async function getWaterConnection(waterId) {
+  const url = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=119985734&single=true&output=csv";
+  const response = await fetch(url, { headers: { "accept": "text/csv,text/plain;q=0.9,*/*;q=0.8" } });
+  if (!response.ok) throw new Error(`A vízterületi kapcsolati CSV nem tölthető be (${response.status}).`);
+  const rows = parseCSV(await response.text());
+  const targetId = String(waterId || "").trim().toUpperCase();
+  const row = rows.map(record => normalizeRow(record)).find(record =>
+    String(value(record, "vizid")).trim().toUpperCase() === targetId
+  );
+  if (!row) return null;
+  return {
+    waterLevelStation: value(row, "vizallasmerce"),
+    waterLevelStationId: value(row, "vizallasmerceazonosito"),
+    waterLevelSourceUrl: value(row, "vizallasforrasurl"),
+    coordinates: value(row, "szelesseghosszusag")
+  };
+}
+
 async function getWaterContacts(waterId) {
   const response = await fetch(HALOROK_CSV_URL, { headers: { "accept": "text/csv,text/plain;q=0.9,*/*;q=0.8" } });
   if (!response.ok) throw new Error(`A kapcsolattartói CSV nem tölthető be (${response.status}).`);
@@ -249,7 +268,7 @@ async function getWaterContacts(waterId) {
   }).filter(contact => contact.waterId === targetId && contact.name && ["IGEN", "AKTÍV", "AKTIV", "TRUE", "1"].includes(contact.active));
 }
 
-function waterPageHtml(item, waters, pageUrl, contacts = []) {
+function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) {
   const title = `${item.name} – horgászati információk | HorgászIránytű`;
   const locationText = item.county ? `, ${item.county} vármegye területén` : " Magyarországon";
   const descParts = [`${item.name}${locationText}`];
@@ -350,9 +369,8 @@ ${relatedHtml}
 
 <script>
 (function(){
- const sheetUrl="https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=119985734&single=true&output=csv";
  const levelApi="https://script.google.com/macros/s/AKfycbzWbMJJHzj1-edanxqoY9hGcREa-6bxhBR-SvdhHQKaS34GPBUpR1ySPQbP9dRKS6XOGQ/exec";
- const waterId=${JSON.stringify(item.id)};
+ const connection=${JSON.stringify(connection)};
  const level=document.getElementById("waterLevelPanel"), weather=document.getElementById("weatherPanel");
  function add(parent,text){const p=document.createElement("p");p.textContent=text;parent.appendChild(p);}
  function parseCsv(text){
@@ -393,11 +411,17 @@ ${relatedHtml}
    add(weather,"Adatforrás: Open-Meteo");
   }catch(error){console.error("SEO adatlap időjárás:",error);add(weather,"Az időjárási adatok most nem érhetők el.");}
  }
- fetch(sheetUrl).then(response=>{if(!response.ok)throw Error("Kapcsolati CSV "+response.status);return response.text();}).then(text=>{
-  const rows=parseCsv(text),contact=rows.find(row=>String(row.vizid||"").trim().toUpperCase()===String(waterId).trim().toUpperCase());
-  if(!contact){level.innerHTML="<h2>🌊 Aktuális vízállás</h2>";add(level,"Ehhez a vízterülethez nincs mérceadat.");weather.innerHTML="<h2>🌤️ Aktuális időjárás</h2>";add(weather,"Ehhez a vízterülethez nincs koordinátaadat.");return;}
-  loadLevel(contact);loadWeather(contact);
- }).catch(error=>{console.error("SEO adatlap kapcsolati adatok:",error);add(level,"A vízállásadatok most nem érhetők el.");add(weather,"Az időjárási adatok most nem érhetők el.");});
+ if(!connection){
+  level.innerHTML="<h2>🌊 Aktuális vízállás</h2>";add(level,"Ehhez a vízterülethez nincs mérceadat.");
+  weather.innerHTML="<h2>🌤️ Aktuális időjárás</h2>";add(weather,"Ehhez a vízterülethez nincs koordinátaadat.");
+  return;
+ }
+ loadLevel({
+  vizallasmerce:connection.waterLevelStation,
+  vizallasmerceazonosito:connection.waterLevelStationId,
+  vizallasforrasurl:connection.waterLevelSourceUrl
+ });
+ loadWeather({szelesseghosszusag:connection.coordinates});
 })();
 </script>
 
