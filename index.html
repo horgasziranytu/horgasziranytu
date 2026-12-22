@@ -738,15 +738,24 @@ async function loadHalorData() {
 
       return {
         halorId: normalized["halorid"] || "",
-        vizId: normalized["vizid"] || "",
+        vizId: String(normalized["vizid"] || "").trim().toUpperCase(),
         nev: normalized["halornev"] || "",
         telefon: normalized["halortelefon"] || "",
         megjegyzes: normalized["megjegyzes"] || "",
-        aktiv: normalized["aktiv"] || ""
+        aktiv: String(normalized["aktiv"] || "").trim().toUpperCase()
       };
-    }).filter(item => item.nev && item.aktiv.toUpperCase() === "IGEN");
+    }).filter(item =>
+      item.nev &&
+      ["IGEN", "AKTÍV", "AKTIV", "TRUE", "1"].includes(item.aktiv)
+    );
 
     console.log("Halőrök betöltve:", data.Halorok.length);
+
+    // A vízterületek betöltése és a kapcsolattartók betöltése párhuzamos.
+    // Ha a kártyák korábban elkészültek, frissítsük őket a kapcsolattartókkal.
+    if (current === "Vizteruletek" && data.Vizteruletek.length) {
+      filterItems();
+    }
 
   } catch (error) {
     console.error("Halőrök betöltése sikertelen:", error);
@@ -2002,39 +2011,46 @@ function renderWaterCard(item) {
   details.className = "details-content";
   details.hidden = true;
 
-  addWaterDetail(details, "Vízterület azonosító", item.vizId);
   addWaterDetail(details, "Vízterület kódja", item.vizteruletKod);
   addWaterDetail(details, "Kezelő", item.kezelo);
-  addWaterDetail(details, "Engedély típusa", item.engedelyTipus);
-  addWaterDetail(details, "Tilalmi kivétel", item.tilalmiKivetel);
-  
-  if (item.gpsLat && item.gpsLon) {
-    addWaterDetail(details, "GPS koordináták", item.gpsLat + ", " + item.gpsLon);
-  }
+
+  const waterId = String(item.vizId || "").trim().toUpperCase();
   const waterGuards = data.Halorok.filter(
-  halor => halor.vizId === item.vizId
-);
-
-if (waterGuards.length > 0) {
-  const guardSection = document.createElement("div");
-  guardSection.className = "water-guards";
-
-  const guardHeading = document.createElement("h3");
-  guardHeading.textContent = "🎣 Halőrök";
-  guardSection.appendChild(guardHeading);
+    halor => halor.vizId === waterId
+  );
 
   waterGuards.forEach(halor => {
     const guardInfo = document.createElement("p");
+    guardInfo.className = "detail-row";
 
-    guardInfo.textContent = halor.nev +
-      (halor.telefon ? " • Telefon: " + halor.telefon : "") +
-      (halor.megjegyzes ? " • " + halor.megjegyzes : "");
+    const label = document.createElement("strong");
+    label.textContent = "Kapcsolattartó: ";
+    guardInfo.appendChild(label);
 
-    guardSection.appendChild(guardInfo);
+    guardInfo.appendChild(document.createTextNode(halor.nev || ""));
+
+    if (halor.telefon) {
+      guardInfo.appendChild(document.createTextNode(" • Telefon: "));
+      const phoneLink = document.createElement("a");
+      phoneLink.href = "tel:" + halor.telefon.replace(/[^\\d+]/g, "");
+      phoneLink.textContent = halor.telefon;
+      phoneLink.className = "detail-link";
+      phoneLink.style.margin = "0";
+      guardInfo.appendChild(phoneLink);
+    }
+
+    if (halor.megjegyzes) {
+      guardInfo.appendChild(document.createTextNode(" • " + halor.megjegyzes));
+    }
+
+    details.appendChild(guardInfo);
   });
 
-  details.appendChild(guardSection);
-}
+  addWaterDetail(details, "Tilalmi kivétel", item.tilalmiKivetel);
+
+  if (item.gpsLat && item.gpsLon) {
+    addWaterDetail(details, "GPS koordináták", item.gpsLat + ", " + item.gpsLon);
+  }
   const links = document.createElement("div");
   addWaterLink(links, "📄 Hivatalos horgászrend", item.horgaszrendLink);
   addWaterLink(links, "🎫 Napijegy vásárlása", item.napijegyLink);
