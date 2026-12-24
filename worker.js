@@ -156,7 +156,10 @@ async function serveWaterPage(request, pathname, siteUrl) {
   }
 
   const pageUrl = `${siteUrl}/vizteruletek/${item.slug}`;
-  const contacts = await getWaterContacts(item.id);
+  const contacts = await getWaterContacts(item.id).catch(error => {
+    console.warn("Kapcsolattartói adatok nem érhetők el:", error);
+    return [];
+  });
   const connection = await getWaterConnection(item.id).catch(error => {
     console.warn("Vízterületi kapcsolati adatok nem érhetők el:", error);
     return null;
