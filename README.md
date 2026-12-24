@@ -13,7 +13,7 @@ A HorgászIránytű egy ingyenes, mobiltelefonon is használható horgászati in
 
 Az alkalmazás böngészőből érhető el, és mobiltelefon kezdőképernyőjére is kitehető.
 
-**Weboldal:** https://horgasziranytu.github.io/horgasziranytu/
+**Weboldal:** https://horgasziranytu.hu/
 
 ### Készül
 A HorgászIránytű folyamatos fejlesztés alatt áll. Célja, hogy a horgászathoz szükséges fontos információkat egyetlen ingyenes felületen tegye elérhetővé.
