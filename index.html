@@ -1183,14 +1183,74 @@ function populateCountyFilter() {
     select.appendChild(option);
   });
 }
-  const FISHING_WEATHER_URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=46.5&longitude=18.0&current=temperature_2m,pressure_msl,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,wind_speed_10m,precipitation,pressure_msl&daily=sunrise,sunset,uv_index_max,precipitation_probability_max,weather_code&timezone=Europe%2FBudapest&forecast_days=7";
+  const DEFAULT_FISHING_LOCATION = {
+    latitude: 46.5,
+    longitude: 18.0,
+    label: "Alapértelmezett térség"
+  };
+
+  let fishingLocationPromise = null;
+
+  function getFishingLocation() {
+    if (!fishingLocationPromise) {
+      fishingLocationPromise = new Promise(resolve => {
+        if (!navigator.geolocation) {
+          resolve(DEFAULT_FISHING_LOCATION);
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          position => resolve({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            label: "A tartózkodási helyed környéke"
+          }),
+          () => resolve(DEFAULT_FISHING_LOCATION),
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+        );
+      });
+    }
+
+    return fishingLocationPromise;
+  }
+
+  function buildFishingWeatherUrl(location, dailyOnly = false) {
+    const url = new URL("https://api.open-meteo.com/v1/forecast");
+    url.searchParams.set("latitude", location.latitude);
+    url.searchParams.set("longitude", location.longitude);
+    url.searchParams.set("timezone", "Europe/Budapest");
+    url.searchParams.set("forecast_days", "7");
+
+    if (dailyOnly) {
+      url.searchParams.set(
+        "daily",
+        "temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,weather_code"
+      );
+    } else {
+      url.searchParams.set(
+        "current",
+        "temperature_2m,pressure_msl,wind_speed_10m,precipitation,weather_code"
+      );
+      url.searchParams.set(
+        "hourly",
+        "temperature_2m,wind_speed_10m,precipitation,pressure_msl"
+      );
+      url.searchParams.set(
+        "daily",
+        "sunrise,sunset,uv_index_max,precipitation_probability_max,weather_code"
+      );
+    }
+
+    return url.toString();
+  }
+
 async function loadFishingWidget() {
   const box = document.getElementById("fishingIndex");
   if (!box) return;
 
   try {
-    const response = await fetch(FISHING_WEATHER_URL);
+    const location = await getFishingLocation();
+    const response = await fetch(buildFishingWeatherUrl(location));
     if (!response.ok) throw new Error("Időjárási adat nem érhető el");
 
     const result = await response.json();
@@ -1281,6 +1341,9 @@ for (let i = 0; i < hourly.time.length; i++) {
 
    
 box.innerHTML = `
+  <div style="font-size:9px;color:#aaa;margin-bottom:5px;">
+    Kapási esélyek · ${location.label}
+  </div>
   <div style="
     display:grid;
     grid-template-columns:minmax(0, 1fr) minmax(0, 2fr);
@@ -1394,9 +1457,9 @@ box.innerHTML = `
   menu.insertAdjacentElement("afterend", panel);
 
   try {
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=46.5&longitude=18.0&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,weather_code&timezone=Europe%2FBudapest&forecast_days=7";
-
-    const response = await fetch(url);
+    const location = await getFishingLocation();
+    panel.innerHTML = "<strong>7 napos horgászati előrejelzés – " + location.label + "</strong><p>Adatok betöltése...</p>";
+    const response = await fetch(buildFishingWeatherUrl(location, true));
     if (!response.ok) throw new Error("Előrejelzés nem érhető el");
 
     const result = await response.json();
