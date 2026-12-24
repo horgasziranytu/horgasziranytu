@@ -288,7 +288,6 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
     const note = contact.note ? ` • ${escapeHtml(contact.note)}` : "";
     rows.push(`<div class="detail-row"><strong>Kapcsolattartó:</strong> ${escapeHtml(contact.name)}${phone}${note}</div>`);
   });
-  addDetail(rows, "Tilalmi kivétel", item.banException);
 
   const coordinates = validCoordinates(item.lat, item.lon)
     ? `${escapeHtml(formatCoordinate(item.lat))}, ${escapeHtml(formatCoordinate(item.lon))}`
