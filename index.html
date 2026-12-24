@@ -2261,11 +2261,6 @@ if (connection && connection.vizallasMerceAzonosito) {
     );
   }
 
-  const pageLink = document.createElement("a");
-  pageLink.href = "/vizteruletek/" + getWaterPageSlug(item);
-  pageLink.textContent = "Részletes adatlap";
-  pageLink.className = "detail-link";
-
   const button = document.createElement("button");
   button.className = "details-button";
   button.type = "button";
@@ -2284,12 +2279,6 @@ if (connection && connection.vizallasMerceAzonosito) {
   });
 
   card.appendChild(button);
-
-  pageLink.style.display = "block";
-  pageLink.style.width = "fit-content";
-  pageLink.style.marginTop = "8px";
-  pageLink.style.marginBottom = "2px";
-  card.appendChild(pageLink);
 
   card.appendChild(details);
 
