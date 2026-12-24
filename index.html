@@ -1035,58 +1035,112 @@ function addWaterPartner(details, item) {
   const waterId = String(item.vizId || "").trim().toUpperCase();
   if (!waterId) return;
 
-  const partner = data.VizteruletPartnerek
+  const partners = data.VizteruletPartnerek
     .filter(entry => entry.vizId === waterId)
-    .sort((a, b) => a.sorrend - b.sorrend)[0];
+    .sort((a, b) => (a.sorrend || 9999) - (b.sorrend || 9999));
 
-  if (!partner) return;
+  if (!partners.length) return;
 
   const panel = document.createElement("div");
   panel.className = "weather-panel water-partner-panel";
 
   const heading = document.createElement("h3");
-  heading.textContent = "Ajánlott horgászbolt";
+  heading.textContent = "Ajánlott horgászboltok";
   panel.appendChild(heading);
 
-  const name = document.createElement("p");
-  name.className = "detail-row";
-  const strong = document.createElement("strong");
-  strong.textContent = partner.nev;
-  name.appendChild(strong);
-  panel.appendChild(name);
+  function createPartnerCard(partner) {
+    const card = document.createElement("div");
+    card.className = "water-partner-card";
+    card.style.padding = "10px";
+    card.style.marginTop = "8px";
+    card.style.border = "1px solid #477456";
+    card.style.borderRadius = "8px";
 
-  if (partner.cim) {
-    addWaterDetail(panel, "Cím", partner.cim);
+    const name = document.createElement("strong");
+    name.textContent = partner.nev;
+    card.appendChild(name);
+
+    const cityMatch = String(partner.cim || "").match(/(?:^|[,\s])(?:\d{4}\s*)?([^,]+)(?=,|$)/);
+    if (cityMatch && cityMatch[1]) {
+      const city = document.createElement("span");
+      city.textContent = " • " + cityMatch[1].trim();
+      city.style.opacity = "0.85";
+      card.appendChild(city);
+    }
+
+    const contact = document.createElement("div");
+    contact.hidden = true;
+    contact.style.marginTop = "8px";
+
+    if (partner.cim) addWaterDetail(contact, "Cím", partner.cim);
+
+    if (partner.telefon) {
+      const phoneRow = document.createElement("p");
+      phoneRow.className = "detail-row";
+      const phoneLabel = document.createElement("strong");
+      phoneLabel.textContent = "Telefon: ";
+      phoneRow.appendChild(phoneLabel);
+      const phoneLink = document.createElement("a");
+      phoneLink.href = "tel:" + partner.telefon.replace(/[^0-9+]/g, "");
+      phoneLink.textContent = partner.telefon;
+      phoneLink.className = "detail-link";
+      phoneRow.appendChild(phoneLink);
+      contact.appendChild(phoneRow);
+    }
+
+    [
+      { label: "Weboldal megnyitása", url: partner.weboldal },
+      { label: "Facebook-oldal", url: partner.facebook }
+    ].forEach(linkData => {
+      const url = String(linkData.url || "").trim();
+      if (!/^https?:\/\//i.test(url)) return;
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = linkData.label;
+      link.className = "detail-link";
+      link.style.display = "block";
+      contact.appendChild(link);
+    });
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "details-button";
+    toggle.style.marginTop = "8px";
+    toggle.textContent = "Elérhetőségek";
+    toggle.addEventListener("click", () => {
+      contact.hidden = !contact.hidden;
+      toggle.textContent = contact.hidden ? "Elérhetőségek" : "Elérhetőségek elrejtése";
+    });
+
+    card.appendChild(toggle);
+    card.appendChild(contact);
+    return card;
   }
 
-  if (partner.telefon) {
-    const phoneRow = document.createElement("p");
-    phoneRow.className = "detail-row";
-    const phoneLabel = document.createElement("strong");
-    phoneLabel.textContent = "Telefon: ";
-    phoneRow.appendChild(phoneLabel);
-    const phoneLink = document.createElement("a");
-    phoneLink.href = "tel:" + partner.telefon.replace(/[^0-9+]/g, "");
-    phoneLink.textContent = partner.telefon;
-    phoneLink.className = "detail-link";
-    phoneRow.appendChild(phoneLink);
-    panel.appendChild(phoneRow);
-  }
+  partners.slice(0, 3).forEach(partner => panel.appendChild(createPartnerCard(partner)));
 
-  [
-    { label: "Weboldal megnyitása", url: partner.weboldal },
-    { label: "Facebook-oldal", url: partner.facebook }
-  ].forEach(linkData => {
-    const url = String(linkData.url || "").trim();
-    if (!/^https?:\/\//i.test(url)) return;
-    const link = document.createElement("a");
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = linkData.label;
-    link.className = "detail-link";
-    panel.appendChild(link);
-  });
+  if (partners.length > 3) {
+    const morePartners = document.createElement("div");
+    morePartners.hidden = true;
+    partners.slice(3).forEach(partner => morePartners.appendChild(createPartnerCard(partner)));
+
+    const moreButton = document.createElement("button");
+    moreButton.type = "button";
+    moreButton.className = "details-button";
+    moreButton.style.marginTop = "10px";
+    moreButton.textContent = "További partnerboltok (" + (partners.length - 3) + ")";
+    moreButton.addEventListener("click", () => {
+      morePartners.hidden = !morePartners.hidden;
+      moreButton.textContent = morePartners.hidden
+        ? "További partnerboltok (" + (partners.length - 3) + ")"
+        : "További partnerboltok elrejtése";
+    });
+
+    panel.appendChild(moreButton);
+    panel.appendChild(morePartners);
+  }
 
   details.appendChild(panel);
 }
