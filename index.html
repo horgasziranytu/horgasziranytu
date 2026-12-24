@@ -470,6 +470,7 @@ const TILALOM_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmz
 const CONNECTIONS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=119985734&single=true&output=csv";
 const SOLYAZOHELYEK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=979041964&single=true&output=csv";
 const HORGASZBOLTOK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=29620368&single=true&output=csv";
+const VIZTERULET_PARTNEREK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=30395675&single=true&output=csv";
 const CSALIAUTOMATAK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=950450823&single=true&output=csv";
 const HORGASZSZALLASOK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=332550291&single=true&output=csv";
 const WATER_LEVEL_API_URL = "https://script.google.com/macros/s/AKfycbzWbMJJHzj1-edanxqoY9hGcREa-6bxhBR-SvdhHQKaS34GPBUpR1ySPQbP9dRKS6XOGQ/exec";
@@ -480,6 +481,7 @@ const data = {
   VizteruletKapcsolatok: [],
   Solyazohelyek: [],
   Horgaszboltok: [],
+  VizteruletPartnerek: [],
   Csaliautomatak: [],
   Horgaszszallasok: [],
   Halorok: []
@@ -987,6 +989,106 @@ populateCountyFilter();
     }
   }
 }
+
+async function loadVizteruletPartnerek() {
+  try {
+    const response = await fetch(VIZTERULET_PARTNEREK_CSV_URL);
+    if (!response.ok) {
+      throw new Error("Vízterület partnerek CSV betöltési hiba: " + response.status);
+    }
+
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+
+    data.VizteruletPartnerek = rows.map(item => {
+      const normalized = normalizeRow(item);
+      return {
+        partnerId: normalized["partnerid"] || "",
+        vizId: String(normalized["vizid"] || "").trim().toUpperCase(),
+        nev: normalized["boltneve"] || normalized["boltnev"] || "",
+        cim: normalized["cim"] || "",
+        telefon: normalized["telefon"] || "",
+        weboldal: normalized["weboldal"] || "",
+        facebook: normalized["facebook"] || "",
+        aktiv: String(normalized["aktiv"] || "").trim().toUpperCase(),
+        sorrend: Number(normalized["megjelenesisorrend"] || 1)
+      };
+    }).filter(item =>
+      item.vizId &&
+      item.nev &&
+      ["IGEN", "AKTÍV", "AKTIV", "TRUE", "1"].includes(item.aktiv)
+    );
+
+    console.log(data.VizteruletPartnerek.length + " aktív vízterületi partner betöltve");
+
+    if (current === "Vizteruletek") {
+      filterItems();
+    }
+  } catch (error) {
+    console.error("Vízterület partnerek betöltése sikertelen:", error);
+  }
+}
+
+function addWaterPartner(details, item) {
+  const waterId = String(item.vizId || "").trim().toUpperCase();
+  if (!waterId) return;
+
+  const partner = data.VizteruletPartnerek
+    .filter(entry => entry.vizId === waterId)
+    .sort((a, b) => a.sorrend - b.sorrend)[0];
+
+  if (!partner) return;
+
+  const panel = document.createElement("div");
+  panel.className = "weather-panel water-partner-panel";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Ajánlott horgászbolt";
+  panel.appendChild(heading);
+
+  const name = document.createElement("p");
+  name.className = "detail-row";
+  const strong = document.createElement("strong");
+  strong.textContent = partner.nev;
+  name.appendChild(strong);
+  panel.appendChild(name);
+
+  if (partner.cim) {
+    addWaterDetail(panel, "Cím", partner.cim);
+  }
+
+  if (partner.telefon) {
+    const phoneRow = document.createElement("p");
+    phoneRow.className = "detail-row";
+    const phoneLabel = document.createElement("strong");
+    phoneLabel.textContent = "Telefon: ";
+    phoneRow.appendChild(phoneLabel);
+    const phoneLink = document.createElement("a");
+    phoneLink.href = "tel:" + partner.telefon.replace(/[^0-9+]/g, "");
+    phoneLink.textContent = partner.telefon;
+    phoneLink.className = "detail-link";
+    phoneRow.appendChild(phoneLink);
+    panel.appendChild(phoneRow);
+  }
+
+  [
+    { label: "Weboldal megnyitása", url: partner.weboldal },
+    { label: "Facebook-oldal", url: partner.facebook }
+  ].forEach(linkData => {
+    const url = String(linkData.url || "").trim();
+    if (!/^https?:\/\//i.test(url)) return;
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = linkData.label;
+    link.className = "detail-link";
+    panel.appendChild(link);
+  });
+
+  details.appendChild(panel);
+}
+
 function getConnectionForWater(item) {
   if (!item || !item.vizId) return null;
 
@@ -2113,6 +2215,7 @@ function renderWaterCard(item) {
   addWaterLink(links, "📄 Hivatalos horgászrend", item.horgaszrendLink);
   addWaterLink(links, "🎫 Napijegy vásárlása", item.napijegyLink);
   details.appendChild(links);
+  addWaterPartner(details, item);
 
   const connection = getConnectionForWater(item);
 
@@ -2550,6 +2653,7 @@ loadConnectionData();
 loadSolyazohelyek();
 loadCsaliautomatak();
 loadHorgaszboltok();
+loadVizteruletPartnerek();
 loadHorgaszszallasok();
 loadFishingWidget();
 </script>
