@@ -645,6 +645,10 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   overflow:hidden;
   background:#1b382a;
 }
+.water-map-popup{min-width:190px;color:#183326;line-height:1.45}
+.water-map-popup p{margin:5px 0}
+.water-map-popup-links{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.water-map-popup-links a{color:#17643b;font-weight:600;text-decoration:underline}
 .feature-status{
   padding:13px;
   margin:12px 0;
@@ -3422,15 +3426,47 @@ async function openFeaturePage(feature) {
       const lon = Number(String(item.gpsLon).replace(",", "."));
       const marker = L.marker([lat, lon]).addTo(featureMap);
       const popup = document.createElement("div");
+      popup.className = "water-map-popup";
+
       const name = document.createElement("strong");
       name.textContent = item.nev || "Horgászvíz";
       popup.appendChild(name);
+
       const details = [item.tipus, item.megye].filter(Boolean).join(" • ");
       if (details) {
         const info = document.createElement("p");
         info.textContent = details;
         popup.appendChild(info);
       }
+
+      if (item.kezelo) {
+        const manager = document.createElement("p");
+        manager.textContent = "Kezelő: " + item.kezelo;
+        popup.appendChild(manager);
+      }
+
+      if (item.vizId || item.vizteruletKod) {
+        const identifier = document.createElement("p");
+        identifier.textContent = [item.vizId, item.vizteruletKod].filter(Boolean).join(" • ");
+        popup.appendChild(identifier);
+      }
+
+      const links = document.createElement("div");
+      links.className = "water-map-popup-links";
+      [
+        ["Horgászrend", item.horgaszrendLink],
+        ["Napijegy / jegyvásárlás", item.napijegyLink]
+      ].forEach(([label, url]) => {
+        if (!url || !/^https?:\/\//i.test(url)) return;
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = label;
+        links.appendChild(link);
+      });
+      if (links.children.length) popup.appendChild(links);
+
       marker.bindPopup(popup);
       featureMapMarkers.push(marker);
     });
