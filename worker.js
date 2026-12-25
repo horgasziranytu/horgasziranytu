@@ -470,7 +470,8 @@ async function serveFishingEvents(request, siteUrl) {
   if (request.method !== "GET") return new Response("Method not allowed", {status:405,headers:{"allow":"GET"}});
   const cache = caches.default;
   const key = new Request(siteUrl + "/__internal-cache/fishing-events.json");
-  const cached = await cache.match(key);
+  const debug = new URL(request.url).searchParams.get("debug") === "1";
+  const cached = debug ? null : await cache.match(key);
   if (cached) return cached;
   const response = await fetch(FISHING_EVENTS_ICAL_URL, {headers:{"accept":"text/calendar,text/plain;q=0.9,*/*;q=0.8"}});
   if (!response.ok) throw new Error("Az iCal naptár nem érhető el (" + response.status + ").");
@@ -478,7 +479,7 @@ async function serveFishingEvents(request, siteUrl) {
   if (!ical.includes("BEGIN:VCALENDAR")) throw new Error("Érvénytelen iCal válasz.");
   const today = new Date().toISOString().slice(0,10);
   const calendarEvents = parseFishingIcal(ical);
-  if (new URL(request.url).searchParams.get("debug") === "1") {
+  if (debug) {
     const blocks = ical.match(/BEGIN:VEVENT[\\s\\S]*?END:VEVENT/g) || [];
     return new Response(JSON.stringify({source:FISHING_EVENTS_ICAL_URL,status:response.status,contentType:response.headers.get("content-type"),length:ical.length,calendarDetected:ical.includes("BEGIN:VCALENDAR"),eventBlocks:blocks.length,parsedEvents:calendarEvents.length,firstEvent:blocks[0] || null,preview:ical.slice(0,1200)},null,2),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"} });
   }
