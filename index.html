@@ -620,6 +620,12 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   font-weight:bold;
   cursor:pointer;
 }
+.event-list{display:grid;gap:12px;margin-top:16px}
+.event-card{background:#1b382a;border:1px solid #477456;border-radius:12px;padding:14px 16px}
+.event-date{color:#a8d5b5;font-size:13px;font-weight:bold;margin-bottom:7px}
+.event-card h3{margin:0 0 7px;color:#fff;font-size:17px;line-height:1.35}
+.event-card p{margin:0 0 9px;color:#d4e5d8;font-size:14px}
+.event-card a{color:#a8d5b5;font-size:14px}
 #featurePage h2{
   margin:10px 0 14px;
   color:#b9e2c5;
@@ -3450,8 +3456,50 @@ async function openFeaturePage(feature) {
 
     const status = document.createElement("div");
     status.className = "feature-status";
-    status.textContent = "Az automatikus eseménygyűjtés előkészítése következik. A naptárat nyilvános verseny- és rendezvénynaptárakból fogjuk frissíteni, a források és az események dátumának ellenőrzésével.";
+    status.textContent = "Országos horgászversenyek és nyilvánosan meghirdetett események betöltése...";
     content.appendChild(status);
+    const list = document.createElement("div");
+    list.className = "event-list";
+    content.appendChild(list);
+    try {
+      const response = await fetch("/api/events");
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const result = await response.json();
+      const events = Array.isArray(result.events) ? result.events : [];
+      status.textContent = events.length
+        ? events.length + " közelgő országos horgászesemény. Frissítve: " + new Date(result.updatedAt).toLocaleString("hu-HU")
+        : "Jelenleg nincs megjeleníthető közelgő esemény.";
+      const formatDate = value => {
+        const parts = String(value || "").split("-");
+        return parts.length === 3 ? new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2])).toLocaleDateString("hu-HU",{year:"numeric",month:"long",day:"numeric"}) : value;
+      };
+      events.forEach(event => {
+        const card = document.createElement("article");
+        card.className = "event-card";
+        const date = document.createElement("div");
+        date.className = "event-date";
+        date.textContent = formatDate(event.startDate) + (event.endDate && event.endDate !== event.startDate ? " – " + formatDate(event.endDate) : "") + (event.startTime ? " • " + event.startTime : "");
+        card.appendChild(date);
+        const name = document.createElement("h3");
+        name.textContent = event.title;
+        card.appendChild(name);
+        if (event.location) {
+          const place = document.createElement("p");
+          place.textContent = "Helyszín: " + event.location;
+          card.appendChild(place);
+        }
+        const source = document.createElement("a");
+        source.href = event.url || "https://horgaszversenyek.eu/naptar";
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = "Eredeti esemény / forrás megnyitása";
+        card.appendChild(source);
+        list.appendChild(card);
+      });
+    } catch (error) {
+      console.error("Horgászati eseménynaptár betöltési hiba:", error);
+      status.textContent = "Az események most nem tölthetők be. Kérjük, próbáld meg később.";
+    }
   }
 
   window.scrollTo({top:0,behavior:"smooth"});
