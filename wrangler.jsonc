@@ -21,7 +21,8 @@
       "/vizteruletek",
       "/vizteruletek/*",
       "/sitemap.xml",
-      "/robots.txt"
+      "/robots.txt",
+      "/api/news"
     ]
   }
 }
