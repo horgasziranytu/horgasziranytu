@@ -20,6 +20,7 @@
 <style>
 *{box-sizing:border-box}
 body{
+  position:relative;
   margin:0;
   background:
     linear-gradient(rgba(16,37,29,0.68),rgba(16,37,29,0.68)),
@@ -287,6 +288,24 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   color:#b9e2c5;
   font-size:13px;
   text-align:center;
+}
+
+/* Széles asztali nézet: a két reklám a fejléc két felső szélére kerül */
+@media (min-width:900px){
+  .ad-banner-row{
+    position:absolute;
+    top:18px;
+    left:18px;
+    right:18px;
+    width:auto;
+    max-width:none;
+    margin:0;
+    padding:0;
+    grid-template-columns:clamp(180px,22vw,250px) clamp(180px,22vw,250px);
+    justify-content:space-between;
+    gap:8px;
+    z-index:2;
+  }
 }
 
 /* Asztali főmenü: egységes gombmagasság, mobilnézet változatlanul hagyva */
