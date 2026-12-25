@@ -571,13 +571,13 @@ async function fetchGoogleNewsFeed(query) {
 }
 
 function extractNewsXmlValue(block, tag) {
-  const expression = new RegExp("<" + tag + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/" + tag + ">", "i");
+  const expression = new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i");
   const match = block.match(expression);
   if (!match) return "";
   const value = match[1]
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<[^>]*>/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   return decodeNewsEntities(value);
 }
@@ -592,7 +592,7 @@ function decodeNewsEntities(value) {
     "&#39;": "'"
   };
   return String(value || "").replace(/&(?:amp|lt|gt|quot|apos|#39);/g, entity => named[entity] || entity)
-    .replace(/&#(\\d+);/g, (match, number) => String.fromCodePoint(Number(number)))
+    .replace(/&#(\d+);/g, (match, number) => String.fromCodePoint(Number(number)))
     .replace(/&#x([0-9a-f]+);/gi, (match, number) => String.fromCodePoint(parseInt(number, 16)));
 }
 
