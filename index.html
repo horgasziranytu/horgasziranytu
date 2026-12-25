@@ -3116,7 +3116,7 @@ function renderFishingNewsList(containerId, items) {
   }
 
   items.slice(0, 3).forEach(item => {
-    if (!item || !item.title || !/^https:\\/\\//i.test(item.url || "")) return;
+    if (!item || !item.title || !/^https:\/\//i.test(item.url || "")) return;
     const entry = document.createElement("article");
     entry.className = "news-entry";
 
