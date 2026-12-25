@@ -1489,38 +1489,154 @@ box.innerHTML = `
   try {
     const location = await getFishingLocation();
     panel.innerHTML = "<strong>7 napos horgászati előrejelzés – " + location.label + "</strong><p>Adatok betöltése...</p>";
-    const response = await fetch(buildFishingWeatherUrl(location, true));
+
+    const forecastUrl = new URL(buildFishingWeatherUrl(location, true));
+    forecastUrl.searchParams.set(
+      "daily",
+      "temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,weather_code,wind_speed_10m_max"
+    );
+    forecastUrl.searchParams.set(
+      "hourly",
+      "temperature_2m,wind_speed_10m,precipitation,pressure_msl"
+    );
+
+    const response = await fetch(forecastUrl.toString());
     if (!response.ok) throw new Error("Előrejelzés nem érhető el");
 
     const result = await response.json();
     const daily = result.daily;
+    const hourly = result.hourly;
 
-    let html = "<strong>7 napos horgászati előrejelzés</strong>";
+    if (!daily || !daily.time || !hourly || !hourly.time) {
+      throw new Error("Hiányos előrejelzési adatok érkeztek");
+    }
+
+    const labels = [
+      "",
+      "Kedvezőtlen",
+      "Gyenge",
+      "Közepes",
+      "Jó",
+      "Nagyon jó"
+    ];
+
+    const htmlEscape = value => String(value ?? "—")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+    let html = `
+      <strong>7 napos horgászati előrejelzés – ${htmlEscape(location.label)}</strong>
+      <p style="font-size:12px;color:#b9d1c0;margin:6px 0 12px;">
+        Napi becsült kapási esély az időjárási körülmények alapján.
+      </p>
+    `;
 
     for (let i = 0; i < daily.time.length; i++) {
       const date = new Date(daily.time[i] + "T12:00:00");
-
       const day = date.toLocaleDateString("hu-HU", {
         month: "long",
         day: "numeric",
         weekday: "long"
       });
 
-      const sunrise = new Date(daily.sunrise[i])
-        .toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"});
+      const sunrise = daily.sunrise?.[i]
+        ? new Date(daily.sunrise[i]).toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"})
+        : "—";
+      const sunset = daily.sunset?.[i]
+        ? new Date(daily.sunset[i]).toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"})
+        : "—";
 
-      const sunset = new Date(daily.sunset[i])
-        .toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"});
+      // A napi pontszámot az adott nap óránkénti időjárási adataiból
+      // számoljuk, ugyanazzal a súlyozással, mint a főoldali kapási indexet.
+      const dayScores = [];
+
+      for (let h = 0; h < hourly.time.length; h++) {
+        if (!hourly.time[h].startsWith(daily.time[i])) continue;
+
+        const temp = hourly.temperature_2m?.[h] ?? 18;
+        const windSpeed = hourly.wind_speed_10m?.[h] ?? 0;
+        const precipitation = hourly.precipitation?.[h] ?? 0;
+        const pressure = hourly.pressure_msl?.[h] ?? 1013;
+        const previousPressure = hourly.pressure_msl?.[Math.max(0, h - 3)] ?? pressure;
+        const pressureChange = pressure - previousPressure;
+
+        let activity = 3;
+        activity += Math.max(-0.6, Math.min(0.6, 0.6 - Math.abs(temp - 18) / 20));
+        activity += Math.max(-0.6, Math.min(0.5, 0.5 - Math.abs(windSpeed - 8) / 20));
+        activity -= Math.min(1, Math.max(0, precipitation) * 0.5);
+        activity += Math.max(-0.5, Math.min(0.5, pressureChange * 0.2));
+        activity = Math.max(1, Math.min(5, activity));
+
+        dayScores.push(activity);
+      }
+
+      const averageScore = dayScores.length
+        ? dayScores.reduce((sum, value) => sum + value, 0) / dayScores.length
+        : 3;
+      const score = Math.max(1, Math.min(5, Math.round(averageScore)));
+      const scoreText = averageScore.toFixed(1).replace(".", ",");
+      const fishIcons = "🐟".repeat(score);
+      const windMax = daily.wind_speed_10m_max?.[i];
+      const windText = windMax == null ? "—" : Math.round(windMax) + " km/h";
+      const rainChance = daily.precipitation_probability_max?.[i];
 
       html += `
-        <div style="padding:12px 0;border-bottom:1px solid #456;">
-          <strong>${day}</strong><br>
-          Hőmérséklet: ${daily.temperature_2m_min[i]}–${daily.temperature_2m_max[i]} °C<br>
-          Csapadék esélye: ${daily.precipitation_probability_max[i]}%<br>
-          Napkelte: ${sunrise} | Napnyugta: ${sunset}
+        <div style="padding:13px 0;border-bottom:1px solid #456;">
+          <div style="font-weight:bold;text-transform:capitalize;margin-bottom:7px;">
+            ${htmlEscape(day)}
+          </div>
+
+          <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            flex-wrap:wrap;
+            background:#193b2e;
+            border:1px solid #477456;
+            border-radius:8px;
+            padding:9px 10px;
+            margin-bottom:9px;
+          ">
+            <div>
+              <div style="font-size:11px;color:#b9d1c0;">Becsült kapási esély</div>
+              <div style="font-size:19px;letter-spacing:1px;margin:3px 0;">${fishIcons}</div>
+              <div style="font-weight:bold;">${htmlEscape(labels[score])} (${scoreText}/5)</div>
+            </div>
+            <div style="
+              min-width:48px;
+              height:48px;
+              border-radius:50%;
+              border:3px solid ${score >= 4 ? "#65b879" : score === 3 ? "#b3b978" : "#b58b65"};
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              font-size:18px;
+              font-weight:bold;
+            ">${score}/5</div>
+          </div>
+
+          <div style="font-size:13px;line-height:1.8;">
+            <div>🌡️ Hőmérséklet: ${htmlEscape(daily.temperature_2m_min?.[i])}–${htmlEscape(daily.temperature_2m_max?.[i])} °C</div>
+            <div>💨 Legerősebb szél: ${htmlEscape(windText)}</div>
+            <div>🌧️ Csapadék esélye: ${rainChance == null ? "—" : htmlEscape(rainChance) + "%"}</div>
+            <div>🌤️ Időjárás: ${htmlEscape(weatherDescription(daily.weather_code?.[i]))}</div>
+            <div>🌅 Napkelte: ${htmlEscape(sunrise)} | 🌇 Napnyugta: ${htmlEscape(sunset)}</div>
+          </div>
         </div>
       `;
     }
+
+    html += `
+      <p style="font-size:11px;color:#b9d1c0;margin-top:12px;line-height:1.5;">
+        Az előrejelzés tájékoztató jellegű becslés. A kapási esélyt az óránkénti hőmérséklet,
+        szél, csapadék és légnyomás alapján számítjuk; a tényleges halaktivitást a víz,
+        a halfaj és a helyi körülmények is befolyásolják.
+        Adatforrás: Open-Meteo.
+      </p>
+    `;
 
     panel.innerHTML = html;
 
