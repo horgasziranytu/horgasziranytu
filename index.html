@@ -3462,7 +3462,7 @@ async function openFeaturePage(feature) {
     list.className = "event-list";
     content.appendChild(list);
     try {
-      const response = await fetch("/api/events");
+      const response = await fetch("/api/events?refresh=" + Date.now(), { cache: "no-store" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const result = await response.json();
       const events = Array.isArray(result.events) ? result.events : [];
