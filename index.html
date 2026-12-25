@@ -3453,7 +3453,7 @@ function closeFeaturePage() {
 let allFishingNews = [];
 
 function openMobileNewsPage() {
-  const hideIds = ["mobileNewsButton", "title", "search", "countyFilter", "waterFilter", "status", "shopMap", "results"];
+  const hideIds = ["mobileNewsButton", "featureButtons", "title", "search", "countyFilter", "waterFilter", "status", "shopMap", "results"];
   hideIds.forEach(id => {
     const element = document.getElementById(id);
     if (element) element.style.display = "none";
@@ -3475,6 +3475,8 @@ function closeMobileNewsPage() {
   const menu = document.querySelector(".menu");
   if (widget) widget.style.display = "";
   if (menu) menu.style.display = "";
+  const featureButtons = document.getElementById("featureButtons");
+  if (featureButtons) featureButtons.style.display = "";
   const button = document.getElementById("mobileNewsButton");
   if (button) button.style.display = "";
   window.scrollTo({top:0,behavior:"smooth"});
