@@ -580,7 +580,10 @@ function parseFishingEventsPage(html) {
       let eventUrl = "";
       try {
         const parsed = new URL(titleAnchor[1],FISHING_EVENTS_PAGE_URL);
-        if (parsed.protocol === "https:" || parsed.protocol === "http:") eventUrl = parsed.toString();
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          if (parsed.hostname === "fcms.hu" || parsed.hostname.endsWith(".fcms.hu")) parsed.protocol = "https:";
+          eventUrl = parsed.toString();
+        }
       } catch {}
       if (!title || !eventUrl) continue;
       const locationMatch = item.match(/<span class="inline-flex items-center gap-1"[^>]*>([\s\S]*?)<\/span>/i);
@@ -589,7 +592,10 @@ function parseFishingEventsPage(html) {
       if (anchors.length > 1) {
         try {
           const parsed = new URL(anchors[1][1],FISHING_EVENTS_PAGE_URL);
-          if (parsed.protocol === "https:" || parsed.protocol === "http:") sourceUrl = parsed.toString();
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            if (parsed.hostname === "fcms.hu" || parsed.hostname.endsWith(".fcms.hu")) parsed.protocol = "https:";
+            sourceUrl = parsed.toString();
+          }
         } catch {}
       }
       const chipMatch = item.match(/<span class="chip"[^>]*>([\s\S]*?)<\/span>/i);
@@ -603,8 +609,14 @@ function parseFishingEventsPage(html) {
       });
     }
   }
+  const hungarianCounties = ["Budapest","Baranya","Bács-Kiskun","Békés","Borsod-Abaúj-Zemplén","Csongrád-Csanád","Fejér","Győr-Moson-Sopron","Hajdú-Bihar","Heves","Jász-Nagykun-Szolnok","Komárom-Esztergom","Nógrád","Pest","Somogy","Szabolcs-Szatmár-Bereg","Tolna","Vas","Veszprém","Zala"];
   const seen = new Set();
   return events.filter(event => {
+    const normalizedTitle = event.title.toLocaleLowerCase("hu");
+    const isHungarianLocation = hungarianCounties.some(county =>
+      event.location.toLocaleLowerCase("hu").includes(county.toLocaleLowerCase("hu"))
+    );
+    if (!isHungarianLocation || event.title.length > 150 || /https?:\/\/|zákaz lovu|zákaz zavážania/i.test(normalizedTitle)) return false;
     const key = event.id || event.title + "|" + event.startDate;
     if (seen.has(key)) return false;
     seen.add(key);
