@@ -23,6 +23,8 @@ export default {
         }});
       } else if (pathname === "/api/news") {
         response = await serveFishingNews(request, siteUrl);
+      } else if (pathname === "/api/events") {
+        response = await serveFishingEvents(request, siteUrl);
       } else if (pathname === "/vizteruletek" || pathname.startsWith("/vizteruletek/")) {
         response = await serveWaterPage(request, pathname, siteUrl);
       } else if (pathname === "/" || pathname === "/index.html") {
@@ -461,6 +463,63 @@ function addDetail(rows, label, value) {
 }
 
 
+
+const FISHING_EVENTS_ICAL_URL = "https://horgaszversenyek.eu/api/calendar.ics";
+
+async function serveFishingEvents(request, siteUrl) {
+  if (request.method !== "GET") return new Response("Method not allowed", {status:405,headers:{"allow":"GET"}});
+  const cache = caches.default;
+  const key = new Request(siteUrl + "/__internal-cache/fishing-events.json");
+  const cached = await cache.match(key);
+  if (cached) return cached;
+  const response = await fetch(FISHING_EVENTS_ICAL_URL, {headers:{"accept":"text/calendar,text/plain;q=0.9,*/*;q=0.8"}});
+  if (!response.ok) throw new Error("Az iCal naptár nem érhető el (" + response.status + ").");
+  const ical = await response.text();
+  if (!ical.includes("BEGIN:VCALENDAR")) throw new Error("Érvénytelen iCal válasz.");
+  const today = new Date().toISOString().slice(0,10);
+  const events = parseFishingIcal(ical).filter(e => e.endDate >= today)
+    .sort((a,b) => a.startDate.localeCompare(b.startDate)).slice(0,250);
+  const result = new Response(JSON.stringify({updatedAt:new Date().toISOString(),events}), {
+    headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300, s-maxage=900"}
+  });
+  await cache.put(key,result.clone());
+  return result;
+}
+
+function parseFishingIcal(ical) {
+  const unfolded = String(ical || "").replace(/\r?\n[ \t]/g,"");
+  const blocks = unfolded.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g) || [];
+  const events = [];
+  for (const block of blocks) {
+    const fields = {};
+    for (const line of block.split(/\r?\n/)) {
+      const pos = line.indexOf(":");
+      if (pos < 1) continue;
+      const key = line.slice(0,pos).split(";")[0].toUpperCase();
+      if (!fields[key]) fields[key] = line.slice(pos+1).trim();
+    }
+    const title = decodeIcalText(fields.SUMMARY || "");
+    const start = parseIcalDate(fields.DTSTART || "");
+    const end = parseIcalDate(fields.DTEND || fields.DTSTART || "");
+    if (!title || !start) continue;
+    let url = "https://horgaszversenyek.eu/naptar";
+    try {
+      const parsed = new URL(fields.URL || url);
+      if (parsed.protocol === "https:") url = parsed.toString();
+    } catch {}
+    events.push({id:fields.UID || title+"|"+start.date,title,startDate:start.date,endDate:(end || start).date,
+      startTime:start.time,location:decodeIcalText(fields.LOCATION || ""),url,source:"horgaszversenyek.eu"});
+  }
+  const seen = new Set();
+  return events.filter(e => {const k=e.id;if(seen.has(k))return false;seen.add(k);return true;});
+}
+function parseIcalDate(value) {
+  const m=String(value||"").match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})Z?)?/);
+  return m ? {date:m[1]+"-"+m[2]+"-"+m[3],time:m[4]?m[4]+":"+m[5]:""} : null;
+}
+function decodeIcalText(value) {
+  return String(value||"").replace(/\\[nN]/g," ").replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\\\/g,"\\").replace(/\s+/g," ").trim();
+}
 
 const NEWS_CACHE_SECONDS = 3600;
 
