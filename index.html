@@ -565,6 +565,89 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   }
 }
 
+/* Új főoldali funkciók: térkép és eseménynaptár */
+.feature-buttons{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+.feature-button{
+  min-width:0;
+  min-height:104px;
+  padding:14px 10px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:#fff;
+  background:#286341;
+  border:1px solid #659b73;
+  border-radius:14px;
+  font-size:15px;
+  font-weight:bold;
+  line-height:1.25;
+  text-align:center;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.feature-button:hover{
+  background:#347b50;
+  border-color:#9bd5aa;
+  transform:translateY(-1px);
+}
+.feature-button-icon{
+  font-size:29px;
+  line-height:1;
+}
+#featurePage{display:none;margin-top:14px}
+.feature-back{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  color:#fff;
+  background:#1b382a;
+  border:1px solid #477456;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#featurePage h2{
+  margin:10px 0 14px;
+  color:#b9e2c5;
+  font-size:22px;
+}
+.feature-intro{
+  color:#c3d8c9;
+  line-height:1.55;
+}
+#featureWaterMap{
+  width:100%;
+  height: min(68vh,650px);
+  min-height:420px;
+  margin:14px 0;
+  border:1px solid #477456;
+  border-radius:12px;
+  overflow:hidden;
+  background:#1b382a;
+}
+.feature-status{
+  padding:13px;
+  margin:12px 0;
+  color:#c3d8c9;
+  background:#1b382a;
+  border:1px solid #477456;
+  border-radius:10px;
+  line-height:1.5;
+}
+@media (max-width:700px){
+  .feature-buttons{gap:10px;margin-top:12px}
+  .feature-button{min-height:88px;padding:10px 7px;font-size:14px}
+  .feature-button-icon{font-size:25px}
+  #featureWaterMap{height:62vh;min-height:340px}
+}
+ 
 /* Mobilos hírgyűjtő – az asztali oldalsávoktól független megjelenítés */
 .mobile-news-button,
 #mobileNewsPage{display:none}
@@ -747,6 +830,17 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <button onclick="showPage('Horgaszszallasok',this)"><span>🏕️</span>Horgászszállások</button>
 </div>
 
+<div id="featureButtons" class="feature-buttons" aria-label="További horgászati funkciók">
+  <button class="feature-button" type="button" onclick="openFeaturePage('map')">
+    <span class="feature-button-icon" aria-hidden="true">🗺️</span>
+    <span>Horgászvíz-térkép</span>
+  </button>
+  <button class="feature-button" type="button" onclick="openFeaturePage('events')">
+    <span class="feature-button-icon" aria-hidden="true">📅</span>
+    <span>Horgászati eseménynaptár</span>
+  </button>
+</div>
+
 <button id="mobileNewsButton" class="mobile-news-button" type="button" onclick="openMobileNewsPage()">
   <strong>Friss horgászati hírek</strong>
   <span id="mobileNewsLatest">A legfrissebb hírek betöltése...</span>
@@ -756,6 +850,12 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <button class="mobile-news-back" type="button" onclick="closeMobileNewsPage()">← Vissza a főmenühöz</button>
   <h2>Aktuális horgászati hírek</h2>
   <div id="mobileNewsList"><p class="mobile-news-empty">Hírek betöltése...</p></div>
+</section>
+
+<section id="featurePage" aria-label="Horgászvíz-térkép és eseménynaptár">
+  <button class="feature-back" type="button" onclick="closeFeaturePage()">← Vissza a főmenühöz</button>
+  <h2 id="featurePageTitle"></h2>
+  <div id="featurePageContent"></div>
 </section>
   
 </div>
@@ -3214,6 +3314,140 @@ function filterItems() {
   if (current === "Horgaszboltok" || current === "Horgaszszallasok") {
   renderShopMap(items);
 }
+}
+
+let featureMap = null;
+let featureMapMarkers = [];
+
+async function openFeaturePage(feature) {
+  const hideIds = ["title","search","countyFilter","waterFilter","status","shopMap","results","mobileNewsButton","mobileNewsPage","featureButtons"];
+  hideIds.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.style.display = "none";
+  });
+
+  const widget = document.querySelector(".menu-widget");
+  const menu = document.querySelector(".menu");
+  if (widget) widget.style.display = "none";
+  if (menu) menu.style.display = "none";
+
+  const page = document.getElementById("featurePage");
+  const title = document.getElementById("featurePageTitle");
+  const content = document.getElementById("featurePageContent");
+  if (!page || !title || !content) return;
+
+  page.style.display = "block";
+  content.replaceChildren();
+
+  if (feature === "map") {
+    title.textContent = "Horgászvíz-térkép";
+    const intro = document.createElement("p");
+    intro.className = "feature-intro";
+    intro.textContent = "A térképen azok a magyarországi horgászvizek jelennek meg, amelyekhez a nyilvántartásban GPS-koordináta szerepel.";
+    content.appendChild(intro);
+
+    const status = document.createElement("p");
+    status.className = "feature-status";
+    status.textContent = "A vízterületek és a térkép betöltése...";
+    content.appendChild(status);
+
+    const mapElement = document.createElement("div");
+    mapElement.id = "featureWaterMap";
+    content.appendChild(mapElement);
+
+    if (!data.Vizteruletek.length) await loadWaterData();
+
+    const mappedWaters = data.Vizteruletek.filter(item => {
+      const lat = Number(String(item.gpsLat || "").replace(",", "."));
+      const lon = Number(String(item.gpsLon || "").replace(",", "."));
+      return Number.isFinite(lat) && Number.isFinite(lon) &&
+        lat >= 45 && lat <= 49 && lon >= 16 && lon <= 23;
+    });
+
+    if (typeof L === "undefined") {
+      status.textContent = "A térképszolgáltatás most nem érhető el. Kérjük, próbáld meg később.";
+      mapElement.style.display = "none";
+      return;
+    }
+
+    if (!mappedWaters.length) {
+      status.textContent = "Jelenleg nincs megjeleníthető, érvényes GPS-koordinátával rendelkező vízterület.";
+    } else {
+      status.textContent = mappedWaters.length + " vízterület helye jelenik meg a térképen.";
+    }
+
+    if (!featureMap) {
+      featureMap = L.map("featureWaterMap").setView([47.1, 19.4], 7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(featureMap);
+    } else {
+      featureMap.remove();
+      featureMap = L.map("featureWaterMap").setView([47.1, 19.4], 7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(featureMap);
+    }
+
+    featureMapMarkers = [];
+    mappedWaters.forEach(item => {
+      const lat = Number(String(item.gpsLat).replace(",", "."));
+      const lon = Number(String(item.gpsLon).replace(",", "."));
+      const marker = L.marker([lat, lon]).addTo(featureMap);
+      const popup = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = item.nev || "Horgászvíz";
+      popup.appendChild(name);
+      const details = [item.tipus, item.megye].filter(Boolean).join(" • ");
+      if (details) {
+        const info = document.createElement("p");
+        info.textContent = details;
+        popup.appendChild(info);
+      }
+      marker.bindPopup(popup);
+      featureMapMarkers.push(marker);
+    });
+
+    if (mappedWaters.length > 1) {
+      featureMap.fitBounds(L.latLngBounds(mappedWaters.map(item => [
+        Number(String(item.gpsLat).replace(",", ".")),
+        Number(String(item.gpsLon).replace(",", "."))
+      ])), {padding:[25,25],maxZoom:11});
+    } else if (mappedWaters.length === 1) {
+      featureMap.setView([
+        Number(String(mappedWaters[0].gpsLat).replace(",", ".")),
+        Number(String(mappedWaters[0].gpsLon).replace(",", "."))
+      ], 11);
+    }
+    setTimeout(() => featureMap && featureMap.invalidateSize(), 150);
+  } else {
+    title.textContent = "Horgászati eseménynaptár";
+    const intro = document.createElement("p");
+    intro.className = "feature-intro";
+    intro.textContent = "Horgászversenyek, horgásznapok, kiállítások, egyesületi programok és más nyilvános események egy helyen.";
+    content.appendChild(intro);
+
+    const status = document.createElement("div");
+    status.className = "feature-status";
+    status.textContent = "Az automatikus eseménygyűjtés előkészítése következik. A naptárat nyilvános verseny- és rendezvénynaptárakból fogjuk frissíteni, a források és az események dátumának ellenőrzésével.";
+    content.appendChild(status);
+  }
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function closeFeaturePage() {
+  const page = document.getElementById("featurePage");
+  if (page) page.style.display = "none";
+  const widget = document.querySelector(".menu-widget");
+  const menu = document.querySelector(".menu");
+  const features = document.getElementById("featureButtons");
+  const newsButton = document.getElementById("mobileNewsButton");
+  if (widget) widget.style.display = "";
+  if (menu) menu.style.display = "";
+  if (features) features.style.display = "";
+  if (newsButton) newsButton.style.display = "";
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 let allFishingNews = [];
