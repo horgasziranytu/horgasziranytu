@@ -21,6 +21,8 @@ export default {
           "content-type": "text/plain; charset=utf-8",
           "cache-control": "public, max-age=600"
         }});
+      } else if (pathname === "/api/news") {
+        response = await serveFishingNews(request, siteUrl);
       } else if (pathname === "/vizteruletek" || pathname.startsWith("/vizteruletek/")) {
         response = await serveWaterPage(request, pathname, siteUrl);
       } else if (pathname === "/" || pathname === "/index.html") {
@@ -456,6 +458,146 @@ function addDetail(rows, label, value) {
   const clean = String(value || "").trim();
   if (!clean) return;
   rows.push(`<div class="detail-row"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(clean)}</div>`);
+}
+
+
+
+const NEWS_CACHE_SECONDS = 3600;
+
+async function serveFishingNews(request, siteUrl) {
+  if (request.method !== "GET") {
+    return new Response("Method not allowed", {
+      status: 405,
+      headers: { "allow": "GET", "content-type": "text/plain; charset=utf-8" }
+    });
+  }
+
+  const cache = caches.default;
+  const cacheKey = new Request(siteUrl + "/__internal-cache/fishing-news.json");
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    headers.set("x-news-cache", "HIT");
+    return new Response(cached.body, { status: cached.status, headers });
+  }
+
+  const generalQuery = "horgászat OR horgászrend OR haltelepítés OR horgászverseny OR horgászjegy";
+  const waterQuery = "haltelepítés OR halfaj OR halállomány OR horgászvíz OR vízminőség";
+  const feeds = await Promise.allSettled([
+    fetchGoogleNewsFeed(generalQuery),
+    fetchGoogleNewsFeed(waterQuery)
+  ]);
+
+  const general = feeds[0].status === "fulfilled" ? feeds[0].value : [];
+  const waters = feeds[1].status === "fulfilled" ? feeds[1].value : [];
+  if (!general.length && !waters.length) {
+    return new Response(JSON.stringify({
+      error: "A hírforrások most nem érhetők el.",
+      panels: { general: [], waters: [] }
+    }), {
+      status: 502,
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store"
+      }
+    });
+  }
+
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    panels: {
+      general: general.slice(0, 3),
+      waters: waters.slice(0, 3)
+    }
+  };
+  const response = new Response(JSON.stringify(payload), {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=300, s-maxage=3600"
+    }
+  });
+
+  try {
+    await cache.put(cacheKey, response.clone());
+  } catch (error) {
+    console.warn("Hír cache mentési hiba:", error);
+  }
+  return response;
+}
+
+async function fetchGoogleNewsFeed(query) {
+  const params = new URLSearchParams({
+    q: query,
+    hl: "hu",
+    gl: "HU",
+    ceid: "HU:hu"
+  });
+  const url = "https://news.google.com/rss/search?" + params.toString();
+  const response = await fetch(url, {
+    headers: {
+      "accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+      "user-agent": "Mozilla/5.0 (compatible; HorgaszIranytuNews/1.0)"
+    }
+  });
+  if (!response.ok) {
+    throw new Error("Google Hírek RSS hiba: " + response.status);
+  }
+
+  const xml = await response.text();
+  const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
+    .map(match => {
+      const block = match[1];
+      const title = extractNewsXmlValue(block, "title");
+      const link = extractNewsXmlValue(block, "link");
+      const pubDate = extractNewsXmlValue(block, "pubDate");
+      const source = extractNewsXmlValue(block, "source");
+      let safeLink = "";
+      try {
+        const parsed = new URL(link);
+        if (parsed.protocol === "https:") safeLink = parsed.toString();
+      } catch {}
+      if (!title || !safeLink || !isFishingNewsTitle(title)) return null;
+      return { title, url: safeLink, pubDate, source };
+    })
+    .filter(Boolean);
+
+  const seen = new Set();
+  return items.filter(item => {
+    const key = item.url || item.title;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 10);
+}
+
+function extractNewsXmlValue(block, tag) {
+  const expression = new RegExp("<" + tag + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/" + tag + ">", "i");
+  const match = block.match(expression);
+  if (!match) return "";
+  const value = match[1]
+    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+  return decodeNewsEntities(value);
+}
+
+function decodeNewsEntities(value) {
+  const named = {
+    "&amp;": "&",
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": '"',
+    "&apos;": "'",
+    "&#39;": "'"
+  };
+  return String(value || "").replace(/&(?:amp|lt|gt|quot|apos|#39);/g, entity => named[entity] || entity)
+    .replace(/&#(\\d+);/g, (match, number) => String.fromCodePoint(Number(number)))
+    .replace(/&#x([0-9a-f]+);/gi, (match, number) => String.fromCodePoint(parseInt(number, 16)));
+}
+
+function isFishingNewsTitle(title) {
+  return /horg[aá]sz|haltelep[ií]t|halfaj|hal[aá]llom[aá]ny|horg[aá]szv[ií]z|ponty|csuka|s[uü]ll[oő]|harcsa|balin|keszeg|pisztr[aá]ng|v[ií]zmin[oő]s[eé]g|horg[aá]szverseny|horg[aá]szjegy|horg[aá]szrend/i.test(title);
 }
 
 function parseCSV(text) {
