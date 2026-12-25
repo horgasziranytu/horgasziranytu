@@ -2268,6 +2268,8 @@ window.toggleShopMenu = function(button) {
 };
 function showPage(page, button) {
   current = page;
+  const mobileNewsButton = document.getElementById("mobileNewsButton");
+  if (mobileNewsButton) mobileNewsButton.style.display = "none";
     const forecastPanel = document.getElementById("fishingForecast");
   if (forecastPanel) forecastPanel.remove();
   if (page !== "Horgaszboltok" && page !== "Csaliautomatak") {
@@ -3356,6 +3358,10 @@ async function loadFishingNews() {
       message.textContent = "A hírek most átmenetileg nem érhetők el.";
       container.replaceChildren(message);
     });
+    const latest = document.getElementById("mobileNewsLatest");
+    if (latest) latest.textContent = "A hírek most átmenetileg nem érhetők el.";
+    allFishingNews = [];
+    renderMobileFishingNews();
   }
 }
 
