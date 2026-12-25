@@ -564,6 +564,86 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     overflow-wrap:anywhere;
   }
 }
+
+/* Mobilos hírgyűjtő – az asztali oldalsávoktól független megjelenítés */
+.mobile-news-button,
+#mobileNewsPage{display:none}
+@media (max-width:700px){
+  .mobile-news-button{
+    display:flex;
+    width:100%;
+    min-height:76px;
+    margin-top:12px;
+    padding:12px 15px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    color:#fff;
+    background:#254735;
+    border:1px solid #659b73;
+    border-radius:14px;
+    text-align:center;
+    cursor:pointer;
+  }
+  .mobile-news-button strong{font-size:16px}
+  .mobile-news-button span{
+    display:block;
+    max-width:100%;
+    color:#c3d8c9;
+    font-size:12px;
+    line-height:1.35;
+    font-weight:normal;
+    overflow-wrap:anywhere;
+  }
+  #mobileNewsPage{
+    margin-top:14px;
+  }
+  #mobileNewsPage h2{
+    margin:10px 0 14px;
+    color:#b9e2c5;
+    font-size:21px;
+  }
+  .mobile-news-back{
+    width:100%;
+    padding:12px;
+    margin-bottom:12px;
+    color:#fff;
+    background:#1b382a;
+    border:1px solid #477456;
+    border-radius:10px;
+    font-weight:bold;
+  }
+  .mobile-news-entry{
+    margin:0 0 10px;
+    padding:13px;
+    background:#1b382a;
+    border:1px solid #315640;
+    border-radius:12px;
+  }
+  .mobile-news-entry a{
+    color:#f3f7f3;
+    font-size:15px;
+    font-weight:bold;
+    line-height:1.4;
+    text-decoration:none;
+  }
+  .mobile-news-entry a:hover{text-decoration:underline}
+  .mobile-news-meta{
+    display:block;
+    margin-top:6px;
+    color:#a8c8b5;
+    font-size:12px;
+  }
+  .mobile-news-empty{
+    padding:13px;
+    color:#c3d8c9;
+    background:#1b382a;
+    border:1px solid #477456;
+    border-radius:12px;
+    line-height:1.5;
+  }
+}
 </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
@@ -666,6 +746,17 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </div>
   <button onclick="showPage('Horgaszszallasok',this)"><span>🏕️</span>Horgászszállások</button>
 </div>
+
+<button id="mobileNewsButton" class="mobile-news-button" type="button" onclick="openMobileNewsPage()">
+  <strong>Friss horgászati hírek</strong>
+  <span id="mobileNewsLatest">A legfrissebb hírek betöltése...</span>
+</button>
+
+<section id="mobileNewsPage" aria-label="Aktuális horgászati hírek">
+  <button class="mobile-news-back" type="button" onclick="closeMobileNewsPage()">← Vissza a főmenühöz</button>
+  <h2>Aktuális horgászati hírek</h2>
+  <div id="mobileNewsList"><p class="mobile-news-empty">Hírek betöltése...</p></div>
+</section>
   
 </div>
 
@@ -3123,6 +3214,66 @@ function filterItems() {
 }
 }
 
+let allFishingNews = [];
+
+function openMobileNewsPage() {
+  const hideIds = ["mobileNewsButton", "title", "search", "countyFilter", "waterFilter", "status", "shopMap", "results"];
+  hideIds.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.style.display = "none";
+  });
+  const widget = document.querySelector(".menu-widget");
+  const menu = document.querySelector(".menu");
+  if (widget) widget.style.display = "none";
+  if (menu) menu.style.display = "none";
+  const page = document.getElementById("mobileNewsPage");
+  if (page) page.style.display = "block";
+  renderMobileFishingNews();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function closeMobileNewsPage() {
+  const page = document.getElementById("mobileNewsPage");
+  if (page) page.style.display = "none";
+  const widget = document.querySelector(".menu-widget");
+  const menu = document.querySelector(".menu");
+  if (widget) widget.style.display = "";
+  if (menu) menu.style.display = "";
+  const button = document.getElementById("mobileNewsButton");
+  if (button) button.style.display = "";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderMobileFishingNews() {
+  const container = document.getElementById("mobileNewsList");
+  if (!container) return;
+  container.replaceChildren();
+  if (!allFishingNews.length) {
+    const empty = document.createElement("p");
+    empty.className = "mobile-news-empty";
+    empty.textContent = "Most nem érhető el megjeleníthető hír. Próbáld meg később.";
+    container.appendChild(empty);
+    return;
+  }
+  allFishingNews.slice(0,15).forEach(item => {
+    const entry = document.createElement("article");
+    entry.className = "mobile-news-entry";
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = item.title;
+    entry.appendChild(link);
+    const meta = document.createElement("span");
+    meta.className = "mobile-news-meta";
+    const date = item.pubDate ? new Date(item.pubDate) : null;
+    const dateText = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("hu-HU") : "";
+    meta.textContent = [dateText,item.source || ""].filter(Boolean).join(" • ");
+    if (meta.textContent) entry.appendChild(meta);
+    container.appendChild(entry);
+  });
+}
+
 function renderFishingNewsList(containerId, items) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -3173,8 +3324,28 @@ async function loadFishingNews() {
     const response = await fetch("/api/news", { cache: "no-store" });
     if (!response.ok) throw new Error("Hírlekérési hiba: " + response.status);
     const result = await response.json();
-    renderFishingNewsList("newsListGeneral", result.panels && result.panels.general);
-    renderFishingNewsList("newsListWaters", result.panels && result.panels.waters);
+    const generalNews = Array.isArray(result.panels && result.panels.general) ? result.panels.general : [];
+    const watersNews = Array.isArray(result.panels && result.panels.waters) ? result.panels.waters : [];
+    renderFishingNewsList("newsListGeneral", generalNews);
+    renderFishingNewsList("newsListWaters", watersNews);
+
+    const uniqueNews = new Map();
+    [...generalNews, ...watersNews].forEach(item => {
+      if (!item || !item.title || !/^https:\/\//i.test(item.url || "")) return;
+      const key = item.url;
+      if (!uniqueNews.has(key)) uniqueNews.set(key, item);
+    });
+    allFishingNews = [...uniqueNews.values()].sort((a,b) => {
+      const dateA = new Date(a.pubDate || 0).getTime() || 0;
+      const dateB = new Date(b.pubDate || 0).getTime() || 0;
+      return dateB - dateA;
+    });
+
+    const latest = document.getElementById("mobileNewsLatest");
+    if (latest) latest.textContent = allFishingNews.length
+      ? allFishingNews[0].title
+      : "Jelenleg nincs megjeleníthető friss hír.";
+    renderMobileFishingNews();
   } catch (error) {
     console.warn("Horgász hírek betöltése nem sikerült:", error);
     ["newsListGeneral", "newsListWaters"].forEach(id => {
