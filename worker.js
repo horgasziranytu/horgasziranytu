@@ -478,6 +478,10 @@ async function serveFishingEvents(request, siteUrl) {
   if (!ical.includes("BEGIN:VCALENDAR")) throw new Error("Érvénytelen iCal válasz.");
   const today = new Date().toISOString().slice(0,10);
   const calendarEvents = parseFishingIcal(ical);
+  if (new URL(request.url).searchParams.get("debug") === "1") {
+    const blocks = ical.match(/BEGIN:VEVENT[\\s\\S]*?END:VEVENT/g) || [];
+    return new Response(JSON.stringify({source:FISHING_EVENTS_ICAL_URL,status:response.status,contentType:response.headers.get("content-type"),length:ical.length,calendarDetected:ical.includes("BEGIN:VCALENDAR"),eventBlocks:blocks.length,parsedEvents:calendarEvents.length,firstEvent:blocks[0] || null,preview:ical.slice(0,1200)},null,2),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"} });
+  }
 
   // Ellenőrzött, hivatalos rendezvényoldalról felvett országos kiállítások.
   const officialEvents = [
