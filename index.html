@@ -290,6 +290,79 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   text-align:center;
 }
 
+/* Automatikusan frissülő horgászhírek – kizárólag széles asztali nézetben */
+.desktop-news-panel{
+  display:none;
+}
+@media (min-width:1300px){
+  .desktop-news-panel{
+    display:block;
+    position:absolute;
+    top:290px;
+    width:clamp(220px,19vw,280px);
+    max-height:460px;
+    overflow:hidden;
+    padding:14px;
+    background:rgba(27,56,42,.96);
+    border:1px solid #477456;
+    border-radius:14px;
+    box-shadow:0 5px 18px rgba(0,0,0,.22);
+    z-index:3;
+  }
+  #newsPanelLeft{
+    left:max(16px,calc((100vw - 1500px)/2));
+  }
+  #newsPanelRight{
+    right:max(16px,calc((100vw - 1500px)/2));
+  }
+  .desktop-news-panel h2{
+    margin:0 0 12px;
+    padding-bottom:9px;
+    border-bottom:1px solid #477456;
+    color:#b9e2c5;
+    font-size:17px;
+    line-height:1.3;
+  }
+  .news-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .news-entry{
+    padding:0 0 10px;
+    border-bottom:1px solid rgba(101,155,115,.45);
+  }
+  .news-entry:last-child{
+    padding-bottom:0;
+    border-bottom:0;
+  }
+  .news-entry a{
+    display:block;
+    color:#f3f7f3;
+    font-size:13px;
+    font-weight:bold;
+    line-height:1.4;
+    text-decoration:none;
+  }
+  .news-entry a:hover{
+    color:#b9e2c5;
+    text-decoration:underline;
+  }
+  .news-entry-meta{
+    display:block;
+    margin-top:5px;
+    color:#a8c8b5;
+    font-size:11px;
+    line-height:1.35;
+  }
+  .news-panel-status{
+    margin:0;
+    color:#c3d8c9;
+    font-size:12px;
+    line-height:1.45;
+  }
+}
+
 /* Széles asztali nézet: a két reklám a fejléc két felső szélére kerül */
 @media (min-width:900px){
   .ad-banner-row{
@@ -534,6 +607,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   </div>
 
 </div>
+<aside id="newsPanelLeft" class="desktop-news-panel" aria-label="Friss horgászhírek">
+  <h2>Friss horgászhírek</h2>
+  <div class="news-list" id="newsListGeneral"><p class="news-panel-status">Hírek betöltése...</p></div>
+</aside>
+<aside id="newsPanelRight" class="desktop-news-panel" aria-label="Halak és horgászvizek hírei">
+  <h2>Halak és horgászvizek hírei</h2>
+  <div class="news-list" id="newsListWaters"><p class="news-panel-status">Hírek betöltése...</p></div>
+</aside>
 <main>
 
 <div class="menu-widget" onclick="showFishingForecast()">
@@ -2071,6 +2152,10 @@ window.toggleShopMenu = function(button) {
 };
 function showPage(page, button) {
   current = page;
+  ["newsPanelLeft", "newsPanelRight"].forEach(id => {
+    const panel = document.getElementById(id);
+    if (panel) panel.style.display = "none";
+  });
     const forecastPanel = document.getElementById("fishingForecast");
   if (forecastPanel) forecastPanel.remove();
   if (page !== "Horgaszboltok" && page !== "Csaliautomatak") {
@@ -3016,6 +3101,72 @@ function filterItems() {
   renderShopMap(items);
 }
 }
+
+function renderFishingNewsList(containerId, items) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.replaceChildren();
+
+  if (!Array.isArray(items) || items.length === 0) {
+    const message = document.createElement("p");
+    message.className = "news-panel-status";
+    message.textContent = "Most nincs megjeleníthető friss hír.";
+    container.appendChild(message);
+    return;
+  }
+
+  items.slice(0, 3).forEach(item => {
+    if (!item || !item.title || !/^https:\\/\\//i.test(item.url || "")) return;
+    const entry = document.createElement("article");
+    entry.className = "news-entry";
+
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = item.title;
+    entry.appendChild(link);
+
+    const meta = document.createElement("span");
+    meta.className = "news-entry-meta";
+    const date = item.pubDate ? new Date(item.pubDate) : null;
+    const dateText = date && !Number.isNaN(date.getTime())
+      ? date.toLocaleDateString("hu-HU")
+      : "";
+    meta.textContent = [dateText, item.source || ""].filter(Boolean).join(" • ");
+    if (meta.textContent) entry.appendChild(meta);
+
+    container.appendChild(entry);
+  });
+
+  if (!container.children.length) {
+    const message = document.createElement("p");
+    message.className = "news-panel-status";
+    message.textContent = "Most nincs megjeleníthető friss hír.";
+    container.appendChild(message);
+  }
+}
+
+async function loadFishingNews() {
+  try {
+    const response = await fetch("/api/news", { cache: "no-store" });
+    if (!response.ok) throw new Error("Hírlekérési hiba: " + response.status);
+    const result = await response.json();
+    renderFishingNewsList("newsListGeneral", result.panels && result.panels.general);
+    renderFishingNewsList("newsListWaters", result.panels && result.panels.waters);
+  } catch (error) {
+    console.warn("Horgász hírek betöltése nem sikerült:", error);
+    ["newsListGeneral", "newsListWaters"].forEach(id => {
+      const container = document.getElementById(id);
+      if (!container) return;
+      const message = document.createElement("p");
+      message.className = "news-panel-status";
+      message.textContent = "A hírek most átmenetileg nem érhetők el.";
+      container.replaceChildren(message);
+    });
+  }
+}
+
 // Kezdőképernyőn csak a fejléc és a menügombok jelenjenek meg.
 // A tartalom kizárólag a megfelelő menüpont kiválasztásakor töltődik be.
 loadWaterData();
@@ -3029,6 +3180,8 @@ loadHorgaszboltok();
 loadVizteruletPartnerek();
 loadHorgaszszallasok();
 loadFishingWidget();
+loadFishingNews();
+setInterval(loadFishingNews, 60 * 60 * 1000);
 </script>
 <style>
 #feedback-mail-button {
