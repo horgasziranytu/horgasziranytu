@@ -3375,16 +3375,6 @@ async function openFeaturePage(feature) {
 
   if (feature === "map") {
     title.textContent = "Horgászvíz-térkép";
-    const intro = document.createElement("p");
-    intro.className = "feature-intro";
-    intro.textContent = "A térképen azok a magyarországi horgászvizek jelennek meg, amelyekhez a nyilvántartásban GPS-koordináta szerepel.";
-    content.appendChild(intro);
-
-    const status = document.createElement("p");
-    status.className = "feature-status";
-    status.textContent = "A vízterületek és a térkép betöltése...";
-    content.appendChild(status);
-
     const mapElement = document.createElement("div");
     mapElement.id = "featureWaterMap";
     content.appendChild(mapElement);
