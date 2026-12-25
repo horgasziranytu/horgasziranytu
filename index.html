@@ -760,8 +760,11 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 }
 </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -3402,9 +3405,9 @@ async function openFeaturePage(feature) {
     }
 
     if (!mappedWaters.length) {
-      status.textContent = "Jelenleg nincs megjeleníthető, érvényes GPS-koordinátával rendelkező vízterület.";
+      status.textContent = "Jelenleg nincs megjeleníthető, érvényes GPS-koordinátával rendelkező vízterület. A nyilvántartásban " + data.Vizteruletek.length + " vízterület szerepel.";
     } else {
-      status.textContent = mappedWaters.length + " vízterület helye jelenik meg a térképen.";
+      status.textContent = "A nyilvántartásban " + data.Vizteruletek.length + " vízterület szerepel, ezek közül " + mappedWaters.length + "-hez van érvényes GPS-koordináta a térképen.";
     }
 
     if (!featureMap) {
@@ -3421,10 +3424,17 @@ async function openFeaturePage(feature) {
     }
 
     featureMapMarkers = [];
+    const markerCluster = L.markerClusterGroup({
+      showCoverageOnHover: false,
+      spiderfyOnMaxZoom: true,
+      zoomToBoundsOnClick: true,
+      maxClusterRadius: 55,
+      disableClusteringAtZoom: 12
+    });
     mappedWaters.forEach(item => {
       const lat = Number(String(item.gpsLat).replace(",", "."));
       const lon = Number(String(item.gpsLon).replace(",", "."));
-      const marker = L.marker([lat, lon]).addTo(featureMap);
+      const marker = L.marker([lat, lon]);
       const popup = document.createElement("div");
       popup.className = "water-map-popup";
 
@@ -3468,8 +3478,10 @@ async function openFeaturePage(feature) {
       if (links.children.length) popup.appendChild(links);
 
       marker.bindPopup(popup);
+      markerCluster.addLayer(marker);
       featureMapMarkers.push(marker);
     });
+    featureMap.addLayer(markerCluster);
 
     if (mappedWaters.length > 1) {
       featureMap.fitBounds(L.latLngBounds(mappedWaters.map(item => [
