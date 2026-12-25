@@ -470,9 +470,23 @@ async function serveFishingEvents(request, siteUrl) {
   if (request.method !== "GET") return new Response("Method not allowed", {status:405,headers:{"allow":"GET"}});
   const cache = caches.default;
   const key = new Request(siteUrl + "/__internal-cache/fishing-events.json");
-  const debug = new URL(request.url).searchParams.get("debug") === "1";
-  const cached = debug ? null : await cache.match(key);
+  const debugMode = new URL(request.url).searchParams.get("debug") || "";
+  const debug = debugMode === "1";
+  const cached = debugMode ? null : await cache.match(key);
   if (cached) return cached;
+  if (debugMode === "page") {
+    const pageResponse = await fetch("https://horgaszversenyek.eu/versenyfigyelo", {
+      headers: {"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.8"}
+    });
+    const pageHtml = await pageResponse.text();
+    return new Response(JSON.stringify({
+      source:"https://horgaszversenyek.eu/versenyfigyelo",
+      status:pageResponse.status,
+      contentType:pageResponse.headers.get("content-type"),
+      length:pageHtml.length,
+      preview:pageHtml.slice(0,18000)
+    },null,2), {headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  }
   const response = await fetch(FISHING_EVENTS_ICAL_URL, {headers:{"accept":"text/calendar,text/plain;q=0.9,*/*;q=0.8"}});
   if (!response.ok) throw new Error("Az iCal naptár nem érhető el (" + response.status + ").");
   const ical = await response.text();
