@@ -470,7 +470,7 @@ const FISHING_EVENTS_PAGE_URL = "https://horgaszversenyek.eu/versenyfigyelo";
 async function serveFishingEvents(request, siteUrl) {
   if (request.method !== "GET") return new Response("Method not allowed", {status:405,headers:{"allow":"GET"}});
   const cache = caches.default;
-  const key = new Request(siteUrl + "/__internal-cache/fishing-events.json");
+  const key = new Request(siteUrl + "/__internal-cache/fishing-events-v2.json");
   const debugMode = new URL(request.url).searchParams.get("debug") || "";
   const cached = debugMode ? null : await cache.match(key);
   if (cached) return cached;
@@ -545,7 +545,7 @@ async function serveFishingEvents(request, siteUrl) {
   }
 
   const result = new Response(JSON.stringify({updatedAt:new Date().toISOString(),events}), {
-    headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300, s-maxage=900"}
+    headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60, s-maxage=300"}
   });
   try { await cache.put(key,result.clone()); }
   catch (error) { console.warn("Eseménynaptár cache mentési hiba:",error); }
