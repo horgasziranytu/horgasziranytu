@@ -188,6 +188,7 @@ main{max-width:700px;margin:auto;padding:6px 18px 18px}
   box-sizing:border-box;
 }
 .menu-widget{
+  position:relative;
   width:100%;
   box-sizing:border-box;
   background:#254735;
@@ -218,6 +219,15 @@ main{max-width:700px;margin:auto;padding:6px 18px 18px}
 .menu-widget .widget-value{
   color:#b9e2c5;
   font-size:13px;
+}
+
+.menu-widget .moon-phase-icon{
+  position:absolute;
+  top:7px;
+  right:12px;
+  font-size:21px;
+  line-height:1;
+  cursor:help;
 }
 h2{margin-top:28px}
 input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:12px 0}
@@ -463,6 +473,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <div class="widget-icon">🎣</div>
   <div class="widget-title">Horgászati körülmények</div>
   <div class="widget-value" id="fishingIndex">Adatok betöltése...</div>
+  <span id="moonPhaseIcon" class="moon-phase-icon" title="Aktuális holdállás" aria-label="Aktuális holdállás">🌕</span>
 </div>
 
 <div class="menu">
@@ -1274,7 +1285,29 @@ function populateCountyFilter() {
     return url.toString();
   }
 
+function updateMoonPhaseIcon() {
+  const icon = document.getElementById("moonPhaseIcon");
+  if (!icon) return;
+
+  // Közelítő holdfázis-számítás a jelenlegi dátum alapján.
+  const synodicMonth = 29.530588853;
+  const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14);
+  const daysSinceNewMoon = (Date.now() - knownNewMoon) / 86400000;
+  const phase = ((daysSinceNewMoon % synodicMonth) + synodicMonth) % synodicMonth;
+  const phaseIndex = Math.floor((phase / synodicMonth) * 8 + 0.5) % 8;
+  const moonIcons = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+  const phaseNames = [
+    "Újhold", "Növekvő holdsarló", "Első negyed", "Növekvő hold",
+    "Telihold", "Fogyó hold", "Utolsó negyed", "Fogyó holdsarló"
+  ];
+
+  icon.textContent = moonIcons[phaseIndex];
+  icon.title = "Aktuális holdállás: " + phaseNames[phaseIndex];
+  icon.setAttribute("aria-label", icon.title);
+}
+
 async function loadFishingWidget() {
+  updateMoonPhaseIcon();
   const box = document.getElementById("fishingIndex");
   if (!box) return;
 
