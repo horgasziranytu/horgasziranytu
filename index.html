@@ -3389,15 +3389,8 @@ async function openFeaturePage(feature) {
     });
 
     if (typeof L === "undefined") {
-      status.textContent = "A térképszolgáltatás most nem érhető el. Kérjük, próbáld meg később.";
       mapElement.style.display = "none";
       return;
-    }
-
-    if (!mappedWaters.length) {
-      status.textContent = "Jelenleg nincs megjeleníthető, érvényes GPS-koordinátával rendelkező vízterület. A nyilvántartásban " + data.Vizteruletek.length + " vízterület szerepel.";
-    } else {
-      status.textContent = "A nyilvántartásban " + data.Vizteruletek.length + " vízterület szerepel, ezek közül " + mappedWaters.length + "-hez van érvényes GPS-koordináta a térképen.";
     }
 
     if (!featureMap) {
