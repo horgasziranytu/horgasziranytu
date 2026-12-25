@@ -509,7 +509,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </div>
 
 <div class="menu">
-  <button class="active" onclick="showPage('Vizteruletek',this)"><span>🌊</span>Vízterületek</button>
+  <button onclick="showPage('Vizteruletek',this)"><span>🌊</span>Vízterületek</button>
   <button onclick="showPage('Meretkorlatozasok',this)"><span>🐟</span>Méretkorlátozások és tilalmak</button>
   <button onclick="showPage('TilalmiNaptar',this)"><span>📅</span>Tilalmi naptár</button>
   <button onclick="showPage('Solyazohelyek',this)"><span>🚤</span>Sólyázóhelyek</button>
@@ -528,15 +528,15 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   
 </div>
 
-<h2 id="title">Vízterületek</h2>
-<input id="search" placeholder="🔎 Keresés..." oninput="filterItems()">
+<h2 id="title" style="display:none;">Vízterületek</h2>
+<input id="search" style="display:none;" placeholder="🔎 Keresés..." oninput="filterItems()">
   <select id="countyFilter" onchange="filterItems()" style="display:none; width:100%; padding:14px; border-radius:10px; margin:8px 0; font-size:16px;">
   <option value="">Minden megye</option>
 </select>
   <select id="waterFilter" onchange="filterItems()" style="display:none; width:100%; padding:14px; border-radius:10px; margin:8px 0; font-size:16px;">
   <option value="">Minden horgászvíz</option>
 </select>
-<div id="status" class="info">Adatok betöltése...</div>
+<div id="status" class="info" style="display:none;">Adatok betöltése...</div>
   <div id="shopMap" style="display:none; width:100%; height:400px; margin:15px 0; border-radius:12px; overflow:hidden;"></div>
 <div id="results"></div>
 <div id="accommodationModal" style="display:none;"></div>
@@ -568,7 +568,7 @@ const data = {
   Horgaszszallasok: [],
   Halorok: []
 };
-let current = "Vizteruletek";
+let current = null;
 
 const pageTitles = {
   Vizteruletek:"Vízterületek",
@@ -2054,8 +2054,13 @@ if (shopGroup) shopGroup.classList.remove("open");
 
   if (button) button.classList.add("active");
 
-  document.getElementById("title").textContent = pageTitles[page];
-  document.getElementById("search").value = "";
+  const pageTitleElement = document.getElementById("title");
+  pageTitleElement.textContent = pageTitles[page];
+  pageTitleElement.style.display = "block";
+  const searchElement = document.getElementById("search");
+  searchElement.style.display = "block";
+  searchElement.value = "";
+  document.getElementById("status").style.display = "block";
 const countyFilter = document.getElementById("countyFilter");
 const waterFilter = document.getElementById("waterFilter");
 
@@ -2976,7 +2981,8 @@ function filterItems() {
   renderShopMap(items);
 }
 }
-render(data[current]);
+// Kezdőképernyőn csak a fejléc és a menügombok jelenjenek meg.
+// A tartalom kizárólag a megfelelő menüpont kiválasztásakor töltődik be.
 loadWaterData();
 loadFishData();
 loadHalorData();
