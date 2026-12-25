@@ -482,7 +482,8 @@ async function serveFishingEvents(request, siteUrl) {
   const result = new Response(JSON.stringify({updatedAt:new Date().toISOString(),events}), {
     headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300, s-maxage=900"}
   });
-  await cache.put(key,result.clone());
+  try { await cache.put(key,result.clone()); }
+  catch (error) { console.warn("Eseménynaptár cache mentési hiba:",error); }
   return result;
 }
 
