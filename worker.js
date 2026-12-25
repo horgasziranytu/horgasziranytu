@@ -465,69 +465,151 @@ function addDetail(rows, label, value) {
 
 
 const FISHING_EVENTS_ICAL_URL = "https://horgaszversenyek.eu/api/calendar.ics";
+const FISHING_EVENTS_PAGE_URL = "https://horgaszversenyek.eu/versenyfigyelo";
 
 async function serveFishingEvents(request, siteUrl) {
   if (request.method !== "GET") return new Response("Method not allowed", {status:405,headers:{"allow":"GET"}});
   const cache = caches.default;
   const key = new Request(siteUrl + "/__internal-cache/fishing-events.json");
   const debugMode = new URL(request.url).searchParams.get("debug") || "";
-  const debug = debugMode === "1";
   const cached = debugMode ? null : await cache.match(key);
   if (cached) return cached;
+
   if (debugMode === "page") {
-    const pageResponse = await fetch("https://horgaszversenyek.eu/versenyfigyelo", {
-      headers: {"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.8"}
-    });
+    const pageResponse = await fetch(FISHING_EVENTS_PAGE_URL, {headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.8"}});
     const pageHtml = await pageResponse.text();
+    const scraped = parseFishingEventsPage(pageHtml);
     return new Response(JSON.stringify({
-      source:"https://horgaszversenyek.eu/versenyfigyelo",
-      status:pageResponse.status,
-      contentType:pageResponse.headers.get("content-type"),
-      length:pageHtml.length,
-      preview:pageHtml.slice(0,18000)
-    },null,2), {headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
-  }
-  const response = await fetch(FISHING_EVENTS_ICAL_URL, {headers:{"accept":"text/calendar,text/plain;q=0.9,*/*;q=0.8"}});
-  if (!response.ok) throw new Error("Az iCal naptár nem érhető el (" + response.status + ").");
-  const ical = await response.text();
-  if (!ical.includes("BEGIN:VCALENDAR")) throw new Error("Érvénytelen iCal válasz.");
-  const today = new Date().toISOString().slice(0,10);
-  const calendarEvents = parseFishingIcal(ical);
-  if (debug) {
-    const blocks = ical.match(/BEGIN:VEVENT[\\s\\S]*?END:VEVENT/g) || [];
-    return new Response(JSON.stringify({source:FISHING_EVENTS_ICAL_URL,status:response.status,contentType:response.headers.get("content-type"),length:ical.length,calendarDetected:ical.includes("BEGIN:VCALENDAR"),eventBlocks:blocks.length,parsedEvents:calendarEvents.length,firstEvent:blocks[0] || null,preview:ical.slice(0,1200)},null,2),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"} });
+      source:FISHING_EVENTS_PAGE_URL,status:pageResponse.status,
+      contentType:pageResponse.headers.get("content-type"),length:pageHtml.length,
+      scrapedEvents:scraped.length,events:scraped.slice(0,30)
+    },null,2),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   }
 
-  // Ellenőrzött, hivatalos rendezvényoldalról felvett országos kiállítások.
+  const today = new Date().toISOString().slice(0,10);
+  let calendarEvents = [];
+  let icalDiagnostics = {status:null,length:0,eventBlocks:0,error:null};
+  try {
+    const response = await fetch(FISHING_EVENTS_ICAL_URL, {headers:{"accept":"text/calendar,text/plain;q=0.9,*/*;q=0.8"}});
+    icalDiagnostics.status = response.status;
+    if (!response.ok) throw new Error("iCal HTTP " + response.status);
+    const ical = await response.text();
+    icalDiagnostics.length = ical.length;
+    icalDiagnostics.eventBlocks = (ical.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g) || []).length;
+    if (!ical.includes("BEGIN:VCALENDAR")) throw new Error("Érvénytelen iCal válasz");
+    calendarEvents = parseFishingIcal(ical);
+  } catch (error) {
+    icalDiagnostics.error = String(error && error.message || error);
+    console.warn("iCal eseményforrás hiba:", error);
+  }
+
+  let pageEvents = [];
+  let pageDiagnostics = {status:null,length:0,error:null};
+  try {
+    const pageResponse = await fetch(FISHING_EVENTS_PAGE_URL, {headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.8"}});
+    pageDiagnostics.status = pageResponse.status;
+    if (!pageResponse.ok) throw new Error("Versenyfigyelő HTTP " + pageResponse.status);
+    const pageHtml = await pageResponse.text();
+    pageDiagnostics.length = pageHtml.length;
+    pageEvents = parseFishingEventsPage(pageHtml);
+  } catch (error) {
+    pageDiagnostics.error = String(error && error.message || error);
+    console.warn("Versenyfigyelő oldal feldolgozási hiba:", error);
+  }
+
   const officialEvents = [
     {
-      id: "fehova-2027",
-      title: "FeHoVa – Fegyver, horgászat, vadászat nemzetközi kiállítás",
-      startDate: "2027-02-11",
-      endDate: "2027-02-14",
-      startTime: "",
-      location: "HUNGEXPO Budapest Kongresszusi és Kiállítási Központ, 1101 Budapest, Albertirsai út 10.",
-      url: "https://www.fehova.hu/",
-      source: "HUNGEXPO",
-      category: "Kiállítás"
+      id:"fehova-2027",
+      title:"FeHoVa – Fegyver, horgászat, vadászat nemzetközi kiállítás",
+      startDate:"2027-02-11",endDate:"2027-02-14",startTime:"",
+      location:"HUNGEXPO Budapest Kongresszusi és Kiállítási Központ, 1101 Budapest, Albertirsai út 10.",
+      url:"https://www.fehova.hu/",source:"HUNGEXPO",category:"Kiállítás"
     }
   ];
 
   const uniqueEvents = new Map();
-  [...calendarEvents, ...officialEvents].filter(e => e.endDate >= today).forEach(event => {
-    const key = String(event.title || "").toLocaleLowerCase("hu").normalize("NFD")
-      .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim()
-      + "|" + event.startDate;
-    if (!uniqueEvents.has(key)) uniqueEvents.set(key, event);
+  [...calendarEvents,...pageEvents,...officialEvents].filter(e => e.endDate >= today).forEach(event => {
+    const normalizedTitle = String(event.title || "").toLocaleLowerCase("hu").normalize("NFD")
+      .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+    const dedupeKey = normalizedTitle + "|" + event.startDate;
+    if (!uniqueEvents.has(dedupeKey)) uniqueEvents.set(dedupeKey,event);
   });
-  const events = [...uniqueEvents.values()]
-    .sort((a,b) => a.startDate.localeCompare(b.startDate)).slice(0,250);
+  const events = [...uniqueEvents.values()].sort((a,b) => a.startDate.localeCompare(b.startDate)).slice(0,250);
+
+  if (debugMode === "1") {
+    return new Response(JSON.stringify({
+      ical:icalDiagnostics,page:pageDiagnostics,
+      parsedIcalEvents:calendarEvents.length,parsedPageEvents:pageEvents.length,
+      upcomingEvents:events.length,events:events.slice(0,40)
+    },null,2),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  }
+
   const result = new Response(JSON.stringify({updatedAt:new Date().toISOString(),events}), {
     headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300, s-maxage=900"}
   });
   try { await cache.put(key,result.clone()); }
   catch (error) { console.warn("Eseménynaptár cache mentési hiba:",error); }
   return result;
+}
+
+function parseFishingEventsPage(html) {
+  const text = String(html || "");
+  const monthNumbers = {"január":"01","február":"02","március":"03","április":"04","május":"05","június":"06","július":"07","augusztus":"08","szeptember":"09","október":"10","november":"11","december":"12"};
+  const strip = value => decodeNewsEntities(String(value || "")
+    .replace(/<svg[\s\S]*?<\/svg>/gi,"")
+    .replace(/<[^>]*>/g," ")
+    .replace(/&nbsp;/gi," ")
+    .replace(/\s+/g," ").trim());
+  const sections = text.match(/<section\b[^>]*>[\s\S]*?<\/section>/gi) || [];
+  const events = [];
+  for (const section of sections) {
+    const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
+    if (!heading) continue;
+    const monthMatch = strip(heading[1]).toLocaleLowerCase("hu").match(/(\d{4})\.\s*([a-záéíóöőúüű]+)/i);
+    if (!monthMatch) continue;
+    const month = monthNumbers[monthMatch[2]];
+    if (!month) continue;
+    const items = section.match(/<li\b[^>]*>[\s\S]*?<\/li>/gi) || [];
+    for (const item of items) {
+      const titleAnchor = item.match(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+      const dayMatch = item.match(/class="num[^"]*"[^>]*>\s*(\d{1,2})\s*</i);
+      if (!titleAnchor || !dayMatch) continue;
+      const title = strip(titleAnchor[2]);
+      const day = String(Number(dayMatch[1])).padStart(2,"0");
+      const startDate = monthMatch[1] + "-" + month + "-" + day;
+      let eventUrl = "";
+      try {
+        const parsed = new URL(titleAnchor[1],FISHING_EVENTS_PAGE_URL);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") eventUrl = parsed.toString();
+      } catch {}
+      if (!title || !eventUrl) continue;
+      const locationMatch = item.match(/<span class="inline-flex items-center gap-1"[^>]*>([\s\S]*?)<\/span>/i);
+      const anchors = [...item.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
+      let sourceUrl = "";
+      if (anchors.length > 1) {
+        try {
+          const parsed = new URL(anchors[1][1],FISHING_EVENTS_PAGE_URL);
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") sourceUrl = parsed.toString();
+        } catch {}
+      }
+      const chipMatch = item.match(/<span class="chip"[^>]*>([\s\S]*?)<\/span>/i);
+      events.push({
+        id:"watch-" + eventUrl,
+        title,startDate,endDate:startDate,startTime:"",
+        location:locationMatch ? strip(locationMatch[1]) : "",
+        url:eventUrl,
+        source:sourceUrl || "horgaszversenyek.eu",
+        ...(chipMatch ? {category:strip(chipMatch[1])} : {})
+      });
+    }
+  }
+  const seen = new Set();
+  return events.filter(event => {
+    const key = event.id || event.title + "|" + event.startDate;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function parseFishingIcal(ical) {
@@ -549,7 +631,7 @@ function parseFishingIcal(ical) {
     let url = "https://horgaszversenyek.eu/naptar";
     try {
       const parsed = new URL(fields.URL || url);
-      if (parsed.protocol === "https:") url = parsed.toString();
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") url = parsed.toString();
     } catch {}
     events.push({id:fields.UID || title+"|"+start.date,title,startDate:start.date,endDate:(end || start).date,
       startTime:start.time,location:decodeIcalText(fields.LOCATION || ""),url,source:"horgaszversenyek.eu"});
