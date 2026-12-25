@@ -2152,10 +2152,6 @@ window.toggleShopMenu = function(button) {
 };
 function showPage(page, button) {
   current = page;
-  ["newsPanelLeft", "newsPanelRight"].forEach(id => {
-    const panel = document.getElementById(id);
-    if (panel) panel.style.display = "none";
-  });
     const forecastPanel = document.getElementById("fishingForecast");
   if (forecastPanel) forecastPanel.remove();
   if (page !== "Horgaszboltok" && page !== "Csaliautomatak") {
