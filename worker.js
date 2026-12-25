@@ -477,7 +477,31 @@ async function serveFishingEvents(request, siteUrl) {
   const ical = await response.text();
   if (!ical.includes("BEGIN:VCALENDAR")) throw new Error("Érvénytelen iCal válasz.");
   const today = new Date().toISOString().slice(0,10);
-  const events = parseFishingIcal(ical).filter(e => e.endDate >= today)
+  const calendarEvents = parseFishingIcal(ical);
+
+  // Ellenőrzött, hivatalos rendezvényoldalról felvett országos kiállítások.
+  const officialEvents = [
+    {
+      id: "fehova-2027",
+      title: "FeHoVa – Fegyver, horgászat, vadászat nemzetközi kiállítás",
+      startDate: "2027-02-11",
+      endDate: "2027-02-14",
+      startTime: "",
+      location: "HUNGEXPO Budapest Kongresszusi és Kiállítási Központ, 1101 Budapest, Albertirsai út 10.",
+      url: "https://www.fehova.hu/",
+      source: "HUNGEXPO",
+      category: "Kiállítás"
+    }
+  ];
+
+  const uniqueEvents = new Map();
+  [...calendarEvents, ...officialEvents].filter(e => e.endDate >= today).forEach(event => {
+    const key = String(event.title || "").toLocaleLowerCase("hu").normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim()
+      + "|" + event.startDate;
+    if (!uniqueEvents.has(key)) uniqueEvents.set(key, event);
+  });
+  const events = [...uniqueEvents.values()]
     .sort((a,b) => a.startDate.localeCompare(b.startDate)).slice(0,250);
   const result = new Response(JSON.stringify({updatedAt:new Date().toISOString(),events}), {
     headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300, s-maxage=900"}
