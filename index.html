@@ -737,6 +737,28 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   border-radius:10px;
   line-height:1.5;
 }
+.fish-id-panel{
+  padding:16px;
+  margin:12px 0;
+  background:#1b382a;
+  border:1px solid #477456;
+  border-radius:12px;
+}
+.fish-id-intro{margin:0 0 14px;color:#c3d8c9;line-height:1.55}
+.fish-id-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fish-id-action{
+  min-height:52px;padding:12px 10px;border:1px solid #659b73;border-radius:10px;
+  background:#286341;color:#fff;font:inherit;font-weight:bold;cursor:pointer;text-align:center
+}
+.fish-id-action.secondary{background:#10251d}
+.fish-id-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0)}
+.fish-id-preview-wrap{display:none;margin-top:14px}
+.fish-id-preview{display:block;width:100%;max-height:380px;object-fit:contain;background:#10251d;border:1px solid #477456;border-radius:10px}
+.fish-id-file-name{margin:8px 0;color:#c3d8c9;font-size:13px;overflow-wrap:anywhere}
+.fish-id-note{margin:14px 0 0;padding:11px;background:#10251d;border-radius:9px;color:#c3d8c9;font-size:13px;line-height:1.5}
+.fish-id-status{margin:12px 0 0;color:#b9e2c5;font-size:13px;line-height:1.5}
+@media(max-width:420px){.fish-id-actions{grid-template-columns:1fr}}
+
 @media (min-width:701px){
   .feature-button{
     min-height:90px;
@@ -944,9 +966,9 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </div>
 
 <div id="featureButtons" class="feature-buttons" aria-label="További horgászati funkciók">
-  <button class="feature-button" type="button" disabled title="Hamarosan">
+  <button class="feature-button" type="button" onclick="openFeaturePage('fishid')">
     <span class="feature-button-icon" aria-hidden="true">🐟</span>
-    <span>Halhatározó – hamarosan</span>
+    <span>Halhatározó</span>
   </button>
   <button class="feature-button" type="button" onclick="openFeaturePage('diary')">
     <span class="feature-button-icon" aria-hidden="true">📔</span>
@@ -4117,6 +4139,83 @@ async function renderCatchDiary(content) {
 let featureMap = null;
 let featureMapMarkers = [];
 
+function renderFishIdentifier(content) {
+  const panel = document.createElement("section");
+  panel.className = "fish-id-panel";
+
+  const intro = document.createElement("p");
+  intro.className = "fish-id-intro";
+  intro.textContent = "Készíts fényképet a halról, vagy válassz ki egy képet a készülékedről. A felismerés kizárólag a fénykép alapján történik.";
+  panel.appendChild(intro);
+
+  const actions = document.createElement("div");
+  actions.className = "fish-id-actions";
+
+  const cameraLabel = document.createElement("label");
+  cameraLabel.className = "fish-id-action";
+  cameraLabel.textContent = "📷 Fénykép készítése";
+  const cameraInput = document.createElement("input");
+  cameraInput.className = "fish-id-file";
+  cameraInput.type = "file";
+  cameraInput.accept = "image/*";
+  cameraInput.capture = "environment";
+  cameraInput.setAttribute("aria-label", "Fénykép készítése a kamerával");
+  cameraLabel.appendChild(cameraInput);
+
+  const uploadLabel = document.createElement("label");
+  uploadLabel.className = "fish-id-action secondary";
+  uploadLabel.textContent = "🖼️ Kép feltöltése";
+  const uploadInput = document.createElement("input");
+  uploadInput.className = "fish-id-file";
+  uploadInput.type = "file";
+  uploadInput.accept = "image/*";
+  uploadInput.setAttribute("aria-label", "Kép kiválasztása a készülékről");
+  uploadLabel.appendChild(uploadInput);
+
+  actions.append(cameraLabel, uploadLabel);
+  panel.appendChild(actions);
+
+  const previewWrap = document.createElement("div");
+  previewWrap.className = "fish-id-preview-wrap";
+  const preview = document.createElement("img");
+  preview.className = "fish-id-preview";
+  preview.alt = "A kiválasztott hal fényképe";
+  const fileName = document.createElement("p");
+  fileName.className = "fish-id-file-name";
+  const status = document.createElement("p");
+  status.className = "fish-id-status";
+  status.textContent = "A fénykép sikeresen betöltődött. A halfaj-felismerés bekötése még hátravan.";
+  previewWrap.append(preview, fileName, status);
+  panel.appendChild(previewWrap);
+
+  const note = document.createElement("p");
+  note.className = "fish-id-note";
+  note.textContent = "A felismerőmotor még nincs bekötve. A kép kiválasztása és előnézete már működik; a rendszer a későbbiekben a látogató saját készülékén fogja elvégezni a felismerést, külső fizetős szolgáltatás nélkül.";
+  panel.appendChild(note);
+
+  let currentUrl = null;
+  const handleFile = event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type || !file.type.startsWith("image/")) {
+      status.textContent = "Kérjük, képfájlt válassz.";
+      previewWrap.style.display = "block";
+      preview.removeAttribute("src");
+      fileName.textContent = "";
+      return;
+    }
+    if (currentUrl) URL.revokeObjectURL(currentUrl);
+    currentUrl = URL.createObjectURL(file);
+    preview.src = currentUrl;
+    fileName.textContent = file.name;
+    status.textContent = "A fénykép sikeresen betöltődött. A halfaj-felismerés bekötése még hátravan.";
+    previewWrap.style.display = "block";
+  };
+  cameraInput.addEventListener("change", handleFile);
+  uploadInput.addEventListener("change", handleFile);
+  content.appendChild(panel);
+}
+
 async function openFeaturePage(feature) {
   const hideIds = ["title","search","countyFilter","waterFilter","status","shopMap","results","mobileNewsButton","mobileNewsPage","featureButtons"];
   hideIds.forEach(id => {
@@ -4140,6 +4239,9 @@ async function openFeaturePage(feature) {
   if (feature === "diary") {
     title.textContent = "Fogási napló";
     await renderCatchDiary(content);
+  } else if (feature === "fishid") {
+    title.textContent = "Halhatározó";
+    renderFishIdentifier(content);
   } else if (feature === "map") {
     title.textContent = "Horgászvíz-térkép";
     const mapElement = document.createElement("div");
