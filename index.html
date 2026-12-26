@@ -3662,6 +3662,11 @@ async function renderCatchDiary(content) {
   cancelEdit.hidden = true;
   form.appendChild(cancelEdit);
   content.appendChild(form);
+  const formTitle = document.createElement("h3");
+  formTitle.className = "catch-gallery-title";
+  formTitle.textContent = "Fogások feltöltése";
+  intro.after(formTitle);
+  formTitle.after(form);
   let editingId = null;
   let existingPhoto = "";
   function resetEditor() {
