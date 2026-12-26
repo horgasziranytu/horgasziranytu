@@ -610,6 +610,21 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 @media(max-width:700px){.catch-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.catch-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+.catch-calendar{margin:14px 0;padding:13px;background:#1b382a;border:1px solid #477456;border-radius:10px}
+.catch-calendar-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.catch-calendar-header h3{margin:0;color:#b9e2c5;text-align:center;text-transform:capitalize;font-size:16px}
+.catch-calendar-header .catch-action{min-width:40px;padding:8px 12px;font-size:20px;line-height:1}
+.catch-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.catch-calendar-weekday{text-align:center;color:#b9e2c5;font-size:12px;font-weight:bold;padding:5px 0}
+.catch-calendar-blank{min-height:48px}
+.catch-calendar-day{min-width:0;min-height:48px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #355c45;border-radius:7px;background:#10251d;color:#d4e5d8;font:inherit}
+.catch-calendar-day:disabled{opacity:.52}
+.catch-calendar-day.has-catches{background:#286341;border-color:#9bd5aa;color:#fff;cursor:pointer}
+.catch-calendar-day.has-catches:hover{background:#34784f}
+.catch-calendar-day strong{font-size:14px}
+.catch-calendar-day small{font-size:10px;line-height:1.1}
+.catch-calendar-hint{margin:10px 0 0;color:#c3d8c9;font-size:12px;text-align:center}
+@media(max-width:420px){.catch-calendar{padding:9px}.catch-calendar-grid{gap:3px}.catch-calendar-day,.catch-calendar-blank{min-height:42px}.catch-calendar-day{padding:3px 1px}.catch-calendar-day small{font-size:9px}}
 /* Új főoldali funkciók: térkép és eseménynaptár */
 .feature-buttons{
   display:grid;
@@ -3482,6 +3497,72 @@ async function renderCatchDiary(content) {
   const monthly = document.createElement("section");
   monthly.className = "catch-monthly";
   content.appendChild(monthly);
+  const calendar = document.createElement("section");
+  calendar.className = "catch-calendar";
+  content.appendChild(calendar);
+  let calendarMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  function renderCatchCalendar(records) {
+    calendar.replaceChildren();
+    const header = document.createElement("div");
+    header.className = "catch-calendar-header";
+    const previous = document.createElement("button");
+    previous.type = "button"; previous.className = "catch-action";
+    previous.textContent = "‹";
+    previous.setAttribute("aria-label","Előző hónap");
+    previous.addEventListener("click",() => { calendarMonth.setMonth(calendarMonth.getMonth()-1); renderCatchCalendar(records); });
+    const heading = document.createElement("h3");
+    heading.textContent = calendarMonth.toLocaleDateString("hu-HU",{year:"numeric",month:"long"});
+    const next = document.createElement("button");
+    next.type = "button"; next.className = "catch-action";
+    next.textContent = "›";
+    next.setAttribute("aria-label","Következő hónap");
+    next.addEventListener("click",() => { calendarMonth.setMonth(calendarMonth.getMonth()+1); renderCatchCalendar(records); });
+    header.append(previous,heading,next);
+    calendar.appendChild(header);
+    const grid = document.createElement("div");
+    grid.className = "catch-calendar-grid";
+    ["H","K","Sze","Cs","P","Szo","V"].forEach(day => {
+      const label = document.createElement("span");
+      label.className = "catch-calendar-weekday"; label.textContent = day;
+      grid.appendChild(label);
+    });
+    const year = calendarMonth.getFullYear(), month = calendarMonth.getMonth();
+    const firstWeekday = (new Date(year,month,1).getDay()+6)%7;
+    const daysInMonth = new Date(year,month+1,0).getDate();
+    const counts = new Map();
+    records.forEach(record => {
+      const day = String(record.dateTime || "").slice(0,10);
+      if (day.startsWith(year+"-"+String(month+1).padStart(2,"0"))) counts.set(day,(counts.get(day)||0)+1);
+    });
+    for (let blank=0; blank<firstWeekday; blank++) {
+      const spacer = document.createElement("span"); spacer.className = "catch-calendar-blank"; grid.appendChild(spacer);
+    }
+    for (let day=1; day<=daysInMonth; day++) {
+      const key = year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+      const count = counts.get(key)||0;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "catch-calendar-day"+(count ? " has-catches" : "");
+      const number = document.createElement("strong"); number.textContent = day;
+      button.appendChild(number);
+      if (count) { const badge = document.createElement("small"); badge.textContent = count+" fogás"; button.appendChild(badge); }
+      button.title = count ? count+" fogás ezen a napon – kattints a szűréshez" : "Nincs rögzített fogás";
+      button.disabled = !count;
+      button.addEventListener("click",() => {
+        speciesFilter.value = "";
+        waterFilter.value = "";
+        fromFilter.value = key;
+        toFilter.value = key;
+        refresh();
+      });
+      grid.appendChild(button);
+    }
+    calendar.appendChild(grid);
+    const hint = document.createElement("p");
+    hint.className = "catch-calendar-hint";
+    hint.textContent = "A kiemelt napokra kattintva megjelennek az aznapi fogások.";
+    calendar.appendChild(hint);
+  }
   const filters = document.createElement("section");
   filters.className = "catch-filters";
   const filterTitle = document.createElement("h3");
@@ -3612,6 +3693,7 @@ async function renderCatchDiary(content) {
   content.appendChild(list);
   async function refresh() {
     const records = await getCatchRecords();
+    renderCatchCalendar(records);
     const updateOptions = (select,values) => {
       const current = select.value;
       select.replaceChildren();
