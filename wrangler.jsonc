@@ -25,5 +25,8 @@
       "/api/news",
       "/api/events"
     ]
+  },
+  "ai": {
+    "binding": "AI"
   }
 }
