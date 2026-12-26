@@ -593,6 +593,23 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .catch-empty{padding:16px;text-align:center;color:#c3d8c9;background:#1b382a;border:1px dashed #477456;border-radius:10px}
 @media(max-width:520px){.catch-form{grid-template-columns:1fr}.catch-form .wide{grid-column:auto}.catch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.catch-card img{width:76px;height:76px}}
 
+.catch-filters{margin:14px 0;padding:13px;background:#1b382a;border:1px solid #477456;border-radius:10px}
+.catch-filters h3,.catch-gallery-title{margin:0 0 10px;color:#b9e2c5;font-size:16px}
+.catch-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:10px}
+.catch-filter-grid label{display:flex;flex-direction:column;gap:5px;color:#c3d8c9;font-size:12px;min-width:0}
+.catch-filter-input{box-sizing:border-box;width:100%;min-width:0;padding:9px;border:1px solid #477456;border-radius:8px;background:#10251d;color:#fff;font:inherit}
+.catch-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin:10px 0 16px}
+.catch-gallery-item{min-width:0;padding:6px;background:#1b382a;border:1px solid #477456;border-radius:9px;color:#d4e5d8;text-align:left;cursor:pointer}
+.catch-gallery-item img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px}
+.catch-gallery-item span{display:block;padding:6px 2px 2px;font-size:13px;overflow-wrap:anywhere}
+.catch-photo-dialog{width:min(92vw,650px);max-height:88vh;overflow:auto;padding:14px;background:#1b382a;color:#fff;border:1px solid #659b73;border-radius:12px}
+.catch-photo-dialog::backdrop{background:rgba(0,0,0,.78)}
+.catch-photo-dialog>img{display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:8px}
+.catch-photo-dialog h3{color:#b9e2c5}
+.catch-dialog-close{display:block;margin:0 0 10px auto}
+@media(max-width:700px){.catch-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.catch-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Új főoldali funkciók: térkép és eseménynaptár */
 .feature-buttons{
   display:grid;
@@ -3465,6 +3482,59 @@ async function renderCatchDiary(content) {
   const monthly = document.createElement("section");
   monthly.className = "catch-monthly";
   content.appendChild(monthly);
+  const filters = document.createElement("section");
+  filters.className = "catch-filters";
+  const filterTitle = document.createElement("h3");
+  filterTitle.textContent = "Fogások szűrése";
+  const filterGrid = document.createElement("div");
+  filterGrid.className = "catch-filter-grid";
+  function makeFilter(labelText,name,type) {
+    const label = document.createElement("label");
+    label.textContent = labelText;
+    const input = document.createElement(type);
+    input.className = "catch-filter-input";
+    input.dataset.filter = name;
+    if (type === "input") input.type = "date";
+    label.appendChild(input);
+    filterGrid.appendChild(label);
+    return input;
+  }
+  function makeSelectFilter(labelText,name) {
+    const label = document.createElement("label");
+    label.textContent = labelText;
+    const select = document.createElement("select");
+    select.className = "catch-filter-input";
+    select.dataset.filter = name;
+    const all = document.createElement("option");
+    all.value = "";
+    all.textContent = "Összes";
+    select.appendChild(all);
+    label.appendChild(select);
+    filterGrid.appendChild(label);
+    return select;
+  }
+  const speciesFilter = makeSelectFilter("Halfaj","species");
+  const waterFilter = makeSelectFilter("Horgászvíz","water");
+  const fromFilter = makeFilter("Dátumtól","from","input");
+  const toFilter = makeFilter("Dátumig","to","input");
+  const clearFilters = document.createElement("button");
+  clearFilters.type = "button";
+  clearFilters.className = "catch-action";
+  clearFilters.textContent = "Szűrők törlése";
+  filters.append(filterTitle,filterGrid,clearFilters);
+  content.appendChild(filters);
+  const galleryTitle = document.createElement("h3");
+  galleryTitle.className = "catch-gallery-title";
+  galleryTitle.textContent = "Fogásfotó-galéria";
+  content.appendChild(galleryTitle);
+  const gallery = document.createElement("div");
+  gallery.className = "catch-gallery";
+  content.appendChild(gallery);
+  const photoDialog = document.createElement("dialog");
+  photoDialog.className = "catch-photo-dialog";
+  content.appendChild(photoDialog);
+  function closePhotoDialog() { photoDialog.close(); }
+  photoDialog.addEventListener("click",event => { if (event.target === photoDialog) closePhotoDialog(); });
   const form = document.createElement("form");
   form.className = "catch-form";
   form.append(
@@ -3525,11 +3595,38 @@ async function renderCatchDiary(content) {
   importLabel.appendChild(importInput);
   tools.append(exportButton,importLabel);
   content.appendChild(tools);
+  clearFilters.addEventListener("click",() => {
+    speciesFilter.value = "";
+    waterFilter.value = "";
+    fromFilter.value = "";
+    toFilter.value = "";
+    refresh();
+  });
+  [speciesFilter,waterFilter,fromFilter,toFilter].forEach(input => input.addEventListener("change",refresh));
   const list = document.createElement("div");
   list.className = "catch-list";
   content.appendChild(list);
   async function refresh() {
     const records = await getCatchRecords();
+    const updateOptions = (select,values) => {
+      const current = select.value;
+      select.replaceChildren();
+      const all = document.createElement("option"); all.value = ""; all.textContent = "Összes";
+      select.appendChild(all);
+      [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b,"hu")).forEach(value => {
+        const option = document.createElement("option"); option.value = value; option.textContent = value; select.appendChild(option);
+      });
+      if ([...select.options].some(option => option.value === current)) select.value = current;
+    };
+    updateOptions(speciesFilter,records.map(record => String(record.species || "").trim()));
+    updateOptions(waterFilter,records.map(record => String(record.water || "").trim()));
+    const filteredRecords = records.filter(record => {
+      const day = String(record.dateTime || "").slice(0,10);
+      return (!speciesFilter.value || record.species === speciesFilter.value)
+        && (!waterFilter.value || record.water === waterFilter.value)
+        && (!fromFilter.value || day >= fromFilter.value)
+        && (!toFilter.value || day <= toFilter.value);
+    });
     const speciesCounts = new Map();
     records.forEach(record => {
       const name = String(record.species || "").trim();
@@ -3587,13 +3684,56 @@ async function renderCatchDiary(content) {
       const count = document.createElement("strong"); count.textContent = item.count+" db";
       row.append(label,track,count); monthly.appendChild(row);
     });
+    gallery.replaceChildren();
+    const photoRecords = filteredRecords.filter(record => record.photo);
+    if (!photoRecords.length) {
+      const emptyGallery = document.createElement("div");
+      emptyGallery.className = "catch-empty";
+      emptyGallery.textContent = filteredRecords.length ? "A szűrt fogások között nincs fénykép." : "A szűrésnek egyetlen fogás sem felel meg.";
+      gallery.appendChild(emptyGallery);
+    } else {
+      photoRecords.forEach(record => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "catch-gallery-item";
+        const image = document.createElement("img");
+        image.src = record.photo;
+        image.alt = record.species || "Fogás fényképe";
+        const caption = document.createElement("span");
+        caption.textContent = record.species || "Ismeretlen halfaj";
+        tile.append(image,caption);
+        tile.addEventListener("click",() => {
+          photoDialog.replaceChildren();
+          const close = document.createElement("button");
+          close.type = "button"; close.className = "catch-action catch-dialog-close";
+          close.textContent = "Bezárás"; close.addEventListener("click",closePhotoDialog);
+          const large = document.createElement("img"); large.src = record.photo; large.alt = record.species || "Fogás fényképe";
+          const heading = document.createElement("h3"); heading.textContent = record.species || "Ismeretlen halfaj";
+          const detail = document.createElement("div");
+          const detailLines = [
+            record.dateTime ? new Date(record.dateTime).toLocaleString("hu-HU") : "",
+            record.water ? "Horgászvíz: "+record.water : "",
+            record.weight ? "Tömeg: "+record.weight+" kg" : "",
+            record.length ? "Hossz: "+record.length+" cm" : "",
+            record.method ? "Módszer: "+record.method : "",
+            record.bait ? "Csali: "+record.bait : "",
+            record.notes || ""
+          ].filter(Boolean);
+          detailLines.forEach(line => { const p = document.createElement("p"); p.textContent = line; detail.appendChild(p); });
+          photoDialog.append(close,large,heading,detail);
+          photoDialog.showModal();
+        });
+        gallery.appendChild(tile);
+      });
+    }
+    galleryTitle.textContent = "Fogásfotó-galéria ("+photoRecords.length+")";
     list.replaceChildren();
-    if (!records.length) {
+    if (!filteredRecords.length) {
       const empty = document.createElement("div"); empty.className = "catch-empty";
-      empty.textContent = "Még nincs rögzített fogásod. Az első fogásodat a fenti űrlapon adhatod hozzá.";
+      empty.textContent = records.length ? "A megadott szűrési feltételeknek nincs megfelelő fogás." : "Még nincs rögzített fogásod. Az első fogásodat a fenti űrlapon adhatod hozzá.";
       list.appendChild(empty); return;
     }
-    records.forEach(record => {
+    filteredRecords.forEach(record => {
       const card = document.createElement("article"); card.className = "catch-card";
       if (record.photo) { const img = document.createElement("img"); img.src = record.photo; img.alt = record.species || "Fogás fényképe"; card.appendChild(img); }
       const details = document.createElement("div"); details.style.minWidth = "0";
