@@ -11,7 +11,24 @@ export default {
     const isTest = env.ENVIRONMENT === "test";
     let response;
     try {
-      if (pathname === "/sitemap.xml") {
+      if (pathname === "/__setup/ai-license") {
+        if (request.method !== "POST") {
+          response = new Response("Method Not Allowed", { status: 405, headers: { "allow": "POST" } });
+        } else if (!env.AI_SETUP_SECRET || request.headers.get("authorization") !== `Bearer ${env.AI_SETUP_SECRET}`) {
+          response = Response.json({ success: false, error: "Unauthorized" }, { status: 401 });
+        } else {
+          try {
+            const result = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt: "agree" });
+            response = Response.json({ success: true, result });
+          } catch (aiError) {
+            console.error("Workers AI licencelfogadási teszt hiba:", aiError);
+            response = Response.json({
+              success: false,
+              error: String(aiError && aiError.message ? aiError.message : aiError)
+            }, { status: 502 });
+          }
+        }
+      } else if (pathname === "/sitemap.xml") {
         response = await serveSitemap(request, siteUrl);
       } else if (pathname === "/robots.txt") {
         const robots = isTest
