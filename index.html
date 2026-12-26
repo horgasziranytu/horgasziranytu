@@ -4352,50 +4352,134 @@ async function openFeaturePage(feature) {
     setTimeout(() => featureMap && featureMap.invalidateSize(), 150);
   } else if (feature === "storm") {
     title.textContent = "Tavi viharjelzések";
+
     const intro = document.createElement("p");
     intro.className = "feature-intro";
-    intro.textContent = "A hivatalos viharjelzési állapotot a HungaroMet oldalain tudod ellenőrizni. A Balatonon három medence jelzése különbözhet egymástól.";
+    intro.textContent = "A jelzések közvetlenül a HungaroMet hivatalos viharjelző felületéről jelennek meg. Válassz tavat, vagy tekintsd meg mindhárom helyszínt.";
     content.appendChild(intro);
 
-    const now = new Date();
-    const seasonStart = new Date(now.getFullYear(), 3, 1);
-    const seasonEnd = new Date(now.getFullYear(), 9, 31, 23, 59, 59);
-    const seasonNote = document.createElement("p");
-    seasonNote.className = "feature-status";
-    seasonNote.textContent = now >= seasonStart && now <= seasonEnd
-      ? "A tavi viharjelzési szezon jelenleg tart (április 1. – október 31.). A legfrissebb állapotért nyisd meg a hivatalos oldalt."
-      : "A tavi viharjelző rendszer szezonja április 1. és október 31. között működik. Szezonon kívül a viharjelző lámpák nem üzemelnek.";
-    content.appendChild(seasonNote);
+    const filterWrap = document.createElement("div");
+    filterWrap.style.display = "flex";
+    filterWrap.style.flexWrap = "wrap";
+    filterWrap.style.alignItems = "center";
+    filterWrap.style.gap = "10px";
+    filterWrap.style.margin = "14px 0";
+    const filterLabel = document.createElement("label");
+    filterLabel.textContent = "Helyszín:";
+    filterLabel.htmlFor = "stormLakeFilter";
+    filterLabel.style.fontWeight = "600";
+    const filter = document.createElement("select");
+    filter.id = "stormLakeFilter";
+    filter.setAttribute("aria-label", "Viharjelzés szűrése tó szerint");
+    filter.style.padding = "10px 12px";
+    filter.style.borderRadius = "8px";
+    filter.style.border = "1px solid #477456";
+    filter.style.background = "#1b382a";
+    filter.style.color = "#fff";
+    [
+      {value:"all", label:"Összes tó"},
+      {value:"balaton", label:"Balaton"},
+      {value:"velence", label:"Velencei-tó"},
+      {value:"tisza", label:"Tisza-tó"}
+    ].forEach(optionData => {
+      const option = document.createElement("option");
+      option.value = optionData.value;
+      option.textContent = optionData.label;
+      filter.appendChild(option);
+    });
+    filterWrap.append(filterLabel, filter);
+
+    const refresh = document.createElement("button");
+    refresh.type = "button";
+    refresh.className = "feature-button";
+    refresh.textContent = "Jelzések frissítése";
+    refresh.style.padding = "9px 14px";
+    refresh.addEventListener("click", () => {
+      content.querySelectorAll("iframe[data-storm-frame]").forEach(frame => {
+        const base = frame.dataset.src;
+        frame.src = base + (base.includes("?") ? "&" : "?") + "frissites=" + Date.now();
+      });
+    });
+    filterWrap.appendChild(refresh);
+    content.appendChild(filterWrap);
 
     const lakes = [
-      {name:"Balaton", url:"https://www.met.hu/balaton", description:"A nyugati, középső és keleti medence külön viharjelzése."},
-      {name:"Velencei-tó", url:"https://www.met.hu/idojaras/tavaink/velencei-to", description:"A Velencei-tó aktuális viharjelzése és időjárása."},
-      {name:"Tisza-tó", url:"https://www.met.hu/idojaras/tavaink/tisza-to", description:"A Tisza-tó aktuális viharjelzése és időjárása."}
+      {
+        id:"balaton",
+        name:"Balaton",
+        description:"A nyugati, középső és keleti medence jelzése különbözhet.",
+        url:"https://rcmter.met.hu/idojaras/tavaink/balaton/viharjelzes/main.php",
+        official:"https://veszelyjelzes.met.hu/idojaras/tavaink/balaton/viharjelzes/"
+      },
+      {
+        id:"velence",
+        name:"Velencei-tó",
+        description:"A tó hivatalos viharjelzése.",
+        url:"https://owww.met.hu/idojaras/tavaink/velencei-to/viharjelzes/main.php",
+        official:"https://www.met.hu/idojaras/tavaink/velencei-to/viharjelzes/"
+      },
+      {
+        id:"tisza",
+        name:"Tisza-tó",
+        description:"A tó hivatalos viharjelzése.",
+        url:"https://met.hu/idojaras/tavaink/tisza-to/viharjelzes/main.php",
+        official:"https://met.hu/idojaras/tavaink/tisza-to/viharjelzes/"
+      }
     ];
-    const grid = document.createElement("div");
-    grid.className = "event-list";
+
+    const list = document.createElement("div");
+    list.className = "event-list";
     lakes.forEach(lake => {
       const card = document.createElement("article");
       card.className = "event-card";
+      card.dataset.stormLake = lake.id;
       const heading = document.createElement("h3");
       heading.textContent = lake.name;
       card.appendChild(heading);
       const description = document.createElement("p");
       description.textContent = lake.description;
       card.appendChild(description);
+
+      const frame = document.createElement("iframe");
+      frame.title = lake.name + " hivatalos viharjelzése – HungaroMet";
+      frame.src = lake.url;
+      frame.dataset.src = lake.url;
+      frame.dataset.stormFrame = "true";
+      frame.loading = "lazy";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.style.width = "100%";
+      frame.style.minHeight = "115px";
+      frame.style.height = "150px";
+      frame.style.border = "0";
+      frame.style.borderRadius = "8px";
+      frame.style.background = "#fff";
+      frame.style.margin = "8px 0";
+      card.appendChild(frame);
+
       const link = document.createElement("a");
-      link.href = lake.url;
+      link.href = lake.official;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "Hivatalos viharjelzés megtekintése";
+      link.textContent = "Megnyitás a HungaroMet oldalán";
       card.appendChild(link);
-      grid.appendChild(card);
+      list.appendChild(card);
     });
-    content.appendChild(grid);
+    content.appendChild(list);
+
+    filter.addEventListener("change", () => {
+      list.querySelectorAll("[data-storm-lake]").forEach(card => {
+        card.style.display = filter.value === "all" || card.dataset.stormLake === filter.value ? "" : "none";
+      });
+    });
+
+    const seasonNote = document.createElement("p");
+    seasonNote.className = "feature-status";
+    seasonNote.textContent = "A tavi viharjelzési szezon április 1-jétől október 31-ig tart. Szezonon kívül a viharjelző lámpák nem üzemelnek.";
+    content.appendChild(seasonNote);
 
     const source = document.createElement("p");
     source.className = "feature-intro";
-    source.textContent = "Forrás: HungaroMet. A HorgászIránytű nem helyettesíti a hivatalos viharjelzést és a helyszíni fényjelzőket; vízre szállás előtt mindig ellenőrizd az aktuális jelzést.";
+    source.textContent = "Forrás: HungaroMet. A HorgászIránytű a hivatalos jelzéseket ágyazza be, és nem helyettesíti a helyszíni fényjelzőket. Vízre szállás előtt mindig ellenőrizd a hivatalos jelzést.";
     content.appendChild(source);
   } else if (feature === "events") {
     title.textContent = "Horgászati eseménynaptár";
