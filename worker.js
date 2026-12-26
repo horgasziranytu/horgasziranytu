@@ -671,12 +671,17 @@ async function serveFishingNews(request, siteUrl) {
 
   const cache = caches.default;
   const cacheKey = new Request(siteUrl + "/__internal-cache/fishing-news.json");
+  const staleCacheKey = new Request(siteUrl + "/__internal-cache/fishing-news-stale.json");
   const cached = await cache.match(cacheKey);
   if (cached) {
     const headers = new Headers(cached.headers);
     headers.set("x-news-cache", "HIT");
     return new Response(cached.body, { status: cached.status, headers });
   }
+
+  // A legutóbbi sikeres hírek 24 óráig megmaradnak tartaléknak,
+  // ha a külső hírforrás átmenetileg nem válaszol.
+  const staleCached = await cache.match(staleCacheKey);
 
   const generalQuery = "horgászat OR horgászrend OR haltelepítés OR horgászverseny OR horgászjegy";
   const waterQuery = "haltelepítés OR halfaj OR halállomány OR horgászvíz OR vízminőség";
@@ -688,6 +693,12 @@ async function serveFishingNews(request, siteUrl) {
   const general = feeds[0].status === "fulfilled" ? feeds[0].value : [];
   const waters = feeds[1].status === "fulfilled" ? feeds[1].value : [];
   if (!general.length && !waters.length) {
+    if (staleCached) {
+      const headers = new Headers(staleCached.headers);
+      headers.set("x-news-cache", "STALE");
+      headers.set("cache-control", "no-store");
+      return new Response(staleCached.body, { status: 200, headers });
+    }
     return new Response(JSON.stringify({
       error: "A hírforrások most nem érhetők el.",
       panels: { general: [], waters: [] }
@@ -716,6 +727,12 @@ async function serveFishingNews(request, siteUrl) {
 
   try {
     await cache.put(cacheKey, response.clone());
+    await cache.put(staleCacheKey, new Response(JSON.stringify(payload), {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "public, max-age=86400"
+      }
+    }));
   } catch (error) {
     console.warn("Hír cache mentési hiba:", error);
   }
