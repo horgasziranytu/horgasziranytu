@@ -573,9 +573,17 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .catch-form .wide{grid-column:1/-1}
 .catch-action{padding:11px 14px;border:1px solid #659b73;border-radius:9px;background:#286341;color:#fff;font-weight:bold;cursor:pointer}
 .catch-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
-.catch-stat{padding:12px 6px;text-align:center;background:#1b382a;border:1px solid #477456;border-radius:10px}
-.catch-stat strong{display:block;color:#b9e2c5;font-size:20px}
+.catch-stat{min-width:0;padding:12px 6px;text-align:center;background:#1b382a;border:1px solid #477456;border-radius:10px}
+.catch-stat strong{display:block;color:#b9e2c5;font-size:18px;overflow-wrap:anywhere}
 .catch-stat span{display:block;color:#c3d8c9;font-size:12px}
+.catch-monthly{margin:12px 0 18px;padding:13px;background:#1b382a;border:1px solid #477456;border-radius:10px}
+.catch-monthly h3{margin:0 0 12px;color:#b9e2c5;font-size:16px}
+.catch-month-row{display:grid;grid-template-columns:58px minmax(30px,1fr) 42px;align-items:center;gap:8px;margin:8px 0;color:#c3d8c9;font-size:12px}
+.catch-month-row strong{text-align:right;color:#d4e5d8}
+.catch-month-track{height:10px;overflow:hidden;background:#10251d;border-radius:20px}
+.catch-month-bar{height:100%;min-width:0;background:#659b73;border-radius:20px}
+.catch-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.catch-card-actions .catch-action{padding:8px 11px;font-size:13px}
 .catch-list{display:grid;gap:10px;margin-top:14px}
 .catch-card{display:flex;gap:12px;padding:12px;background:#1b382a;border:1px solid #477456;border-radius:10px}
 .catch-card img{width:92px;height:92px;object-fit:cover;border-radius:8px}
@@ -583,7 +591,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .catch-card p{margin:3px 0;color:#d4e5d8;font-size:13px;overflow-wrap:anywhere}
 .catch-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .catch-empty{padding:16px;text-align:center;color:#c3d8c9;background:#1b382a;border:1px dashed #477456;border-radius:10px}
-@media(max-width:520px){.catch-form{grid-template-columns:1fr}.catch-form .wide{grid-column:auto}.catch-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.catch-card img{width:76px;height:76px}}
+@media(max-width:520px){.catch-form{grid-template-columns:1fr}.catch-form .wide{grid-column:auto}.catch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.catch-card img{width:76px;height:76px}}
 
 /* Új főoldali funkciók: térkép és eseménynaptár */
 .feature-buttons{
@@ -3415,6 +3423,14 @@ async function deleteCatchRecord(id) {
     request.onerror = () => reject(request.error);
   });
 }
+async function updateCatchRecord(record) {
+  const db = await openCatchDb();
+  return new Promise((resolve,reject) => {
+    const request = db.transaction("catches","readwrite").objectStore("catches").put(record);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
 function catchField(labelText,name,type,wide) {
   const label = document.createElement("label");
   if (wide) label.className = "wide";
@@ -3446,6 +3462,9 @@ async function renderCatchDiary(content) {
   const stats = document.createElement("div");
   stats.className = "catch-stats";
   content.appendChild(stats);
+  const monthly = document.createElement("section");
+  monthly.className = "catch-monthly";
+  content.appendChild(monthly);
   const form = document.createElement("form");
   form.className = "catch-form";
   form.append(
@@ -3464,13 +3483,32 @@ async function renderCatchDiary(content) {
   form.querySelector('[name="length"]').step = "0.1";
   form.querySelector('[name="length"]').min = "0";
   form.querySelector('[name="photo"]').accept = "image/*";
-  form.querySelector('[name="dateTime"]').value = new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const dateInput = form.querySelector('[name="dateTime"]');
+  const localNow = () => new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  dateInput.value = localNow();
   const save = document.createElement("button");
   save.type = "submit";
   save.className = "catch-action wide";
   save.textContent = "Fogás mentése";
   form.appendChild(save);
+  const cancelEdit = document.createElement("button");
+  cancelEdit.type = "button";
+  cancelEdit.className = "catch-action wide";
+  cancelEdit.textContent = "Szerkesztés megszakítása";
+  cancelEdit.hidden = true;
+  form.appendChild(cancelEdit);
   content.appendChild(form);
+  let editingId = null;
+  let existingPhoto = "";
+  function resetEditor() {
+    editingId = null;
+    existingPhoto = "";
+    form.reset();
+    dateInput.value = localNow();
+    save.textContent = "Fogás mentése";
+    cancelEdit.hidden = true;
+  }
+  cancelEdit.addEventListener("click",resetEditor);
   const tools = document.createElement("div");
   tools.className = "catch-tools";
   const exportButton = document.createElement("button");
@@ -3492,14 +3530,62 @@ async function renderCatchDiary(content) {
   content.appendChild(list);
   async function refresh() {
     const records = await getCatchRecords();
-    const species = new Set(records.map(x => (x.species || "").trim().toLocaleLowerCase("hu-HU")).filter(Boolean));
-    const heaviest = records.reduce((best,x) => Number(x.weight)>Number(best?.weight||0) ? x : best,null);
+    const speciesCounts = new Map();
+    records.forEach(record => {
+      const name = String(record.species || "").trim();
+      if (name) {
+        const key = name.toLocaleLowerCase("hu-HU");
+        const item = speciesCounts.get(key) || {name,count:0};
+        item.count++;
+        speciesCounts.set(key,item);
+      }
+    });
+    const totalWeight = records.reduce((sum,record) => {
+      const value = Number(String(record.weight || "").replace(",","."));
+      return Number.isFinite(value) && value > 0 ? sum + value : sum;
+    },0);
+    const weighted = records.filter(record => Number(String(record.weight || "").replace(",",".")) > 0);
+    const heaviest = weighted.reduce((best,record) =>
+      Number(String(record.weight).replace(",",".")) > Number(String(best?.weight || "0").replace(",","."))
+        ? record : best,null);
+    const mostCommon = [...speciesCounts.values()].sort((a,b) => b.count-a.count || a.name.localeCompare(b.name,"hu"))[0];
     stats.replaceChildren();
-    [[records.length,"Fogás"],[species.size,"Halfaj"],[heaviest ? Number(heaviest.weight).toLocaleString("hu-HU")+" kg" : "–","Rekordfogás"]].forEach(([value,label]) => {
+    const statItems = [
+      [records.length,"Összes fogás"],
+      [speciesCounts.size,"Halfaj"],
+      [totalWeight.toLocaleString("hu-HU",{maximumFractionDigits:3})+" kg","Össztömeg"],
+      [heaviest ? Number(heaviest.weight).toLocaleString("hu-HU")+" kg" : "–",heaviest ? "Rekord: "+(heaviest.species || "ismeretlen") : "Rekordfogás"],
+      [mostCommon ? mostCommon.name+" ("+mostCommon.count+" db)" : "–","Leggyakoribb halfaj"]
+    ];
+    statItems.forEach(([value,label]) => {
       const item = document.createElement("div"); item.className = "catch-stat";
       const strong = document.createElement("strong"); strong.textContent = value;
       const span = document.createElement("span"); span.textContent = label;
       item.append(strong,span); stats.appendChild(item);
+    });
+    monthly.replaceChildren();
+    const monthlyTitle = document.createElement("h3");
+    monthlyTitle.textContent = "Havi fogások – utolsó 6 hónap";
+    monthly.appendChild(monthlyTitle);
+    const monthCounts = [];
+    const now = new Date();
+    for (let offset=5; offset>=0; offset--) {
+      const date = new Date(now.getFullYear(),now.getMonth()-offset,1);
+      const key = date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
+      const label = date.toLocaleDateString("hu-HU",{month:"short",year:"2-digit"});
+      const count = records.filter(record => String(record.dateTime || "").slice(0,7) === key).length;
+      monthCounts.push({label,count});
+    }
+    const maxMonth = Math.max(1,...monthCounts.map(item => item.count));
+    monthCounts.forEach(item => {
+      const row = document.createElement("div"); row.className = "catch-month-row";
+      const label = document.createElement("span"); label.textContent = item.label;
+      const track = document.createElement("div"); track.className = "catch-month-track";
+      const bar = document.createElement("div"); bar.className = "catch-month-bar";
+      bar.style.width = (item.count/maxMonth*100)+"%";
+      track.appendChild(bar);
+      const count = document.createElement("strong"); count.textContent = item.count+" db";
+      row.append(label,track,count); monthly.appendChild(row);
     });
     list.replaceChildren();
     if (!records.length) {
@@ -3523,12 +3609,28 @@ async function renderCatchDiary(content) {
         record.notes || ""
       ].filter(Boolean);
       lines.forEach(value => { const p = document.createElement("p"); p.textContent = value; details.appendChild(p); });
+      const actions = document.createElement("div"); actions.className = "catch-card-actions";
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "catch-action"; edit.textContent = "Szerkesztés";
+      edit.addEventListener("click",() => {
+        editingId = record.id;
+        existingPhoto = record.photo || "";
+        ["species","dateTime","water","weight","length","method","bait","notes"].forEach(name => {
+          form.querySelector('[name="'+name+'"]').value = record[name] || "";
+        });
+        form.querySelector('[name="photo"]').value = "";
+        save.textContent = "Módosítás mentése";
+        cancelEdit.hidden = false;
+        form.scrollIntoView({behavior:"smooth",block:"start"});
+      });
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "catch-action"; remove.textContent = "Törlés";
       remove.addEventListener("click",async () => {
         if (!confirm("Biztosan törlöd ezt a fogást?")) return;
-        await deleteCatchRecord(record.id); await refresh();
+        await deleteCatchRecord(record.id);
+        if (editingId === record.id) resetEditor();
+        await refresh();
       });
-      details.appendChild(remove); card.appendChild(details); list.appendChild(card);
+      actions.append(edit,remove); details.appendChild(actions);
+      card.appendChild(details); list.appendChild(card);
     });
   }
   form.addEventListener("submit",async event => {
@@ -3536,10 +3638,12 @@ async function renderCatchDiary(content) {
     const values = new FormData(form);
     const species = String(values.get("species") || "").trim();
     if (!species) { alert("Add meg a halfajt!"); return; }
-    save.disabled = true; save.textContent = "Mentés...";
+    const wasEditing = editingId !== null;
+    save.disabled = true; save.textContent = wasEditing ? "Módosítás..." : "Mentés...";
     try {
-      const photo = await compressCatchPhoto(form.querySelector('[name="photo"]').files[0]);
-      await saveCatchRecord({
+      const selectedPhoto = form.querySelector('[name="photo"]').files[0];
+      const photo = selectedPhoto ? await compressCatchPhoto(selectedPhoto) : existingPhoto;
+      const record = {
         species, dateTime:String(values.get("dateTime")||""),
         water:String(values.get("water")||"").trim(),
         weight:String(values.get("weight")||""),
@@ -3548,15 +3652,20 @@ async function renderCatchDiary(content) {
         bait:String(values.get("bait")||"").trim(),
         notes:String(values.get("notes")||"").trim(), photo,
         createdAt:new Date().toISOString()
-      });
-      form.reset();
-      form.querySelector('[name="dateTime"]').value = new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+      };
+      if (wasEditing) {
+        record.id = editingId;
+        await updateCatchRecord(record);
+      } else {
+        await saveCatchRecord(record);
+      }
+      resetEditor();
       await refresh();
-      alert("A fogás sikeresen elmentve ezen az eszközön.");
+      alert(wasEditing ? "A fogás módosítása sikerült." : "A fogás sikeresen elmentve ezen az eszközön.");
     } catch (error) {
       console.error("Fogási napló mentési hiba:",error);
       alert("A fogás mentése nem sikerült. Lehet, hogy elfogyott a böngésző tárhelye.");
-    } finally { save.disabled = false; save.textContent = "Fogás mentése"; }
+    } finally { save.disabled = false; if (editingId === null) save.textContent = "Fogás mentése"; }
   });
   exportButton.addEventListener("click",async () => {
     try {
@@ -3589,7 +3698,6 @@ async function renderCatchDiary(content) {
     content.appendChild(warning);
   }
 }
-
 let featureMap = null;
 let featureMapMarkers = [];
 
