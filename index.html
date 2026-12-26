@@ -4152,28 +4152,30 @@ function renderFishIdentifier(content) {
   const actions = document.createElement("div");
   actions.className = "fish-id-actions";
 
-  const cameraLabel = document.createElement("label");
-  cameraLabel.className = "fish-id-action";
-  cameraLabel.textContent = "📷 Fénykép készítése";
+  const cameraButton = document.createElement("button");
+  cameraButton.type = "button";
+  cameraButton.className = "fish-id-action";
+  cameraButton.textContent = "📷 Fénykép készítése";
   const cameraInput = document.createElement("input");
   cameraInput.className = "fish-id-file";
   cameraInput.type = "file";
   cameraInput.accept = "image/*";
   cameraInput.capture = "environment";
   cameraInput.setAttribute("aria-label", "Fénykép készítése a kamerával");
-  cameraLabel.appendChild(cameraInput);
 
-  const uploadLabel = document.createElement("label");
-  uploadLabel.className = "fish-id-action secondary";
-  uploadLabel.textContent = "🖼️ Kép feltöltése";
+  const uploadButton = document.createElement("button");
+  uploadButton.type = "button";
+  uploadButton.className = "fish-id-action secondary";
+  uploadButton.textContent = "🖼️ Kép feltöltése";
   const uploadInput = document.createElement("input");
   uploadInput.className = "fish-id-file";
   uploadInput.type = "file";
   uploadInput.accept = "image/*";
   uploadInput.setAttribute("aria-label", "Kép kiválasztása a készülékről");
-  uploadLabel.appendChild(uploadInput);
 
-  actions.append(cameraLabel, uploadLabel);
+  cameraButton.addEventListener("click", () => cameraInput.click());
+  uploadButton.addEventListener("click", () => uploadInput.click());
+  actions.append(cameraButton, uploadButton, cameraInput, uploadInput);
   panel.appendChild(actions);
 
   const previewWrap = document.createElement("div");
