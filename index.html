@@ -3828,10 +3828,10 @@ async function renderCatchDiary(content) {
         ["Csali","bait"],["Megjegyzés","notes"]
       ];
       const quote = value => '"' + String(value ?? "").replace(/"/g,'""') + '"';
-      const csv = "\\uFEFF" + [
+      const csv = "\uFEFF" + [
         columns.map(column => quote(column[0])).join(";"),
         ...selected.map(record => columns.map(column => quote(record[column[1]] || "")).join(";"))
-      ].join("\\r\\n");
+      ].join("\r\n");
       const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
