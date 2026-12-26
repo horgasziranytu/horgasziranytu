@@ -740,48 +740,73 @@ async function serveFishingNews(request, siteUrl) {
 }
 
 async function fetchGoogleNewsFeed(query) {
-  const params = new URLSearchParams({
+  const headers = {
+    "accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+    "user-agent": "Mozilla/5.0 (compatible; HorgaszIranytuNews/1.0)"
+  };
+
+  const parseFeed = xml => {
+    const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
+      .map(match => {
+        const block = match[1];
+        const title = extractNewsXmlValue(block, "title");
+        const link = extractNewsXmlValue(block, "link");
+        const pubDate = extractNewsXmlValue(block, "pubDate");
+        const source = extractNewsXmlValue(block, "source");
+        let safeLink = "";
+        try {
+          const parsed = new URL(link);
+          if (parsed.protocol === "https:") safeLink = parsed.toString();
+        } catch {}
+        if (!title || !safeLink || !isFishingNewsTitle(title)) return null;
+        return { title, url: safeLink, pubDate, source };
+      })
+      .filter(Boolean);
+
+    const seen = new Set();
+    return items.filter(item => {
+      const key = item.url || item.title;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 10);
+  };
+
+  // Elsődleges forrás: Google Hírek RSS.
+  const googleParams = new URLSearchParams({
     q: query,
     hl: "hu",
     gl: "HU",
     ceid: "HU:hu"
   });
-  const url = "https://news.google.com/rss/search?" + params.toString();
-  const response = await fetch(url, {
-    headers: {
-      "accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
-      "user-agent": "Mozilla/5.0 (compatible; HorgaszIranytuNews/1.0)"
-    }
-  });
-  if (!response.ok) {
-    throw new Error("Google Hírek RSS hiba: " + response.status);
+  try {
+    const response = await fetch("https://news.google.com/rss/search?" + googleParams.toString(), {
+      headers,
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error("Google Hírek RSS hiba: " + response.status);
+    const items = parseFeed(await response.text());
+    if (items.length) return items;
+    console.warn("Google Hírek RSS nem adott használható cikket; Bing tartalékforrás következik.");
+  } catch (error) {
+    console.warn("Google Hírek RSS nem érhető el; Bing tartalékforrás következik:", error);
   }
 
-  const xml = await response.text();
-  const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
-    .map(match => {
-      const block = match[1];
-      const title = extractNewsXmlValue(block, "title");
-      const link = extractNewsXmlValue(block, "link");
-      const pubDate = extractNewsXmlValue(block, "pubDate");
-      const source = extractNewsXmlValue(block, "source");
-      let safeLink = "";
-      try {
-        const parsed = new URL(link);
-        if (parsed.protocol === "https:") safeLink = parsed.toString();
-      } catch {}
-      if (!title || !safeLink || !isFishingNewsTitle(title)) return null;
-      return { title, url: safeLink, pubDate, source };
-    })
-    .filter(Boolean);
-
-  const seen = new Set();
-  return items.filter(item => {
-    const key = item.url || item.title;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  }).slice(0, 10);
+  // Tartalék forrás: Bing News RSS, ha a Google nem válaszol vagy üres.
+  const bingParams = new URLSearchParams({
+    q: query,
+    format: "rss",
+    setlang: "hu-hu",
+    cc: "HU"
+  });
+  const bingResponse = await fetch("https://www.bing.com/news/search?" + bingParams.toString(), {
+    headers,
+    signal: AbortSignal.timeout(12000)
+  });
+  if (!bingResponse.ok) {
+    throw new Error("Bing Hírek RSS hiba: " + bingResponse.status);
+  }
+  return parseFeed(await bingResponse.text());
 }
 
 function extractNewsXmlValue(block, tag) {
