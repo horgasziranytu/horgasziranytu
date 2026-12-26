@@ -4389,18 +4389,6 @@ async function openFeaturePage(feature) {
     });
     filterWrap.append(filterLabel, filter);
 
-    const refresh = document.createElement("button");
-    refresh.type = "button";
-    refresh.className = "feature-button";
-    refresh.textContent = "Jelzések frissítése";
-    refresh.style.padding = "9px 14px";
-    refresh.addEventListener("click", () => {
-      content.querySelectorAll("iframe[data-storm-frame]").forEach(frame => {
-        const base = frame.dataset.src;
-        frame.src = base + (base.includes("?") ? "&" : "?") + "frissites=" + Date.now();
-      });
-    });
-    filterWrap.appendChild(refresh);
     content.appendChild(filterWrap);
 
     const lakes = [
@@ -4439,22 +4427,6 @@ async function openFeaturePage(feature) {
       const description = document.createElement("p");
       description.textContent = lake.description;
       card.appendChild(description);
-
-      const frame = document.createElement("iframe");
-      frame.title = lake.name + " hivatalos viharjelzése – HungaroMet";
-      frame.src = lake.url;
-      frame.dataset.src = lake.url;
-      frame.dataset.stormFrame = "true";
-      frame.loading = "lazy";
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.style.width = "100%";
-      frame.style.minHeight = "115px";
-      frame.style.height = "150px";
-      frame.style.border = "0";
-      frame.style.borderRadius = "8px";
-      frame.style.background = "#fff";
-      frame.style.margin = "8px 0";
-      card.appendChild(frame);
 
       const link = document.createElement("a");
       link.href = lake.official;
