@@ -573,6 +573,15 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .catch-form .wide{grid-column:1/-1}
 .catch-action{padding:11px 14px;border:1px solid #659b73;border-radius:9px;background:#286341;color:#fff;font-weight:bold;cursor:pointer}
 .catch-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.catch-comparison{margin:14px 0;padding:13px;background:#1b382a;border:1px solid #477456;border-radius:10px}
+.catch-comparison h3{margin:0 0 10px;color:#b9e2c5;font-size:16px}
+.catch-comparison select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #477456;border-radius:8px;background:#10251d;color:#fff;font:inherit}
+.catch-comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.catch-comparison-stat{min-width:0;padding:10px 6px;text-align:center;background:#10251d;border:1px solid #355c45;border-radius:8px}
+.catch-comparison-stat strong{display:block;color:#b9e2c5;font-size:15px;overflow-wrap:anywhere}
+.catch-comparison-stat span{display:block;color:#c3d8c9;font-size:11px}
+.catch-comparison-list{display:grid;gap:6px;margin-top:10px}
+.catch-comparison-row{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#10251d;border-radius:7px;color:#d4e5d8;font-size:12px}
 .catch-stat{min-width:0;padding:12px 6px;text-align:center;background:#1b382a;border:1px solid #477456;border-radius:10px}
 .catch-stat strong{display:block;color:#b9e2c5;font-size:18px;overflow-wrap:anywhere}
 .catch-stat span{display:block;color:#c3d8c9;font-size:12px}
@@ -3504,6 +3513,80 @@ async function renderCatchDiary(content) {
   const stats = document.createElement("div");
   stats.className = "catch-stats";
   content.appendChild(stats);
+  const comparison = document.createElement("section");
+  comparison.className = "catch-comparison";
+  content.appendChild(comparison);
+  let comparisonSpecies = "";
+  function renderCatchComparison(records) {
+    comparison.replaceChildren();
+    const heading = document.createElement("h3");
+    heading.textContent = "Fogások összehasonlítása halfajonként";
+    comparison.appendChild(heading);
+    const speciesNames = [...new Set(records.map(record => String(record.species || "").trim()).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b,"hu"));
+    const selector = document.createElement("select");
+    selector.setAttribute("aria-label","Összehasonlítandó halfaj");
+    speciesNames.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name; option.textContent = name;
+      selector.appendChild(option);
+    });
+    if (!speciesNames.length) {
+      const empty = document.createElement("div");
+      empty.className = "catch-empty";
+      empty.textContent = "Az összehasonlításhoz először rögzíts legalább egy fogást.";
+      comparison.appendChild(empty);
+      return;
+    }
+    if (!speciesNames.includes(comparisonSpecies)) comparisonSpecies = speciesNames[0];
+    selector.value = comparisonSpecies;
+    comparison.appendChild(selector);
+    const result = document.createElement("div");
+    comparison.appendChild(result);
+    const renderSelected = () => {
+      comparisonSpecies = selector.value;
+      result.replaceChildren();
+      const selected = records.filter(record => String(record.species || "").trim() === comparisonSpecies);
+      const weights = selected.map(record => Number(String(record.weight || "").replace(",","."))).filter(value => Number.isFinite(value) && value > 0);
+      const lengths = selected.map(record => Number(String(record.length || "").replace(",","."))).filter(value => Number.isFinite(value) && value > 0);
+      const average = values => values.length ? values.reduce((sum,value) => sum+value,0)/values.length : null;
+      const fmt = (value,unit) => value === null ? "–" : value.toLocaleString("hu-HU",{maximumFractionDigits:2})+" "+unit;
+      const grid = document.createElement("div");
+      grid.className = "catch-comparison-grid";
+      const items = [
+        ["Fogások",selected.length+" db"],
+        ["Legnagyobb tömeg",fmt(weights.length ? Math.max(...weights) : null,"kg")],
+        ["Legkisebb tömeg",fmt(weights.length ? Math.min(...weights) : null,"kg")],
+        ["Átlagos tömeg",fmt(average(weights),"kg")],
+        ["Legnagyobb hossz",fmt(lengths.length ? Math.max(...lengths) : null,"cm")],
+        ["Legkisebb hossz",fmt(lengths.length ? Math.min(...lengths) : null,"cm")],
+        ["Átlagos hossz",fmt(average(lengths),"cm")]
+      ];
+      items.forEach(([label,value]) => {
+        const card = document.createElement("div"); card.className = "catch-comparison-stat";
+        const strong = document.createElement("strong"); strong.textContent = value;
+        const span = document.createElement("span"); span.textContent = label;
+        card.append(strong,span); grid.appendChild(card);
+      });
+      result.appendChild(grid);
+      const measured = selected.filter(record => record.weight || record.length)
+        .sort((a,b) => String(b.dateTime || "").localeCompare(String(a.dateTime || "")));
+      if (measured.length) {
+        const list = document.createElement("div"); list.className = "catch-comparison-list";
+        measured.forEach(record => {
+          const row = document.createElement("div"); row.className = "catch-comparison-row";
+          const date = document.createElement("span");
+          date.textContent = record.dateTime ? new Date(record.dateTime).toLocaleDateString("hu-HU") : "Dátum nélkül";
+          const values = document.createElement("strong");
+          values.textContent = [record.weight ? String(record.weight).replace(".",",")+" kg" : "",record.length ? String(record.length).replace(".",",")+" cm" : ""].filter(Boolean).join(" · ");
+          row.append(date,values); list.appendChild(row);
+        });
+        result.appendChild(list);
+      }
+    };
+    selector.addEventListener("change",renderSelected);
+    renderSelected();
+  }
   const monthly = document.createElement("section");
   monthly.className = "catch-monthly";
   content.appendChild(monthly);
@@ -3712,6 +3795,7 @@ async function renderCatchDiary(content) {
   async function refresh() {
     const records = await getCatchRecords();
     renderCatchCalendar(records);
+    renderCatchComparison(records);
     const updateOptions = (select,values) => {
       const current = select.value;
       select.replaceChildren();
