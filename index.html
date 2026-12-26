@@ -4424,16 +4424,50 @@ async function openFeaturePage(feature) {
       const heading = document.createElement("h3");
       heading.textContent = lake.name;
       card.appendChild(heading);
-      const description = document.createElement("p");
-      description.textContent = lake.description;
-      card.appendChild(description);
+      if (lake.id === "balaton") {
+        const description = document.createElement("p");
+        description.textContent = "A három medence jelzése külön-külön ellenőrizhető:";
+        card.appendChild(description);
 
-      const link = document.createElement("a");
-      link.href = lake.official;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Megnyitás a HungaroMet oldalán";
-      card.appendChild(link);
+        const basins = [
+          "Nyugati medence",
+          "Középső medence",
+          "Keleti medence"
+        ];
+        basins.forEach(basin => {
+          const row = document.createElement("div");
+          row.style.display = "flex";
+          row.style.justifyContent = "space-between";
+          row.style.alignItems = "center";
+          row.style.flexWrap = "wrap";
+          row.style.gap = "8px";
+          row.style.padding = "9px 0";
+          row.style.borderTop = "1px solid #477456";
+
+          const label = document.createElement("strong");
+          label.textContent = basin;
+          row.appendChild(label);
+
+          const basinLink = document.createElement("a");
+          basinLink.href = lake.official;
+          basinLink.target = "_blank";
+          basinLink.rel = "noopener noreferrer";
+          basinLink.textContent = "Hivatalos jelzés megtekintése";
+          row.appendChild(basinLink);
+          card.appendChild(row);
+        });
+      } else {
+        const description = document.createElement("p");
+        description.textContent = lake.description;
+        card.appendChild(description);
+
+        const link = document.createElement("a");
+        link.href = lake.official;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Megnyitás a HungaroMet oldalán";
+        card.appendChild(link);
+      }
       list.appendChild(card);
     });
     content.appendChild(list);
