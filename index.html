@@ -4667,47 +4667,78 @@ function renderFishingNewsList(containerId, items) {
 }
 
 async function loadFishingNews() {
-  try {
-    const response = await fetch("/api/news", { cache: "no-store" });
-    if (!response.ok) throw new Error("Hírlekérési hiba: " + response.status);
-    const result = await response.json();
-    const generalNews = Array.isArray(result.panels && result.panels.general) ? result.panels.general : [];
-    const watersNews = Array.isArray(result.panels && result.panels.waters) ? result.panels.waters : [];
-    renderFishingNewsList("newsListGeneral", generalNews);
-    renderFishingNewsList("newsListWaters", watersNews);
+  let lastError = null;
 
-    const uniqueNews = new Map();
-    [...generalNews, ...watersNews].forEach(item => {
-      if (!item || !item.title || !/^https:\/\//i.test(item.url || "")) return;
-      const key = item.url;
-      if (!uniqueNews.has(key)) uniqueNews.set(key, item);
-    });
-    allFishingNews = [...uniqueNews.values()].sort((a,b) => {
-      const dateA = new Date(a.pubDate || 0).getTime() || 0;
-      const dateB = new Date(b.pubDate || 0).getTime() || 0;
-      return dateB - dateA;
-    });
+  // Átmeneti hálózati vagy hírforrás-hiba esetén legfeljebb háromszor próbálkozunk.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-    const latest = document.getElementById("mobileNewsLatest");
-    if (latest) latest.textContent = allFishingNews.length
-      ? allFishingNews[0].title
-      : "Jelenleg nincs megjeleníthető friss hír.";
-    renderMobileFishingNews();
-  } catch (error) {
-    console.warn("Horgász hírek betöltése nem sikerült:", error);
-    ["newsListGeneral", "newsListWaters"].forEach(id => {
-      const container = document.getElementById(id);
-      if (!container) return;
-      const message = document.createElement("p");
-      message.className = "news-panel-status";
-      message.textContent = "A hírek most átmenetileg nem érhetők el.";
-      container.replaceChildren(message);
-    });
-    const latest = document.getElementById("mobileNewsLatest");
-    if (latest) latest.textContent = "A hírek most átmenetileg nem érhetők el.";
-    allFishingNews = [];
-    renderMobileFishingNews();
+    try {
+      const response = await fetch("/api/news", {
+        cache: "no-store",
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("Hírlekérési hiba: " + response.status);
+
+      const result = await response.json();
+      if (!result || !result.panels) throw new Error("Érvénytelen hírlista-válasz");
+
+      const generalNews = Array.isArray(result.panels.general) ? result.panels.general : [];
+      const watersNews = Array.isArray(result.panels.waters) ? result.panels.waters : [];
+      if (!generalNews.length && !watersNews.length) {
+        throw new Error("A hírforrások üres listát küldtek");
+      }
+
+      renderFishingNewsList("newsListGeneral", generalNews);
+      renderFishingNewsList("newsListWaters", watersNews);
+
+      const uniqueNews = new Map();
+      [...generalNews, ...watersNews].forEach(item => {
+        if (!item || !item.title || !/^https:\/\//i.test(item.url || "")) return;
+        if (!uniqueNews.has(item.url)) uniqueNews.set(item.url, item);
+      });
+      allFishingNews = [...uniqueNews.values()].sort((a,b) => {
+        const dateA = new Date(a.pubDate || 0).getTime() || 0;
+        const dateB = new Date(b.pubDate || 0).getTime() || 0;
+        return dateB - dateA;
+      });
+
+      const latest = document.getElementById("mobileNewsLatest");
+      if (latest) latest.textContent = allFishingNews.length
+        ? allFishingNews[0].title
+        : "Jelenleg nincs megjeleníthető friss hír.";
+      renderMobileFishingNews();
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) {
+        await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1)));
+      }
+    } finally {
+      clearTimeout(timeoutId);
+    }
   }
+
+  console.warn("Horgász hírek betöltése nem sikerült:", lastError);
+
+  // Ha korábban már betöltődtek a hírek, átmeneti hiba miatt nem töröljük őket.
+  if (allFishingNews.length) {
+    renderMobileFishingNews();
+    return;
+  }
+
+  ["newsListGeneral", "newsListWaters"].forEach(id => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    const message = document.createElement("p");
+    message.className = "news-panel-status";
+    message.textContent = "A hírek most átmenetileg nem érhetők el. Újrapróbálkozás folyamatban.";
+    container.replaceChildren(message);
+  });
+  const latest = document.getElementById("mobileNewsLatest");
+  if (latest) latest.textContent = "A hírek most átmenetileg nem érhetők el.";
+  renderMobileFishingNews();
 }
 
 // Kezdőképernyőn csak a fejléc és a menügombok jelenjenek meg.
