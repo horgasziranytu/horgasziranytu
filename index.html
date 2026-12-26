@@ -301,8 +301,8 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     position:absolute;
     top:200px;
     width:clamp(200px,17vw,260px);
-    max-height:460px;
-    overflow:hidden;
+    max-height:calc(100vh - 230px);
+    overflow-y:auto;
     padding:14px;
     background:rgba(27,56,42,.96);
     border:1px solid #477456;
@@ -4634,7 +4634,7 @@ function renderFishingNewsList(containerId, items) {
     return;
   }
 
-  items.slice(0, 3).forEach(item => {
+  items.slice(0, 5).forEach(item => {
     if (!item || !item.title || !/^https:\/\//i.test(item.url || "")) return;
     const entry = document.createElement("article");
     entry.className = "news-entry";
