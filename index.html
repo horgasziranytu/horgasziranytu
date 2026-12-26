@@ -565,6 +565,26 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   }
 }
 
+/* Fogási napló */
+.catch-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.catch-form label{display:flex;flex-direction:column;gap:5px;color:#c3d8c9;font-size:13px}
+.catch-form input,.catch-form select,.catch-form textarea{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid #477456;border-radius:8px;background:#10251d;color:#fff;font:inherit}
+.catch-form textarea{min-height:76px;resize:vertical}
+.catch-form .wide{grid-column:1/-1}
+.catch-action{padding:11px 14px;border:1px solid #659b73;border-radius:9px;background:#286341;color:#fff;font-weight:bold;cursor:pointer}
+.catch-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.catch-stat{padding:12px 6px;text-align:center;background:#1b382a;border:1px solid #477456;border-radius:10px}
+.catch-stat strong{display:block;color:#b9e2c5;font-size:20px}
+.catch-stat span{display:block;color:#c3d8c9;font-size:12px}
+.catch-list{display:grid;gap:10px;margin-top:14px}
+.catch-card{display:flex;gap:12px;padding:12px;background:#1b382a;border:1px solid #477456;border-radius:10px}
+.catch-card img{width:92px;height:92px;object-fit:cover;border-radius:8px}
+.catch-card h3{margin:0 0 5px;color:#b9e2c5;font-size:16px}
+.catch-card p{margin:3px 0;color:#d4e5d8;font-size:13px;overflow-wrap:anywhere}
+.catch-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.catch-empty{padding:16px;text-align:center;color:#c3d8c9;background:#1b382a;border:1px dashed #477456;border-radius:10px}
+@media(max-width:520px){.catch-form{grid-template-columns:1fr}.catch-form .wide{grid-column:auto}.catch-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.catch-card img{width:76px;height:76px}}
+
 /* Új főoldali funkciók: térkép és eseménynaptár */
 .feature-buttons{
   display:grid;
@@ -865,6 +885,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </div>
 
 <div id="featureButtons" class="feature-buttons" aria-label="További horgászati funkciók">
+  <button class="feature-button" type="button" disabled title="Hamarosan">
+    <span class="feature-button-icon" aria-hidden="true">🐟</span>
+    <span>Halhatározó – hamarosan</span>
+  </button>
+  <button class="feature-button" type="button" onclick="openFeaturePage('diary')">
+    <span class="feature-button-icon" aria-hidden="true">📔</span>
+    <span>Fogási napló</span>
+  </button>
   <button class="feature-button" type="button" onclick="openFeaturePage('map')">
     <span class="feature-button-icon" aria-hidden="true">🗺️</span>
     <span>Horgászvíz-térkép</span>
@@ -3350,6 +3378,218 @@ function filterItems() {
 }
 }
 
+const CATCH_DB_NAME = "horgasziranytu-catch-diary";
+const CATCH_DB_VERSION = 1;
+function openCatchDb() {
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open(CATCH_DB_NAME,CATCH_DB_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("catches")) db.createObjectStore("catches",{keyPath:"id",autoIncrement:true});
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function getCatchRecords() {
+  const db = await openCatchDb();
+  return new Promise((resolve,reject) => {
+    const request = db.transaction("catches","readonly").objectStore("catches").getAll();
+    request.onsuccess = () => resolve(request.result.sort((a,b) => String(b.dateTime).localeCompare(String(a.dateTime))));
+    request.onerror = () => reject(request.error);
+  });
+}
+async function saveCatchRecord(record) {
+  const db = await openCatchDb();
+  return new Promise((resolve,reject) => {
+    const request = db.transaction("catches","readwrite").objectStore("catches").add(record);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function deleteCatchRecord(id) {
+  const db = await openCatchDb();
+  return new Promise((resolve,reject) => {
+    const request = db.transaction("catches","readwrite").objectStore("catches").delete(Number(id));
+    request.onsuccess = resolve;
+    request.onerror = () => reject(request.error);
+  });
+}
+function catchField(labelText,name,type,wide) {
+  const label = document.createElement("label");
+  if (wide) label.className = "wide";
+  label.appendChild(document.createTextNode(labelText));
+  const input = document.createElement(type === "textarea" ? "textarea" : "input");
+  if (type !== "textarea") input.type = type;
+  input.name = name;
+  label.appendChild(input);
+  return label;
+}
+async function compressCatchPhoto(file) {
+  if (!file) return "";
+  if (!file.type.startsWith("image/")) throw new Error("Kérjük, képfájlt válassz.");
+  const source = await createImageBitmap(file);
+  const maxSide = 1200;
+  const scale = Math.min(1,maxSide / Math.max(source.width,source.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(source.width * scale);
+  canvas.height = Math.round(source.height * scale);
+  canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);
+  source.close();
+  return canvas.toDataURL("image/jpeg",0.78);
+}
+async function renderCatchDiary(content) {
+  const intro = document.createElement("p");
+  intro.className = "feature-intro";
+  intro.textContent = "Rögzítsd a fogásaidat, fényképeidet és a fontos részleteket. Az adatok ezen az eszközön, ebben a böngészőben maradnak.";
+  content.appendChild(intro);
+  const stats = document.createElement("div");
+  stats.className = "catch-stats";
+  content.appendChild(stats);
+  const form = document.createElement("form");
+  form.className = "catch-form";
+  form.append(
+    catchField("Halfaj","species","text"),
+    catchField("Dátum és idő","dateTime","datetime-local"),
+    catchField("Horgászvíz","water","text"),
+    catchField("Tömeg (kg)","weight","number"),
+    catchField("Hossz (cm)","length","number"),
+    catchField("Módszer","method","text"),
+    catchField("Csali","bait","text"),
+    catchField("Fénykép","photo","file",true),
+    catchField("Megjegyzés","notes","textarea",true)
+  );
+  form.querySelector('[name="weight"]').step = "0.001";
+  form.querySelector('[name="weight"]').min = "0";
+  form.querySelector('[name="length"]').step = "0.1";
+  form.querySelector('[name="length"]').min = "0";
+  form.querySelector('[name="photo"]').accept = "image/*";
+  form.querySelector('[name="dateTime"]').value = new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.className = "catch-action wide";
+  save.textContent = "Fogás mentése";
+  form.appendChild(save);
+  content.appendChild(form);
+  const tools = document.createElement("div");
+  tools.className = "catch-tools";
+  const exportButton = document.createElement("button");
+  exportButton.type = "button";
+  exportButton.className = "catch-action";
+  exportButton.textContent = "Napló biztonsági mentése";
+  const importLabel = document.createElement("label");
+  importLabel.className = "catch-action";
+  importLabel.textContent = "Mentés visszatöltése";
+  const importInput = document.createElement("input");
+  importInput.type = "file";
+  importInput.accept = "application/json,.json";
+  importInput.hidden = true;
+  importLabel.appendChild(importInput);
+  tools.append(exportButton,importLabel);
+  content.appendChild(tools);
+  const list = document.createElement("div");
+  list.className = "catch-list";
+  content.appendChild(list);
+  async function refresh() {
+    const records = await getCatchRecords();
+    const species = new Set(records.map(x => (x.species || "").trim().toLocaleLowerCase("hu-HU")).filter(Boolean));
+    const heaviest = records.reduce((best,x) => Number(x.weight)>Number(best?.weight||0) ? x : best,null);
+    stats.replaceChildren();
+    [[records.length,"Fogás"],[species.size,"Halfaj"],[heaviest ? Number(heaviest.weight).toLocaleString("hu-HU")+" kg" : "–","Rekordfogás"]].forEach(([value,label]) => {
+      const item = document.createElement("div"); item.className = "catch-stat";
+      const strong = document.createElement("strong"); strong.textContent = value;
+      const span = document.createElement("span"); span.textContent = label;
+      item.append(strong,span); stats.appendChild(item);
+    });
+    list.replaceChildren();
+    if (!records.length) {
+      const empty = document.createElement("div"); empty.className = "catch-empty";
+      empty.textContent = "Még nincs rögzített fogásod. Az első fogásodat a fenti űrlapon adhatod hozzá.";
+      list.appendChild(empty); return;
+    }
+    records.forEach(record => {
+      const card = document.createElement("article"); card.className = "catch-card";
+      if (record.photo) { const img = document.createElement("img"); img.src = record.photo; img.alt = record.species || "Fogás fényképe"; card.appendChild(img); }
+      const details = document.createElement("div"); details.style.minWidth = "0";
+      const heading = document.createElement("h3"); heading.textContent = record.species || "Ismeretlen halfaj"; details.appendChild(heading);
+      const date = record.dateTime ? new Date(record.dateTime).toLocaleString("hu-HU") : "";
+      const lines = [
+        date,
+        record.water ? "Vízterület: "+record.water : "",
+        record.weight ? "Tömeg: "+record.weight+" kg" : "",
+        record.length ? "Hossz: "+record.length+" cm" : "",
+        record.method ? "Módszer: "+record.method : "",
+        record.bait ? "Csali: "+record.bait : "",
+        record.notes || ""
+      ].filter(Boolean);
+      lines.forEach(value => { const p = document.createElement("p"); p.textContent = value; details.appendChild(p); });
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "catch-action"; remove.textContent = "Törlés";
+      remove.addEventListener("click",async () => {
+        if (!confirm("Biztosan törlöd ezt a fogást?")) return;
+        await deleteCatchRecord(record.id); await refresh();
+      });
+      details.appendChild(remove); card.appendChild(details); list.appendChild(card);
+    });
+  }
+  form.addEventListener("submit",async event => {
+    event.preventDefault();
+    const values = new FormData(form);
+    const species = String(values.get("species") || "").trim();
+    if (!species) { alert("Add meg a halfajt!"); return; }
+    save.disabled = true; save.textContent = "Mentés...";
+    try {
+      const photo = await compressCatchPhoto(form.querySelector('[name="photo"]').files[0]);
+      await saveCatchRecord({
+        species, dateTime:String(values.get("dateTime")||""),
+        water:String(values.get("water")||"").trim(),
+        weight:String(values.get("weight")||""),
+        length:String(values.get("length")||""),
+        method:String(values.get("method")||"").trim(),
+        bait:String(values.get("bait")||"").trim(),
+        notes:String(values.get("notes")||"").trim(), photo,
+        createdAt:new Date().toISOString()
+      });
+      form.reset();
+      form.querySelector('[name="dateTime"]').value = new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+      await refresh();
+      alert("A fogás sikeresen elmentve ezen az eszközön.");
+    } catch (error) {
+      console.error("Fogási napló mentési hiba:",error);
+      alert("A fogás mentése nem sikerült. Lehet, hogy elfogyott a böngésző tárhelye.");
+    } finally { save.disabled = false; save.textContent = "Fogás mentése"; }
+  });
+  exportButton.addEventListener("click",async () => {
+    try {
+      const backup = await getCatchRecords();
+      const blob = new Blob([JSON.stringify({format:"horgasziranytu-catch-diary",version:1,records:backup},null,2)],{type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url; link.download = "horgasziranytu-fogasi-naplo.json"; link.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    } catch (error) { alert("A biztonsági mentés nem sikerült."); }
+  });
+  importInput.addEventListener("change",async () => {
+    const file = importInput.files[0]; if (!file) return;
+    try {
+      const backup = JSON.parse(await file.text());
+      if (backup.format !== "horgasziranytu-catch-diary" || !Array.isArray(backup.records)) throw new Error("Hibás mentés");
+      if (!confirm("A mentés "+backup.records.length+" fogást tartalmaz. Ezek hozzáadódnak a jelenlegi naplóhoz. Folytatod?")) return;
+      for (const record of backup.records) {
+        const copy = {...record}; delete copy.id;
+        await saveCatchRecord(copy);
+      }
+      await refresh(); alert("A fogások visszatöltése sikerült.");
+    } catch (error) { alert("A fájl nem érvényes HorgászIránytű-napló mentés."); }
+    finally { importInput.value = ""; }
+  });
+  try { await refresh(); }
+  catch (error) {
+    console.error("Fogási napló betöltési hiba:",error);
+    const warning = document.createElement("div"); warning.className = "feature-status";
+    warning.textContent = "A böngésző helyi tárhelye nem érhető el. Próbáld meg frissíteni az oldalt, vagy használj másik böngészőt.";
+    content.appendChild(warning);
+  }
+}
+
 let featureMap = null;
 let featureMapMarkers = [];
 
@@ -3373,7 +3613,10 @@ async function openFeaturePage(feature) {
   page.style.display = "block";
   content.replaceChildren();
 
-  if (feature === "map") {
+  if (feature === "diary") {
+    title.textContent = "Fogási napló";
+    await renderCatchDiary(content);
+  } else if (feature === "map") {
     title.textContent = "Horgászvíz-térkép";
     const mapElement = document.createElement("div");
     mapElement.id = "featureWaterMap";
@@ -3478,7 +3721,7 @@ async function openFeaturePage(feature) {
       ], 11);
     }
     setTimeout(() => featureMap && featureMap.invalidateSize(), 150);
-  } else {
+  } else if (feature === "events") {
     title.textContent = "Horgászati eseménynaptár";
     const intro = document.createElement("p");
     intro.className = "feature-intro";
