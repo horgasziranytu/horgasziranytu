@@ -670,8 +670,8 @@ async function serveFishingNews(request, siteUrl) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(siteUrl + "/__internal-cache/fishing-news.json");
-  const staleCacheKey = new Request(siteUrl + "/__internal-cache/fishing-news-stale.json");
+  const cacheKey = new Request(siteUrl + "/__internal-cache/fishing-news-v2.json");
+  const staleCacheKey = new Request(siteUrl + "/__internal-cache/fishing-news-stale-v2.json");
   const cached = await cache.match(cacheKey);
   if (cached) {
     const headers = new Headers(cached.headers);
@@ -714,8 +714,8 @@ async function serveFishingNews(request, siteUrl) {
   const payload = {
     updatedAt: new Date().toISOString(),
     panels: {
-      general: general.slice(0, 3),
-      waters: waters.slice(0, 3)
+      general: general.slice(0, 5),
+      waters: waters.slice(0, 5)
     }
   };
   const response = new Response(JSON.stringify(payload), {
