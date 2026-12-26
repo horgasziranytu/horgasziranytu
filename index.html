@@ -582,6 +582,16 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .catch-month-row strong{text-align:right;color:#d4e5d8}
 .catch-month-track{height:10px;overflow:hidden;background:#10251d;border-radius:20px}
 .catch-month-bar{height:100%;min-width:0;background:#659b73;border-radius:20px}
+.catch-species-records{margin:14px 0;padding:13px;background:#1b382a;border:1px solid #477456;border-radius:10px}
+.catch-species-records>h3{margin:0 0 12px;color:#b9e2c5;font-size:16px}
+.catch-species-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.catch-species-record{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;background:#10251d;border:1px solid #355c45;border-radius:9px}
+.catch-species-record img{width:68px;height:68px;flex:0 0 68px;object-fit:cover;border-radius:7px}
+.catch-species-record-details{min-width:0}
+.catch-species-record h4{margin:0 0 4px;color:#b9e2c5;font-size:14px;overflow-wrap:anywhere}
+.catch-species-record-weight{display:block;color:#fff;font-size:16px}
+.catch-species-record p{margin:3px 0 0;color:#c3d8c9;font-size:11px;overflow-wrap:anywhere}
+@media(max-width:520px){.catch-species-record-grid{grid-template-columns:1fr}}
 .catch-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
 .catch-card-actions .catch-action{padding:8px 11px;font-size:13px}
 .catch-list{display:grid;gap:10px;margin-top:14px}
@@ -3497,6 +3507,9 @@ async function renderCatchDiary(content) {
   const monthly = document.createElement("section");
   monthly.className = "catch-monthly";
   content.appendChild(monthly);
+  const speciesRecords = document.createElement("section");
+  speciesRecords.className = "catch-species-records";
+  content.appendChild(speciesRecords);
   const calendar = document.createElement("section");
   calendar.className = "catch-calendar";
   content.appendChild(calendar);
@@ -3770,6 +3783,61 @@ async function renderCatchDiary(content) {
       const count = document.createElement("strong"); count.textContent = item.count+" db";
       row.append(label,track,count); monthly.appendChild(row);
     });
+    speciesRecords.replaceChildren();
+    const recordsTitle = document.createElement("h3");
+    recordsTitle.textContent = "Halfajonkénti rekordok";
+    speciesRecords.appendChild(recordsTitle);
+    const bestBySpecies = new Map();
+    records.forEach(record => {
+      const species = String(record.species || "").trim();
+      const weight = Number(String(record.weight || "").replace(",","."));
+      if (!species || !Number.isFinite(weight) || weight <= 0) return;
+      const key = species.toLocaleLowerCase("hu-HU");
+      const current = bestBySpecies.get(key);
+      if (!current || weight > current.weight) bestBySpecies.set(key,{species,weight,record});
+    });
+    const speciesBestRecords = [...bestBySpecies.values()].sort((a,b) =>
+      a.species.localeCompare(b.species,"hu"));
+    if (!speciesBestRecords.length) {
+      const emptyRecords = document.createElement("div");
+      emptyRecords.className = "catch-empty";
+      emptyRecords.textContent = "A halfajonkénti rekordokhoz rögzíts tömeget is a fogásaidnál.";
+      speciesRecords.appendChild(emptyRecords);
+    } else {
+      const recordGrid = document.createElement("div");
+      recordGrid.className = "catch-species-record-grid";
+      speciesBestRecords.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "catch-species-record";
+        if (item.record.photo) {
+          const image = document.createElement("img");
+          image.src = item.record.photo;
+          image.alt = item.species + " rekordfogás";
+          card.appendChild(image);
+        }
+        const details = document.createElement("div");
+        details.className = "catch-species-record-details";
+        const name = document.createElement("h4");
+        name.textContent = item.species;
+        const weightLine = document.createElement("strong");
+        weightLine.className = "catch-species-record-weight";
+        weightLine.textContent = item.weight.toLocaleString("hu-HU",{maximumFractionDigits:3}) + " kg";
+        details.append(name,weightLine);
+        const info = [
+          item.record.dateTime ? new Date(item.record.dateTime).toLocaleDateString("hu-HU") : "",
+          item.record.water ? "Horgászvíz: " + item.record.water : "",
+          item.record.length ? "Hossz: " + item.record.length + " cm" : ""
+        ].filter(Boolean);
+        info.forEach(value => {
+          const line = document.createElement("p");
+          line.textContent = value;
+          details.appendChild(line);
+        });
+        card.appendChild(details);
+        recordGrid.appendChild(card);
+      });
+      speciesRecords.appendChild(recordGrid);
+    }
     gallery.replaceChildren();
     const photoRecords = filteredRecords.filter(record => record.photo);
     if (!photoRecords.length) {
