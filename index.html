@@ -983,6 +983,10 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     <span class="feature-button-icon" aria-hidden="true">📅</span>
     <span>Horgászati eseménynaptár</span>
   </button>
+  <button class="feature-button" type="button" onclick="openFeaturePage('offers')">
+    <span class="feature-button-icon" aria-hidden="true">🏷️</span>
+    <span>Horgászakciók és újdonságok</span>
+  </button>
 </div>
 
 <button id="mobileNewsButton" class="mobile-news-button" type="button" onclick="openMobileNewsPage()">
@@ -4350,6 +4354,45 @@ async function openFeaturePage(feature) {
       ], 11);
     }
     setTimeout(() => featureMap && featureMap.invalidateSize(), 150);
+  } else if (feature === "offers") {
+    title.textContent = "Horgászakciók és újdonságok";
+    const intro = document.createElement("p");
+    intro.className = "feature-intro";
+    intro.textContent = "A kiválasztott horgászwebshopok nyilvános akciós ajánlatai és újdonságai. A gombok az eredeti webáruházak oldalára vezetnek.";
+    content.appendChild(intro);
+
+    const shops = [
+      {name:"Pesca", url:"https://www.pesca.hu/Akcio", description:"Horgászfelszerelések és kiegészítők akciói."},
+      {name:"WalterLand", url:"https://www.walterland.net/osszes-akcios-termek", description:"Akciós horgászcikkek a WalterLand kínálatából."},
+      {name:"Haldorádó", url:"https://www.haldorado.hu/", description:"Horgásztermékek, újdonságok és aktuális ajánlatok."},
+      {name:"Kapitális", url:"https://kapitalis.eu/webaruhaz/termekek/akcios-ajanlataink/", description:"A Kapitális webáruház akciós ajánlatai."},
+      {name:"King of Carp", url:"https://www.kingofcarp.hu/termekkategoria/akcio/osszakcio/", description:"Pontyhorgász-felszerelések akciós kínálata."}
+    ];
+
+    const grid = document.createElement("div");
+    grid.className = "event-list";
+    shops.forEach(shop => {
+      const card = document.createElement("article");
+      card.className = "event-card";
+      const heading = document.createElement("h3");
+      heading.textContent = shop.name;
+      card.appendChild(heading);
+      const description = document.createElement("p");
+      description.textContent = shop.description;
+      card.appendChild(description);
+      const link = document.createElement("a");
+      link.href = shop.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Akciók megtekintése";
+      card.appendChild(link);
+      grid.appendChild(card);
+    });
+    content.appendChild(grid);
+    const note = document.createElement("p");
+    note.className = "feature-intro";
+    note.textContent = "Az ajánlatok az eredeti webshopok oldalain jelennek meg. A HorgászIránytű nem másolja át a termékleírásokat, képeket vagy árakat.";
+    content.appendChild(note);
   } else if (feature === "events") {
     title.textContent = "Horgászati eseménynaptár";
     const intro = document.createElement("p");
