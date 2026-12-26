@@ -3581,6 +3581,10 @@ async function renderCatchDiary(content) {
   cancelEdit.addEventListener("click",resetEditor);
   const tools = document.createElement("div");
   tools.className = "catch-tools";
+  const csvButton = document.createElement("button");
+  csvButton.type = "button";
+  csvButton.className = "catch-action";
+  csvButton.textContent = "Szűrt fogások exportálása (CSV)";
   const exportButton = document.createElement("button");
   exportButton.type = "button";
   exportButton.className = "catch-action";
@@ -3593,7 +3597,7 @@ async function renderCatchDiary(content) {
   importInput.accept = "application/json,.json";
   importInput.hidden = true;
   importLabel.appendChild(importInput);
-  tools.append(exportButton,importLabel);
+  tools.append(csvButton,exportButton,importLabel);
   content.appendChild(tools);
   clearFilters.addEventListener("click",() => {
     speciesFilter.value = "";
@@ -3806,6 +3810,39 @@ async function renderCatchDiary(content) {
       console.error("Fogási napló mentési hiba:",error);
       alert("A fogás mentése nem sikerült. Lehet, hogy elfogyott a böngésző tárhelye.");
     } finally { save.disabled = false; if (editingId === null) save.textContent = "Fogás mentése"; }
+  });
+  csvButton.addEventListener("click",async () => {
+    try {
+      const records = await getCatchRecords();
+      const selected = records.filter(record => {
+        const day = String(record.dateTime || "").slice(0,10);
+        return (!speciesFilter.value || record.species === speciesFilter.value)
+          && (!waterFilter.value || record.water === waterFilter.value)
+          && (!fromFilter.value || day >= fromFilter.value)
+          && (!toFilter.value || day <= toFilter.value);
+      });
+      if (!selected.length) { alert("Nincs exportálható fogás a jelenlegi szűrés alapján."); return; }
+      const columns = [
+        ["Dátum","dateTime"],["Halfaj","species"],["Horgászvíz","water"],
+        ["Tömeg (kg)","weight"],["Hossz (cm)","length"],["Módszer","method"],
+        ["Csali","bait"],["Megjegyzés","notes"]
+      ];
+      const quote = value => '"' + String(value ?? "").replace(/"/g,'""') + '"';
+      const csv = "\\uFEFF" + [
+        columns.map(column => quote(column[0])).join(";"),
+        ...selected.map(record => columns.map(column => quote(record[column[1]] || "")).join(";"))
+      ].join("\\r\\n");
+      const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "horgasziranytu-fogasok-"+new Date().toISOString().slice(0,10)+".csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    } catch (error) {
+      console.error("CSV export hiba:",error);
+      alert("A CSV exportálása nem sikerült.");
+    }
   });
   exportButton.addEventListener("click",async () => {
     try {
