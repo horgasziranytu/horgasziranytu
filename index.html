@@ -967,10 +967,6 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 </div>
 
 <div id="featureButtons" class="feature-buttons" aria-label="További horgászati funkciók">
-  <button class="feature-button" type="button" onclick="openFeaturePage('fishid')">
-    <span class="feature-button-icon" aria-hidden="true">🐟</span>
-    <span>Halhatározó</span>
-  </button>
   <button class="feature-button" type="button" onclick="openFeaturePage('diary')">
     <span class="feature-button-icon" aria-hidden="true">📔</span>
     <span>Fogási napló</span>
@@ -983,9 +979,9 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     <span class="feature-button-icon" aria-hidden="true">📅</span>
     <span>Horgászati eseménynaptár</span>
   </button>
-  <button class="feature-button" type="button" onclick="openFeaturePage('offers')">
-    <span class="feature-button-icon" aria-hidden="true">🏷️</span>
-    <span>Horgászakciók és újdonságok</span>
+  <button class="feature-button" type="button" onclick="openFeaturePage('storm')">
+    <span class="feature-button-icon" aria-hidden="true">🌩️</span>
+    <span>Viharjelzések</span>
   </button>
 </div>
 
@@ -4354,45 +4350,53 @@ async function openFeaturePage(feature) {
       ], 11);
     }
     setTimeout(() => featureMap && featureMap.invalidateSize(), 150);
-  } else if (feature === "offers") {
-    title.textContent = "Horgászakciók és újdonságok";
+  } else if (feature === "storm") {
+    title.textContent = "Tavi viharjelzések";
     const intro = document.createElement("p");
     intro.className = "feature-intro";
-    intro.textContent = "A kiválasztott horgászwebshopok nyilvános akciós ajánlatai és újdonságai. A gombok az eredeti webáruházak oldalára vezetnek.";
+    intro.textContent = "A hivatalos viharjelzési állapotot a HungaroMet oldalain tudod ellenőrizni. A Balatonon három medence jelzése különbözhet egymástól.";
     content.appendChild(intro);
 
-    const shops = [
-      {name:"Pesca", url:"https://www.pesca.hu/Akcio", description:"Horgászfelszerelések és kiegészítők akciói."},
-      {name:"WalterLand", url:"https://www.walterland.net/osszes-akcios-termek", description:"Akciós horgászcikkek a WalterLand kínálatából."},
-      {name:"Haldorádó", url:"https://www.haldorado.hu/", description:"Horgásztermékek, újdonságok és aktuális ajánlatok."},
-      {name:"Kapitális", url:"https://kapitalis.eu/webaruhaz/termekek/akcios-ajanlataink/", description:"A Kapitális webáruház akciós ajánlatai."},
-      {name:"King of Carp", url:"https://www.kingofcarp.hu/termekkategoria/akcio/osszakcio/", description:"Pontyhorgász-felszerelések akciós kínálata."}
-    ];
+    const now = new Date();
+    const seasonStart = new Date(now.getFullYear(), 3, 1);
+    const seasonEnd = new Date(now.getFullYear(), 9, 31, 23, 59, 59);
+    const seasonNote = document.createElement("p");
+    seasonNote.className = "feature-status";
+    seasonNote.textContent = now >= seasonStart && now <= seasonEnd
+      ? "A tavi viharjelzési szezon jelenleg tart (április 1. – október 31.). A legfrissebb állapotért nyisd meg a hivatalos oldalt."
+      : "A tavi viharjelző rendszer szezonja április 1. és október 31. között működik. Szezonon kívül a viharjelző lámpák nem üzemelnek.";
+    content.appendChild(seasonNote);
 
+    const lakes = [
+      {name:"Balaton", url:"https://www.met.hu/balaton", description:"A nyugati, középső és keleti medence külön viharjelzése."},
+      {name:"Velencei-tó", url:"https://www.met.hu/idojaras/tavaink/velencei-to", description:"A Velencei-tó aktuális viharjelzése és időjárása."},
+      {name:"Tisza-tó", url:"https://www.met.hu/idojaras/tavaink/tisza-to", description:"A Tisza-tó aktuális viharjelzése és időjárása."}
+    ];
     const grid = document.createElement("div");
     grid.className = "event-list";
-    shops.forEach(shop => {
+    lakes.forEach(lake => {
       const card = document.createElement("article");
       card.className = "event-card";
       const heading = document.createElement("h3");
-      heading.textContent = shop.name;
+      heading.textContent = lake.name;
       card.appendChild(heading);
       const description = document.createElement("p");
-      description.textContent = shop.description;
+      description.textContent = lake.description;
       card.appendChild(description);
       const link = document.createElement("a");
-      link.href = shop.url;
+      link.href = lake.url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "Akciók megtekintése";
+      link.textContent = "Hivatalos viharjelzés megtekintése";
       card.appendChild(link);
       grid.appendChild(card);
     });
     content.appendChild(grid);
-    const note = document.createElement("p");
-    note.className = "feature-intro";
-    note.textContent = "Az ajánlatok az eredeti webshopok oldalain jelennek meg. A HorgászIránytű nem másolja át a termékleírásokat, képeket vagy árakat.";
-    content.appendChild(note);
+
+    const source = document.createElement("p");
+    source.className = "feature-intro";
+    source.textContent = "Forrás: HungaroMet. A HorgászIránytű nem helyettesíti a hivatalos viharjelzést és a helyszíni fényjelzőket; vízre szállás előtt mindig ellenőrizd az aktuális jelzést.";
+    content.appendChild(source);
   } else if (feature === "events") {
     title.textContent = "Horgászati eseménynaptár";
     const intro = document.createElement("p");
