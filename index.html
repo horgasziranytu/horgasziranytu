@@ -3572,7 +3572,7 @@ async function renderCatchDiary(content) {
     for (let offset=5; offset>=0; offset--) {
       const date = new Date(now.getFullYear(),now.getMonth()-offset,1);
       const key = date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
-      const label = date.toLocaleDateString("hu-HU",{month:"short",year:"2-digit"});
+      const label = date.toLocaleDateString("hu-HU",{month:"short",year:"numeric"});
       const count = records.filter(record => String(record.dateTime || "").slice(0,7) === key).length;
       monthCounts.push({label,count});
     }
