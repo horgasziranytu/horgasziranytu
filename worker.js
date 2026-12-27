@@ -279,14 +279,26 @@ async function getWaterContacts(waterId) {
 }
 
 function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) {
-  const title = `${item.name} – horgászati információk | HorgászIránytű`;
-  const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const descParts = [`${item.name}${locationText}`];
-  if (item.type) descParts.push(`víztípus: ${item.type}`);
-  if (item.manager) descParts.push(`kezelő: ${item.manager}`);
-  descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
-  const description = truncate(descParts.join(". "), 158);
-
+  const isBalaton = /balaton/i.test(item.name || "");
+  const locationText = item.county ? \`, \${item.county} megye területén\` : " Magyarországon";
+  const title = isBalaton
+    ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
+    : \`\${item.name} – horgászati információk | HorgászIránytű\`;
+  const description = isBalaton
+    ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
+    : (() => {
+        const descParts = [\`\${item.name}\${locationText}\`];
+        if (item.type) descParts.push(\`víztípus: \${item.type}\`);
+        if (item.manager) descParts.push(\`kezelő: \${item.manager}\`);
+        descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
+        return truncate(descParts.join(". "), 158);
+      })();
+  const heading = isBalaton
+    ? "Balatoni horgászat – információk a Balaton horgászvizéről"
+    : \`\${item.name} – horgászati információk\`;
+  const intro = isBalaton
+    ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
+    : \`\${item.name}\${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.\`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
@@ -370,8 +382,8 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
 <main class="container">
 <nav class="breadcrumb"><a href="/">Főoldal</a> › <a href="/">Vízterületek</a> › ${escapeHtml(item.name)}</nav>
 <article class="card">
-<h1>${escapeHtml(item.name)} – horgászati információk</h1>
-<p class="intro">${escapeHtml(item.name)}${escapeHtml(locationText)}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.</p>
+<h1>${escapeHtml(heading)}</h1>
+<p class="intro">${escapeHtml(intro)}</p>
 <div class="details">${rows.join("\n") || `<p class="intro">Ehhez a vízterülethez jelenleg még kevés ellenőrzött adat áll rendelkezésre.</p>`}</div>
 <section class="live-panel" id="waterLevelPanel"><h2>🌊 Aktuális vízállás</h2><p>Vízállásadatok betöltése...</p></section>
 <section class="live-panel" id="weatherPanel"><h2>🌤️ Aktuális időjárás</h2><p>Időjárási adatok betöltése...</p></section>
