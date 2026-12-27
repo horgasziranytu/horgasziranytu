@@ -314,6 +314,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isRSD = String(item.id || "").toUpperCase() === "V033" || /r[aá]ckevei|soroks[aá]ri|\bRSD\b/i.test(item.name || "");
   const isSioChannel = String(item.id || "").toUpperCase() === "V034" || /si[oó][s-]*csatorna/i.test(item.name || "");
   const isTiszaFelso = String(item.id || "").toUpperCase() === "V035" || /tisza.*fels[oő]/i.test(item.name || "");
+  const isTiszaKozepso = String(item.id || "").toUpperCase() === "V036" || /tisza.*k[oö]z[eé]ps[oő]/i.test(item.name || "");
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -385,6 +386,8 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                       ? "Sió-csatornai horgászat – szakaszok, horgászrend és jegyek | HorgászIránytű"
                                                                       : isTiszaFelso
                                                                         ? "Felső-tiszai horgászat – horgászrend és területi jegyek | HorgászIránytű"
+                                                                      : isTiszaKozepso
+                                                                        ? "Közép-tiszai horgászat – horgászrend és jegyek | HorgászIránytű"
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
@@ -456,6 +459,8 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                       ? "Sió-csatornai horgászat: ismerd meg a vízterület szakaszait, a kezelői horgászrendeket és a 2027-es TOHOSZ-előírásokat!"
                                                                       : isTiszaFelso
                                                                         ? "Felső-tiszai horgászat a Szabolcs-Szatmár-Bereg vármegyei folyószakaszon: ismerd meg a vízterületet, a jegyeket és a helyi szabályokat!"
+                                                                      : isTiszaKozepso
+                                                                        ? "Közép-tiszai horgászat: ismerd meg a 2026-os KTVHESZ horgászrendet, a vízterület határait és a területi jegyek feltételeit!"
                                                                       : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
@@ -533,6 +538,8 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                       ? "Horgászat a Sió-csatornán – tudnivalók a különböző szakaszokról és engedélyekről"
                                                                       : isTiszaFelso
                                                                         ? "Horgászat a Felső-Tiszán – tudnivalók a felső folyószakaszról"
+                                                                      : isTiszaKozepso
+                                                                        ? "Horgászat a Közép-Tiszán – a Jász-Nagykun-Szolnok vármegyei szakasz"
                                                                       : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
@@ -604,6 +611,8 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                       ? "A Sió-csatorna a Balaton vizét a Dunával összekötő, vízgazdálkodási szempontból is jelentős mesterséges vízfolyás, amely több vármegyén halad keresztül. Horgászati szempontból nem egységes vízterület: az egyes szakaszokon eltérhet a halgazdálkodási hasznosító, a területi jegy érvényessége és a helyi horgászrend. A Tolna vármegyei, 0–58 folyamkilométer közötti szakasz halgazdálkodási kezelője a Tolna Vármegyei Horgászegyesületek Szövetsége (TOHOSZ), víztérkódja 17-003-1-1. A TOHOSZ 2027. január 1-jétől hatályos horgászrendje ezen a szakaszon külön meghatározza a partról horgászható partszakaszokat, a csónakhasználat feltételeit és a kíméleti korlátozásokat. Többek között a betorkolások és fokok 20 méteres körzetében február 1. és június 30. között tilos a halfogás, a pontyból pedig csak a 30 és 60 centiméter közötti példány tartható meg. Ezek az előírások a TOHOSZ által kezelt 0–58 fkm-es részre vonatkoznak; a Sió más szakaszain mindig az adott kezelő szabályait és a jegy területi érvényességét kell ellenőrizni. A HorgászIránytű adatlapján összegyűjtöttük a Sió-csatorna legfontosabb vízterületi információit és a hivatalos kezelői tájékoztatások elérhetőségét."
                                                                       : isTiszaFelso
                                                                         ? "A Tisza felső magyarországi szakasza Szabolcs-Szatmár-Bereg vármegyében, a Tiszabecs térségétől a vármegye déli határáig húzódik. A MOHOSZ 2026-os összevont területi jegyrendszere a vármegyei folyószakaszt a 744,85 és 494 folyamkilométer közötti részre határozza meg, amelynek víztérkódja 15-164. A folyó ezen a vidéken kanyarulataival, változó sodrásával, part menti töréseivel és hullámtéri élőhelyeivel sokféle horgászati lehetőséget kínál. A vízállás és az árhullámok jelentősen befolyásolják a megközelíthető partszakaszokat és a meghorgászható helyeket, ezért indulás előtt érdemes ellenőrizni az aktuális vízállást és a parti hozzáférést. A területi jegy kiválasztásakor különösen fontos a víztérkód és a jegy pontos érvényességi területének ellenőrzése: a Tisza különböző vármegyei szakaszai eltérő vízterületként szerepelnek a nyilvántartásban. A HorgászIránytű adatlapján összegyűjtöttük a felső-tiszai folyószakaszhoz kapcsolódó alapvető vízterületi és horgászati információkat."
+                                                                      : isTiszaKozepso
+                                                                        ? "A Közép-Tisza Jász-Nagykun-Szolnok vármegye egyik meghatározó folyóvízi horgászterülete. A Közép-Tisza-vidéki Horgász Egyesületek Szövetsége (KTVHESZ) 2026-os helyi horgászrendje a Tisza 403 és 266,5 folyamkilométer közötti, mintegy 2410 hektáros vármegyei szakaszára is kiterjed; a nyilvántartott víztérkód 16-225-1-1. A folyó ezen a részen változatos kanyarulatokkal, sodorvonalakkal, part menti törésekkel és mellékvízi kapcsolatokkal kínál parti és csónakos horgászati lehetőségeket. A horgászat előtt fontos megismerni a KTVHESZ aktuális helyi horgászrendjét, mert a téli időszakban a harcsa célzott horgászatára, az éjszakai csónakos horgászatra és a vertikális módszerre is külön korlátozások vonatkozhatnak. A területi jegy érvényességét mindig a pontos folyamkilométer és víztérkód alapján ellenőrizd, különösen a vármegyehatárok közelében. A HorgászIránytű adatlapján összegyűjtöttük a közép-tiszai vízterület legfontosabb adatait és a hivatalos horgászrend elérhetőségét."
                                                                       : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
