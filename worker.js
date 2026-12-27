@@ -290,6 +290,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isFehervarcsurgo = /feh[eé]rv[aá]rcsurg[oó]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V009";
   const isPatkai = /p[aá]tkai/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V010";
   const isZamolyi = /z[aá]molyi/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V011";
+  const isPecsiTo = String(item.id || "").toUpperCase() === "V012" || /p[eé]csi[s-]*t[oó]/i.test(item.name || "");
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -313,7 +314,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                       ? "Pátkai-víztározó – horgászat és horgászati tudnivalók | HorgászIránytű"
                       : isZamolyi
                         ? "Zámolyi-víztározó – horgászat és vízterületi tudnivalók | HorgászIránytű"
-                        : `${item.name} – horgászati információk | HorgászIránytű`;
+                        : isPecsiTo
+                          ? "Pécsi-tavi horgászat Orfűn – horgászrend és jegyek | HorgászIránytű"
+                          : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -336,7 +339,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                       ? "Pátkai-víztározó horgászat: ismerd meg a tó vízgazdálkodási sajátosságait, a horgászat feltételeit és a területi jegyeket!"
                       : isZamolyi
                         ? "Zámolyi-víztározó Fejér vármegyében: ismerd meg a tározó vízgazdálkodási szerepét, természeti értékeit és a horgászati tudnivalókat!"
-                        : (() => {
+                        : isPecsiTo
+                          ? "Pécsi-tavi horgászat Orfűn: ismerd meg a HEBMESZ kezelésében álló tó horgászati lehetőségeit, a helyi szabályokat és a területi jegyeket!"
+                          : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -365,7 +370,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                       ? "Horgászat a Pátkai-víztározón – fontos tudnivalók és jegyek"
                       : isZamolyi
                         ? "Horgászat a Zámolyi-víztározón – a tó és környezetének bemutatása"
-                        : `${item.name} – horgászati információk`;
+                        : isPecsiTo
+                          ? "Pécsi-tavi horgászat – információk az orfűi horgászvízről"
+                          : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -388,7 +395,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                       ? "A Pátkai-víztározó Fejér vármegyében, Székesfehérvár és Pátka térségében található, és a Császár-víz szabályozott visszaduzzasztásával alakították ki. A tározó elsődleges feladata a vízgazdálkodás, emellett horgászati és üdülési célokat is szolgál. A vízszint az üzemeltetés és a Velencei-tó vízpótlása miatt változhat, ezért a parti körülmények és a horgászható területek időszakonként eltérhetnek. A halgazdálkodási jog gyakorlója a Magyar Országos Horgász Szövetség (MOHOSZ), a horgászati hasznosításban a Horgász Egyesületek Fejér Megyei Szövetsége (HOFESZ) vesz részt. A horgászat során különösen fontos a tározó elsődleges vízgazdálkodási rendeltetésének figyelembevétele, a műtárgyak környezetére és az esetlegesen lezárt partszakaszokra vonatkozó korlátozások betartása. A HorgászIránytű adatlapján összegyűjtöttük a Pátkai-víztározóhoz kapcsolódó vízterületi információkat és a kezelői, illetve jegyvásárlási tájékoztatás elérhetőségét."
                       : isZamolyi
                         ? "A Zámolyi-víztározó Fejér vármegyében, Zámoly térségében található, és a Császár-víz vízrendszerének részeként fontos szerepet tölt be a Velencei-tó vízpótlásában. A tározó elsődleges rendeltetése vízgazdálkodási: vízkészlete a Pátkai-tározó és a Velencei-tó vízszintszabályozásának van alárendelve, ezért szélsőséges helyzetben a víztározó leürítése is előfordulhat. A tó a Natura 2000 hálózat és az országos ökológiai hálózat része, így a természeti értékek védelme a terület használatának alapvető szempontja. A Közép-dunántúli Vízügyi Igazgatóság tájékoztatása szerint a halgazdálkodási jogot a Magyar Országos Horgász Szövetség (MOHOSZ) gyakorolja. A horgászat megtervezése előtt ezért különösen fontos az aktuális, erre a vízterületre érvényes területi jegy és horgászati szabályok ellenőrzése; a Pátkai-tározóra vagy más közeli vízre szóló engedély nem tekinthető automatikusan érvényesnek. A HorgászIránytű adatlapján összegyűjtöttük a Zámolyi-víztározó alapvető vízterületi adatait és a hivatalos vízügyi tájékoztatás elérhetőségét."
-                        : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                        : isPecsiTo
+                          ? "A Pécsi-tó az Orfűi-tórendszer legnagyobb tava, mintegy 69 hektáros vízfelülettel, a Mecsek északi oldalán, Pécstől rövid távolságra. A völgyzárógátas tó változatos mederviszonyai és gazdag halállománya miatt Baranya vármegye egyik meghatározó horgászvize; a ponty mellett amur, kárász, süllő, csuka és harcsa is megtalálható benne. A vízterület halgazdálkodási kezelője a Horgász Egyesületek Baranya Megyei Szövetsége (HEBMESZ). A horgászat feltételeit a szövetség helyi szabályai és az adott területi jegy határozzák meg; a csónakhasználat, az éjszakai horgászat és a behordás lehetősége jegytípustól függhet. Fontos különbség, hogy a Pécsi-tó nem azonos a szintén Orfűn található, külön egyesületi kezelésű Orfűi-tóval. A horgászat előtt ellenőrizd a Pécsi-tóra érvényes horgászrendet és jegyfeltételeket. A HorgászIránytű adatlapján összegyűjtöttük a Pécsi-tóhoz kapcsolódó vízterületi információkat és a kezelői tájékoztatás elérhetőségét."
+                          : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
