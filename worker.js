@@ -345,8 +345,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isCarpDreamLake = String(item.id || "").toUpperCase() === "V065";
   const isDunaGyMS = String(item.id || "").toUpperCase() === "V066";
   const isDunaKEM = String(item.id || "").toUpperCase() === "V067";
+  const isDunaPestSzob = String(item.id || "").toUpperCase() === "V068";
+  const isDunaFovaros = String(item.id || "").toUpperCase() === "V069";
+  const isDunaFejer = String(item.id || "").toUpperCase() === "V070";
+  const isDunaPaks = String(item.id || "").toUpperCase() === "V071";
+  const isDunaTolna = String(item.id || "").toUpperCase() === "V072";
+  const isDunaBacsKiskun = String(item.id || "").toUpperCase() === "V073";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const title =   isDunaKEM
+  const title =   isDunaTolna
+    ? "Duna, Tolna vármegyei szakasz – horgászat és 2027-es horgászrend | HorgászIránytű"
+    : isDunaBacsKiskun
+    ? "Duna, Bács-Kiskun vármegye – horgászat és területi jegyek | HorgászIránytű"
+    : isDunaPaks
+    ? "Duna-Paks – horgászat, víztérkód és horgászrend | HorgászIránytű"
+    : isDunaFejer
+    ? "Duna, Fejér vármegye – horgászat és területi jegyek | HorgászIránytű"
+    : isDunaFovaros
+    ? "Budapesti dunai horgászat – fővárosi szakasz és horgászrend | HorgászIránytű"
+    : isDunaPestSzob
+    ? "Duna Budapest és Szob között – horgászrend és területi jegyek | HorgászIránytű"
+    : isDunaKEM
     ? "Duna, Komárom-Esztergom vármegye – horgászrend és jegyek | HorgászIránytű"
     : isDunaGyMS
     ? "Duna, Győr-Moson-Sopron vármegye – horgászat és területi jegyek | HorgászIránytű"
@@ -489,7 +507,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
 
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
-  const description =   isDunaKEM
+  const description =   isDunaTolna
+    ? "Dunai horgászat Tolna vármegyében: ismerd meg a 17-002-1-1 víztérkódú, 1493–1520 fkm közötti TOHOSZ-szakaszt és a 2027-es horgászrendet!"
+    : isDunaBacsKiskun
+    ? "Dunai horgászat Bács-Kiskun vármegyében: ismerd meg a 03-092-1-1 víztérkódú, 1493–1465 fkm közötti szakaszt és mellékágait!"
+    : isDunaPaks
+    ? "Duna-Paks horgászat: tájékozódj az 1564–1520 fkm közötti, 17-001-1-1 víztérkódú szakaszról és a BÁCSHOSZ jegyfeltételeiről!"
+    : isDunaFejer
+    ? "Dunai horgászat Fejér vármegyében: ismerd meg a 07-020-1-1 víztérkódú, 1630–1564 fkm közötti szakaszt és a HOFESZ előírásait!"
+    : isDunaFovaros
+    ? "Budapesti dunai horgászat a 1657–1630 fkm közötti fővárosi szakaszon: víztérkód, FŐHESZ-jegyek és helyi tudnivalók."
+    : isDunaPestSzob
+    ? "Dunai horgászat Budapest és Szob között: ismerd meg a 13-031-1-1 víztérkódú, 1708–1657 fkm közötti szakaszt és a FŐHESZ 2027-es jegyeit!"
+    : isDunaKEM
     ? "Dunai horgászat Komárom-Esztergom vármegyében: ismerd meg a 11-009-1-1 víztérkódú, 1770,3–1708 fkm közötti szakaszt és a KEMHESZ szabályait!"
     : isDunaGyMS
     ? "Dunai horgászat Győr-Moson-Sopron vármegyében: ismerd meg a 08-032-1-1 víztérkódú, 1850–1770,3 fkm közötti szakaszt és a szövetségi szabályokat!"
@@ -633,7 +663,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
         return truncate(descParts.join(". "), 158);
       })();
-  const heading =   isDunaKEM
+  const heading =   isDunaTolna
+    ? "Horgászat a Dunán Tolna vármegyében – 1493–1520 fkm"
+    : isDunaBacsKiskun
+    ? "Horgászat a Dunán Bács-Kiskun vármegyében – 1493–1465 fkm"
+    : isDunaPaks
+    ? "Horgászat a paksi Duna-szakaszon – 1564–1520 fkm"
+    : isDunaFejer
+    ? "Horgászat a Dunán Fejér vármegyében – 1630–1564 fkm"
+    : isDunaFovaros
+    ? "Horgászat a Duna fővárosi szakaszán – 1657–1630 fkm"
+    : isDunaPestSzob
+    ? "Horgászat a Dunán Budapest és Szob között – 1708–1657 fkm"
+    : isDunaKEM
     ? "Horgászat a Dunán Komárom-Esztergom vármegyében – 1770,3–1708 fkm"
     : isDunaGyMS
     ? "Horgászat a Dunán Győr-Moson-Sopron vármegyében – 1850–1770,3 fkm"
@@ -776,7 +818,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
 
                                                                       : `${item.name} – horgászati információk`;
-  const intro =   isDunaKEM
+  const intro =   isDunaTolna
+    ? "A Duna Tolna vármegyei, 1493 és 1520 folyamkilométer közötti szakaszát a Tolna Vármegyei Horgászegyesületek Szövetsége (TOHOSZ) kezeli, víztérkódja 17-002-1-1. A szövetség 2027. január 1-jétől érvényes horgászrendje és területi jegyei ehhez a vízterülethez tartoznak. A szakasz a Gemenc térségéhez kapcsolódik, ahol a főmeder mellett ártéri mellékvizek és holtágak is találhatók; ezek azonban külön vízterületek lehetnek, ezért a főági jegy érvényességét nem szabad automatikusan kiterjeszteni rájuk. Fontos adatbázis-azonosítási szempont, hogy ez a 17-002-1-1 kódú, 1493–1520 fkm közötti szakasz megegyezik a Gemenci Duna-szakaszként szereplő vízterülettel; nem különálló, másik dunai szakasz. A horgászat előtt ellenőrizd a TOHOSZ 2027-es horgászrendjét, a területi jegy pontos érvényességét és a természetvédelmi korlátozásokat."
+    : isDunaBacsKiskun
+    ? "A Duna Bács-Kiskun vármegyei szakasza a 1493 és 1465 folyamkilométer közötti, mintegy 28 kilométer hosszú folyórészt foglalja magában. A vízterület víztérkódja 03-092-1-1; a halgazdálkodási jog állami nyilvántartásban szerepel, a területi jegyeket és a helyi horgászati feltételeket a Bács-Kiskun Vármegyei Horgászegyesületek Szövetsége (BÁCSHOSZ) tájékoztatása alapján kell ellenőrizni. A főmederhez azonos víztérkódon több mellékág és ártéri víz is kapcsolódik, köztük a Móric-Duna, Simon-Duna, Hágli-Duna, Sáros-Duna, Herceg-gödör, Öreg-Cserta és Vén-Duna, valamint további felsorolt szakaszok. A jegy érvényessége ezért nem pusztán a főágra, hanem a kezelő által meghatározott vízterületekre terjedhet ki. A 2026-os BÁCSHOSZ összevont horgászrend felsorolja ezt a Duna-szakaszt; a 2027-es horgászat előtt ellenőrizd, hogy megjelent-e az új helyi szabályzat."
+    : isDunaPaks
+    ? "A paksi Duna-szakasz a folyó 1564 és 1520 folyamkilométer közötti részén húzódik. A víztérkódja 17-001-1-1, a területi jegyeket a Bács-Kiskun Vármegyei Horgászegyesületek Szövetsége (BÁCSHOSZ) teszi közzé. A folyó ezen a szakaszon változatos sodrású és medrű, a vízállás és a hajózási viszonyok a horgászhelyek megközelíthetőségét is befolyásolják. A BÁCSHOSZ 2026-os összevont helyi horgászrendje külön nevesíti a paksi Duna 1564–1520 fkm közötti részét. A jegy kiválasztásakor ellenőrizd a víztérkódot és a jegy pontos területi érvényességét; a 2027-es horgászat előtt pedig keresd a következő évre közzétett szabályzatot és jegytájékoztatót."
+    : isDunaFejer
+    ? "A Duna Fejér vármegyei horgászati szakasza a 1630 és 1564 folyamkilométer közötti rész, amelynek víztérkódja 07-020-1-1. A nyilvános kezelői adatlap 3715,4 hektáros vízterületet és a Horgászegyesületek Fejér Megyei Szövetségéhez (HOFESZ) kapcsolódó kezelést jelöl; a Dunaújvárosi Sporthorgász Egyesület a szakasz területi jegyeiről és horgászati tudnivalóiról is tájékoztat. A jegy a főmeder mellett a Váli-víz meghatározott részére is kiterjedhet, ugyanakkor több mellékág, öböl és különálló vízterület kivételt képez. A kezelői ismertető kíméleti területeket is jelez, ahol időszakos ívóhely- vagy vermelőhely-védelem miatt tilalom lehet érvényben. A 2027-es horgászat előtt ellenőrizd az új helyi horgászrend megjelenését és a jegy pontos érvényességét."
+    : isDunaFovaros
+    ? "A Duna fővárosi horgászszakasza a 1657 és 1630 folyamkilométer közötti, Budapestet érintő folyórész. A vízterület víztérkódja 01-002-1-1, a helyi horgászati feltételekről és területi jegyekről a Fővárosi Horgászegyesületek Szövetsége (FŐHESZ) ad tájékoztatást. A városi szakasz mindkét partján találhatók horgászatra alkalmas partszakaszok, de a rakparti hozzáférés, a hajóforgalom és a helyi korlátozások miatt a konkrét helyszín kiválasztása körültekintést igényel. A FŐHESZ 2027-es dunai területi jegyei a fővárosi szakaszra is érvényesek; a Lágymányosi-öböl, a Szabadkikötők és a Hárosi-öböl külön vízterületek, amelyekre a dunai jegy nem feltétlenül jogosít. Horgászat előtt ellenőrizd a területi jegy pontos hatályát és a szövetség aktuális helyi horgászrendjét."
+    : isDunaPestSzob
+    ? "A Duna Budapest és Szob közötti szakasza a 1708 és 1657 folyamkilométer közötti, Pest vármegyét is érintő folyórész; víztérkódja 13-031-1-1. A Fővárosi Horgászegyesületek Szövetsége (FŐHESZ) 2027-es dunai területi jegyei erre a szakaszra, valamint a Szentendrei-Duna-ág 1–31 folyamkilométer közötti részére is érvényesek. A főág mentén Szob, Kisoroszi, Tahitótfalu, Surány és a Dunakanyar további települései kínálnak eltérő parti horgászati lehetőségeket. A mentett oldali öblök és egyes kapcsolódó vízterületek külön szabályozás alá eshetnek, ezért a jegy érvényességét és a kíméleti területeket mindig a FŐHESZ hivatalos térképei és horgászrendje alapján ellenőrizd."
+    : isDunaKEM
     ? "A Duna Komárom-Esztergom vármegyei szakasza a komáromi vasúti hídtól az Ipoly torkolatáig, a 1770,3 és 1708 folyamkilométer közötti részen húzódik. A vízterület víztérkódja 11-009-1-1, halgazdálkodási kezelője a Komárom-Esztergom Vármegyei Horgászegyesületek Szövetsége (KEMHESZ). A szakasz Komárom, Almásfüzitő, Dunaalmás, Neszmély, Lábatlan, Nyergesújfalu, Tát és Esztergom térségében kínál folyóvízi horgászati lehetőségeket; a parti hozzáférést és a meghorgászható helyeket a vízállás jelentősen befolyásolhatja. A területi jegy egyes mellékvizekre is kiterjedhet, de ezek között időszakos vízfolyások is vannak, ezért az adott hely aktuális horgászhatóságát külön ellenőrizni kell. A KEMHESZ 2026-os dunai horgászrendje a 2026-os horgászévre szólt; a 2027-es horgászat előtt az új szabályzatot és jegyérvényességet ellenőrizd."
     : isDunaGyMS
     ? "A Duna Győr-Moson-Sopron vármegyei szakasza az országhatártól a komáromi vasúti hídig, a 1850 és 1770,3 folyamkilométer közötti magyar oldali folyószakaszon húzódik. A vízterület víztérkódja 08-032-1-1, halgazdálkodási kezelője a Sporthorgász Egyesületek Győr-Moson-Sopron megyei Szövetsége. A főmeder mellett a területi jegy érvényessége több jobb parti mellékágrendszerre és betorkolló vízfolyásra is kiterjedhet, köztük a Gönyűi, Véneki és Nagybajcsi mellékágrendszerekre; a kivételeket és az egyes jegytípusok pontos hatályát a szövetség jegytájékoztatója rögzíti. A Szigetköz közelsége miatt a vízállás és a természetvédelmi korlátozások a megközelíthetőséget is befolyásolhatják. A szövetség 2026-os helyi horgászrendje 2027. január 31-ig érvényes, ezért a következő horgászév előtt ellenőrizd az új szabályzat megjelenését."
