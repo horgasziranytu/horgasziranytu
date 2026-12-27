@@ -316,6 +316,12 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isTiszaFelso = String(item.id || "").toUpperCase() === "V035" || /tisza.*fels[oő]/i.test(item.name || "");
   const isTiszaKozepso = String(item.id || "").toUpperCase() === "V036" || /tisza.*k[oö]z[eé]ps[oő]/i.test(item.name || "");
   const isTiszaAlso = String(item.id || "").toUpperCase() === "V037" || /tisza.*als[oó]/i.test(item.name || "");
+  const isRaba = String(item.id || "").toUpperCase() === "V038" || /r[aá]ba/i.test(item.name || "");
+  const isDrava = String(item.id || "").toUpperCase() === "V039" || /dr[aá]va/i.test(item.name || "");
+  const isHarmasKoros = String(item.id || "").toUpperCase() === "V040" || /h[aá]rmas.?k[oö]r[oö]s/i.test(item.name || "");
+  const isKettosKoros = String(item.id || "").toUpperCase() === "V041" || /kett[oő]s.?k[oö]r[oö]s/i.test(item.name || "");
+  const isSebesKoros = String(item.id || "").toUpperCase() === "V042" || /sebes.?k[oö]r[oö]s/i.test(item.name || "");
+  const isKeletiFo = String(item.id || "").toUpperCase() === "V043" || /keleti.?f[oő]csatorna/i.test(item.name || "");
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -391,6 +397,18 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Közép-tiszai horgászat – horgászrend és jegyek | HorgászIránytű"
                                                                       : isTiszaAlso
                                                                         ? "Alsó-tiszai horgászat – horgászrend és területi jegyek | HorgászIránytű"
+                                                                      : isRaba
+                                                                        ? "á"
+                                                                      : isDrava
+                                                                        ? "r"
+                                                                      : isHarmasKoros
+                                                                        ? "á"
+                                                                      : isKettosKoros
+                                                                        ? "e"
+                                                                      : isSebesKoros
+                                                                        ? "e"
+                                                                      : isKeletiFo
+                                                                        ? "e"
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
@@ -466,6 +484,18 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Közép-tiszai horgászat: ismerd meg a 2026-os KTVHESZ horgászrendet, a vízterület határait és a területi jegyek feltételeit!"
                                                                       : isTiszaAlso
                                                                         ? "Alsó-tiszai horgászat Csongrád-Csanád vármegyében: ismerd meg a HECSMSZ szabályait, a folyószakasz sajátosságait és a jegyeket!"
+                                                                      : isRaba
+                                                                        ? "b"
+                                                                      : isDrava
+                                                                        ? "á"
+                                                                      : isHarmasKoros
+                                                                        ? "r"
+                                                                      : isKettosKoros
+                                                                        ? "t"
+                                                                      : isSebesKoros
+                                                                        ? "b"
+                                                                      : isKeletiFo
+                                                                        ? "l"
                                                                       : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
@@ -547,6 +577,18 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Közép-Tiszán – a Jász-Nagykun-Szolnok vármegyei szakasz"
                                                                       : isTiszaAlso
                                                                         ? "Horgászat az Alsó-Tiszán – tudnivalók a Csongrád-Csanád vármegyei szakaszról"
+                                                                      : isRaba
+                                                                        ? "a"
+                                                                      : isDrava
+                                                                        ? "v"
+                                                                      : isHarmasKoros
+                                                                        ? "m"
+                                                                      : isKettosKoros
+                                                                        ? "t"
+                                                                      : isSebesKoros
+                                                                        ? "e"
+                                                                      : isKeletiFo
+                                                                        ? "e"
                                                                       : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
@@ -622,6 +664,18 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "A Közép-Tisza Jász-Nagykun-Szolnok vármegye egyik meghatározó folyóvízi horgászterülete. A Közép-Tisza-vidéki Horgász Egyesületek Szövetsége (KTVHESZ) 2026-os helyi horgászrendje a Tisza 403 és 266,5 folyamkilométer közötti, mintegy 2410 hektáros vármegyei szakaszára is kiterjed; a nyilvántartott víztérkód 16-225-1-1. A folyó ezen a részen változatos kanyarulatokkal, sodorvonalakkal, part menti törésekkel és mellékvízi kapcsolatokkal kínál parti és csónakos horgászati lehetőségeket. A horgászat előtt fontos megismerni a KTVHESZ aktuális helyi horgászrendjét, mert a téli időszakban a harcsa célzott horgászatára, az éjszakai csónakos horgászatra és a vertikális módszerre is külön korlátozások vonatkozhatnak. A területi jegy érvényességét mindig a pontos folyamkilométer és víztérkód alapján ellenőrizd, különösen a vármegyehatárok közelében. A HorgászIránytű adatlapján összegyűjtöttük a közép-tiszai vízterület legfontosabb adatait és a hivatalos horgászrend elérhetőségét."
                                                                       : isTiszaAlso
                                                                         ? "A Tisza alsó szakasza Csongrád-Csanád vármegyében, a folyó 258 és 160 folyamkilométer közötti részén húzódik. A MOHOSZ 2026-os összevont területi jegyrendszere ezt a szakaszt külön halgazdálkodási vízterületként tartja nyilván, 06-003 víztérkóddal. A vízterület Szeged, Algyő, Mindszent és Csongrád térségében többféle parti és csónakos horgászati lehetőséget kínál; a sodrás, a vízállás és a meder változásai miatt a meghorgászható helyek időszakonként eltérhetnek. A halgazdálkodási hasznosító a Horgászegyesületek Csongrád Megyei Szövetsége (HECSMSZ), amely a Tiszára, a Marosra és a Hármas-Körös érintett szakaszaira is helyi előírásokat tesz közzé. A 2026–2027-es téli időszakban egyes folyószakaszokon külön korlátozások védik a telelő halállományt, ezért indulás előtt mindig ellenőrizd a szövetség legfrissebb közleményeit és a területi jegyed érvényességét. A HorgászIránytű adatlapján összegyűjtöttük az alsó-tiszai szakaszhoz kapcsolódó legfontosabb vízterületi információkat és a kezelő hivatalos tájékoztatását."
+                                                                      : isRaba
+                                                                        ? "i"
+                                                                      : isDrava
+                                                                        ? "a"
+                                                                      : isHarmasKoros
+                                                                        ? "a"
+                                                                      : isKettosKoros
+                                                                        ? "ő"
+                                                                      : isSebesKoros
+                                                                        ? "s"
+                                                                      : isKeletiFo
+                                                                        ? "t"
                                                                       : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
