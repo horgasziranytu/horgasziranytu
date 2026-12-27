@@ -306,6 +306,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isGyekenyesiTo = /gy[eé]k[eé]nyes/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V025";
   const isPalotasiTo = /palot[aá]s/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V026";
   const isEcsediTo = /ecs[eé]di/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V027";
+  const isEuroAqua = /euro[\s-]*aqua/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V028";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -361,7 +362,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                       ? "Palotási-víztározó – horgászat, horgászrend és jegyek | HorgászIránytű"
                                                       : isEcsediTo
                                                         ? "Ecsédi Vég-tó – bojlis horgászat és horgászhely-foglalás | HorgászIránytű"
-                                                        : `${item.name} – horgászati információk | HorgászIránytű`;
+                                                        : isEuroAqua
+                                                          ? "Euro Aqua Fishing – exkluzív bojlis horgászat Magyarországon | HorgászIránytű"
+                                                          : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -416,7 +419,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                       ? "Palotási-víztározó: ismerd meg a 2026-os horgászrend előírásait, a parti és bojlis jegyeket, valamint a csónakhasználat szabályait!"
                                                       : isEcsediTo
                                                         ? "Ecsédi Vég-tó: ismerd meg a 33 hektáros, tiszta vizű bányatavat, a klubtagság feltételeit és az előzetes horgászhely-foglalást!"
-                                                        : (() => {
+                                                        : isEuroAqua
+                                                          ? "Euro Aqua Fishing: fedezd fel a világhírű magyarországi pontyos horgászvizet, a privát horgászhelyeket, a foglalás és a szigorú C&R szabályok feltételeit!"
+                                                          : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -477,7 +482,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                       ? "Horgászat a Palotási-víztározón – szabályok és területi jegyek"
                                                       : isEcsediTo
                                                         ? "Horgászat az Ecsédi Vég-tavon – horgászhelyek és tudnivalók"
-                                                        : `${item.name} – horgászati információk`;
+                                                        : isEuroAqua
+                                                          ? "Horgászat az Euro Aqua tavon – exkluzív pontyhorgászat és foglalás"
+                                                          : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -532,7 +539,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                       ? "A Palotási-víztározó Nógrád vármegyében, Palotás község mellett található, mintegy 58,8 hektáros vízterület, amelyet 1972 óta a Palotás és Vidéke Sporthorgász Egyesület kezel. A tározó változatos partszakaszai, nádassal szegélyezett horgászállásai és gazdag halállománya miatt a hagyományos parti horgászat és a nagyhalas bojlis módszer kedvelt helyszíne. A vízen nappali és éjszakai horgászat is lehetséges, de a halas, sport- és bojlis jegyek eltérő horgászmódszerekre, bot- és csónakhasználatra jogosítanak. A csónakos használat csak a helyi szabályok betartásával, mentőmellény viselésével engedélyezett, csónakból horgászni azonban nem lehet. A sport- és bojlis horgászatnál a kifogott halakat vissza kell engedni, és kötelező a megfelelő halkímélő felszerelés használata. A horgászat előtt ellenőrizd az egyesület aktuális horgászrendjét, a jegytípusok feltételeit és az esetleges verseny miatti korlátozásokat. A HorgászIránytű adatlapján összegyűjtöttük a Palotási-víztározó legfontosabb vízterületi adatait, a hivatalos szabályzat és a jegyvásárlás elérhetőségét."
                                                       : isEcsediTo
                                                         ? "Az Ecsédi Vég-tó Heves vármegyében, Ecséd külterületén található, egy egykori külszíni lignitbánya zárógödréből kialakult, mintegy 33 hektáros horgászvíz. A forrásokból táplálkozó, tiszta vizű tó különleges adottságai közé tartoznak a mélyebb bányafalak, a víz alatti törések és a változatos mederviszonyok. A vízterület elsősorban nagyhalas és bojlis horgászatra kínál lehetőséget; a parton korlátozott számú, elkülönített horgászhely áll rendelkezésre. A tó magánterületként működik, a horgászat klubtagsághoz kötött, új vendég érkezése pedig meglévő tag ajánlásával vagy az üzemeltetővel történő előzetes egyeztetéssel lehetséges. A látogatás előtt ezért mindenképpen vedd fel a kapcsolatot a tó üzemeltetőjével, és tisztázd a foglalás, a belépés, valamint az aktuális horgászrend feltételeit. A HorgászIránytű adatlapján összegyűjtöttük az Ecsédi Vég-tó bemutatását, a hivatalos weboldal és a kapcsolattartás elérhetőségét."
-                                                        : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                                        : isEuroAqua
+                                                          ? "Az Euro Aqua Fishing a Balaton-felvidék közelében, Nemesvita térségében található, világszerte ismert, exkluzív pontyhorgászvíz. A korábbi kavicsbányászat helyén kialakult, mintegy 10 hektáros tó több szigettel, változatos mélységű mederrel és elkülönített horgászállásokkal rendelkezik. A víz különlegességét a nagytestű pontyállomány és a nemzetközi horgászturizmusban betöltött szerepe adja. Az Euro Aqua nem hagyományos, szabadon látogatható horgásztó: a horgászat előzetes foglalással, a szolgáltatóval egyeztetett feltételek és klubhoz kapcsolódó jogosultság alapján vehető igénybe. A horgászat kizárólag szigorú fogd meg és engedd vissza elven történik, a halak kezelése, mérlegelése és fotózása különösen szigorú szabályok szerint végezhető. A helyszínen előírt csalik és halkímélő eszközök használata kötelező, többek között az etetőhajó és a halradar sem engedélyezett. A foglalás előtt mindig ellenőrizd a szolgáltató aktuális szabályzatát, szezonját és elérhető időpontjait. A HorgászIránytű adatlapján összegyűjtöttük az Euro Aqua bemutatását, a hivatalos tájékoztatás és a foglalás elérhetőségét."
+                                                          : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
