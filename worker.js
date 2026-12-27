@@ -369,8 +369,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isHarmasKorosLower = String(item.id || "").toUpperCase() === "V089";
   const isKettosKorosSzanazug = String(item.id || "").toUpperCase() === "V090";
   const isSebesKorosHatarszakasz = String(item.id || "").toUpperCase() === "V091";
+  const isSioSiofok = String(item.id || "").toUpperCase() === "V092";
+  const isSioOzora = String(item.id || "").toUpperCase() === "V093";
+  const isSioTolnanemedi = String(item.id || "").toUpperCase() === "V094";
+  const isSioSimontornya = String(item.id || "").toUpperCase() === "V095";
+  const isSioPalfa = String(item.id || "").toUpperCase() === "V096";
+  const isSioTohosz = String(item.id || "").toUpperCase() === "V097";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const title =   isRabaGyorCity
+  const title =   isSioSiofok
+    ? "Sió-csatorna Siófoki HE szakasza – 92,8–122,8 fkm | HorgászIránytű"
+    : isSioOzora
+    ? "Sió-csatorna Ozorai Sió HE szakasza – 82–97 fkm | HorgászIránytű"
+    : isSioTolnanemedi
+    ? "Sió-csatorna Tolnanémedi szakasza – horgászat és jegyek | HorgászIránytű"
+    : isSioSimontornya
+    ? "Sió-csatorna Simontornyai szakasza – 68–77 fkm | HorgászIránytű"
+    : isSioPalfa
+    ? "Sió-csatorna Pálfa szakasza – 58–68 fkm | HorgászIránytű"
+    : isSioTohosz
+    ? "Sió-csatorna Tolna vármegyében – 0–58 fkm, 2027-es horgászrend | HorgászIránytű"
+    : isRabaGyorCity
     ? "Rába Győrben – GySEV vasúti híd és Petőfi híd közötti szakasz | HorgászIránytű"
     : isRabaGyorLower
     ? "Rába Győr alsó szakasza – Petőfi hídtól a torkolatig | HorgászIránytű"
@@ -561,7 +579,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
 
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
-  const description =   isRabaGyorCity
+  const description =   isSioSiofok
+    ? "Sió-csatornai horgászat a Siófoki Horgász Egyesület 92,8–122,8 fkm közötti, 14-025-1-1 víztérkódú szakaszán. Jegyek és tudnivalók."
+    : isSioOzora
+    ? "Sió-csatornai horgászat Ozora térségében: a 82–97 fkm közötti, 17-007-1-1 víztérkódú szakasz és az Ozorai Sió HE tudnivalói."
+    : isSioTolnanemedi
+    ? "Sió-csatorna horgászat Tolnanémedi térségében: ismerd meg a 77–82 fkm közötti, 17-006-1-1 víztérkódú szakaszt és a helyi jegyeket!"
+    : isSioSimontornya
+    ? "Sió-csatorna horgászat Simontornya térségében: 68–77 fkm, 17-005-1-1 víztérkód és helyi kezelői tudnivalók."
+    : isSioPalfa
+    ? "Sió-csatorna horgászat Pálfa térségében: ismerd meg az 58–68 fkm közötti, 17-004-1-1 víztérkódú szakaszt és a helyi előírásokat!"
+    : isSioTohosz
+    ? "Horgászat a Sió-csatorna 0–58 fkm közötti szakaszán: 17-003-1-1 víztérkód, TOHOSZ-kezelés és 2027-es horgászrend."
+    : isRabaGyorCity
     ? "Rába-horgászat Győrben a 08-183-1-1 víztérkódú, GySEV vasúti híd és Petőfi híd közötti szakaszon. Területi jegyek és helyi előírások."
     : isRabaGyorLower
     ? "Rába-horgászat Győr alsó szakaszán: ismerd meg a 08-184-1-1 víztérkódú, Petőfi hídtól a torkolatig tartó vízterületet és a kezelői szabályokat!"
@@ -753,7 +783,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
         return truncate(descParts.join(". "), 158);
       })();
-  const heading =   isRabaGyorCity
+  const heading =   isSioSiofok
+    ? "Horgászat a Sió-csatorna Siófoki HE által kezelt szakaszán – 92,8–122,8 fkm"
+    : isSioOzora
+    ? "Horgászat a Sió-csatorna Ozorai Sió HE szakaszán – 82–97 fkm"
+    : isSioTolnanemedi
+    ? "Horgászat a Sió-csatornán Tolnanémedi térségében – 77–82 fkm"
+    : isSioSimontornya
+    ? "Horgászat a Sió-csatornán Simontornya térségében – 68–77 fkm"
+    : isSioPalfa
+    ? "Horgászat a Sió-csatornán Pálfa térségében – 58–68 fkm"
+    : isSioTohosz
+    ? "Horgászat a Sió-csatornán a Dunától az 58. folyamkilométerig – TOHOSZ"
+    : isRabaGyorCity
     ? "Horgászat a Rába győri városi szakaszán – GySEV híd–Petőfi híd"
     : isRabaGyorLower
     ? "Horgászat a Rába alsó győri szakaszán – Petőfi hídtól a torkolatig"
@@ -944,7 +986,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
 
                                                                       : `${item.name} – horgászati információk`;
-  const intro =   isRabaGyorCity
+  const intro =   isSioSiofok
+    ? "A Sió-csatorna Siófoki Horgász Egyesület által kezelt szakasza a 92,8 és 122,8 folyamkilométer közötti rész, a Balatoni zsiliptől Felsőnyék térségéig. A víztérkódja 14-025-1-1; a MOHOSZ vízterületi nyilvántartása 34,6 hektáros vízterületként tartja számon. A szakasz horgászati jogosultságát a Siófoki Horgász Egyesület területi jegye biztosítja, a helyi szabályokat és a jegyvásárlás aktuális módját az egyesület tájékoztatása alapján kell ellenőrizni. A Sió-csatorna további szakaszai külön víztérkódok és kezelők alá tartoznak, ezért a Siófoki HE jegyének érvényességét nem szabad automatikusan kiterjeszteni a teljes csatornára."
+    : isSioOzora
+    ? "A Sió-csatorna Ozorai Sió Horgászegyesülethez tartozó szakasza a 82 és 97 folyamkilométer közötti rész, víztérkódja 17-007-1-1. A MOHOSZ vízterületi nyilvántartása 19 hektáros területet és az Ozorai Sió Horgászegyesületet nevezi meg kezelőként. A csatorna mentén a vízállás, a meder állapota és a parti hozzáférés változhat, ezért a horgászhely megközelítése előtt érdemes helyi tájékoztatást kérni. A közzétett vízterületi adatok a Siófoki HE 92,8–122,8 fkm közötti szakaszával 92,8 és 97 fkm között átfedést mutatnak; a tényleges kezelői határ és a jegy pontos érvényessége miatt horgászat előtt egyeztess az érintett egyesületekkel. A csatorna többi szakasza külön víztérkódon és kezelőnél szerepel."
+    : isSioTolnanemedi
+    ? "A Sió-csatorna Tolnanémedi Petőfi Horgászegyesülethez tartozó szakasza a 77 és 82 folyamkilométer között húzódik, víztérkódja 17-006-1-1. A MOHOSZ nyilvántartása 18 hektáros vízterületként tartja számon. A helyi horgászati feltételek eltérhetnek a csatorna szomszédos szakaszain érvényes szabályoktól; a Tolnanémedi Petőfi HE tájékoztatása szerint például a vízben állva történő horgászat tiltott lehet. Jegyvásárlás előtt érdeklődj az egyesületnél a mindenkor érvényes helyi horgászrendről és az engedély pontos területi hatályáról."
+    : isSioSimontornya
+    ? "A Sió-csatorna 68 és 77 folyamkilométer közötti szakasza a Simontornyai Horgász Egyesület kezelésében áll, víztérkódja 17-005-1-1. A MOHOSZ nyilvántartása 19 hektáros vízterületként sorolja fel. A csatorna ezen része külön halgazdálkodási vízterület a Tolnanémedi Petőfi HE 77–82 fkm közötti szakaszától és a Pálfa Községi Horgász és Halász Egyesület 58–68 fkm közötti szakaszától. A horgászat megkezdése előtt ellenőrizd a Simontornyai HE aktuális jegyfeltételeit és helyi horgászrendjét, mert a szomszédos szakaszokra váltott engedély nem feltétlenül érvényes itt."
+    : isSioPalfa
+    ? "A Sió-csatorna 58 és 68 folyamkilométer közötti szakaszának halgazdálkodási kezelője a Pálfa Községi Horgász és Halász Egyesület, víztérkódja 17-004-1-1. A MOHOSZ nyilvántartása 21 hektáros területként tartja számon. A szakasz a Simontornyai HE 68–77 fkm közötti, illetve a TOHOSZ által kezelt 0–58 fkm közötti vízterülettől különálló egység. A megfelelő területi jegy kiválasztásakor a folyamkilométert és a víztérkódot is ellenőrizd, a helyi előírásokról pedig a Pálfa Községi Horgász és Halász Egyesületnél tájékozódj."
+    : isSioTohosz
+    ? "A Sió-csatorna 0 és 58 folyamkilométer közötti szakasza a Dunától az 58. fkm-ig húzódik, víztérkódja 17-003-1-1, halgazdálkodási kezelője a Tolna Vármegyei Horgászegyesületek Szövetsége (TOHOSZ). A szövetség 2027. január 1-jétől érvényes általános és speciális horgászrendje is elérhető. A parti horgászat csak a helyi horgászrendben kijelölt partszakaszokon engedélyezett, a csónakos horgászatnak pedig külön feltételei vannak; a betorkolások és fokok 20 méteres körzetében február 1. és június 30. között tilos a halfogás. A ponty megtartható mérettartománya 30–60 centiméter. A 2027-es szezonban indulás előtt olvasd el a TOHOSZ aktuális horgászrendjét, és ellenőrizd, hogy a jegyed a főág mely részére és milyen módszerre jogosít."
+    : isRabaGyorCity
     ? "A Rába Győr városi szakasza a győri GySEV vasúti hídtól a Petőfi hídig húzódik, víztérkódja 08-183-1-1. A MOHOSZ vízterületi nyilvántartása a szakaszhoz a Magyar Vagon és Gépgyár Horgász Egyesületet kapcsolja kezelőként; a Sporthorgász Egyesületek Győr-Moson-Sopron megyei Szövetségének tájékoztatása szerint a szövetségi folyóvízi jegy is érvényes lehet, a fogási kvótát pedig a szomszédos Rába-szakaszokkal összevontan kell figyelembe venni. A városi folyószakaszon a parti hozzáférés, a hidak környezete és a helyi kezelői előírások határozzák meg a horgászat feltételeit. A 2027-es horgászat előtt ellenőrizd a Magyar Vagon és Gépgyár Horgász Egyesület aktuális horgászrendjét, valamint a jegy pontos érvényességét."
     : isRabaGyorLower
     ? "A Rába alsó győri szakasza a Petőfi hídtól a Duna-Rába torkolatig húzódik, víztérkódja 08-184-1-1. A MOHOSZ nyilvántartása a Rábatext Horgász Egyesületet nevezi meg halgazdálkodási hasznosítóként. A folyó ezen rövid, városi környezetben futó része külön vízterület a GySEV vasúti hídtól a Petőfi hídig tartó 08-183-1-1 szakasztól, ezért a két terület jegyfeltételeit és helyi szabályait nem szabad összekeverni. A 2023-ban közzétett Rábatext horgászrend visszavonásig érvényesnek jelöli magát, de a 2027-es horgászat előtt ellenőrizd, hogy a kezelő adott-e ki újabb szabályzatot vagy módosítást."
