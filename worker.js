@@ -293,6 +293,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isPecsiTo = String(item.id || "").toUpperCase() === "V012" || /p[eé]csi[s-]*t[oó]/i.test(item.name || "");
   const isSzelidiTo = /szelidi[\s-]*t[oó]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V013";
   const isAbertTo = /ab[eé]rt/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V014";
+  const isSzombathelyiTo = /szombathelyi/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V015";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -322,7 +323,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                             ? "Szelidi-tavi horgászat – horgászrend és jegyek | HorgászIránytű"
                             : isAbertTo
                               ? "Abért-tavi horgászat – horgászrend és C&R szabályok | HorgászIránytű"
-                              : `${item.name} – horgászati információk | HorgászIránytű`;
+                              : isSzombathelyiTo
+                                ? "Szombathelyi Csónakázó- és Horgásztó – horgászat és szabályok | HorgászIránytű"
+                                : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -351,7 +354,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                             ? "Szelidi-tavi horgászat Dunapatajnál: ismerd meg a 2026-os helyi horgászrend szabályait, a parti és csónakos lehetőségeket, valamint a jegyeket!"
                             : isAbertTo
                               ? "Abért-tavi horgászat Lukácsházánál: ismerd meg a 2026-os vasi horgászrendet, a fogd meg és engedd vissza szabályait és a jegyeket!"
-                              : (() => {
+                              : isSzombathelyiTo
+                                ? "Szombathelyi Csónakázó- és Horgásztó: ismerd meg a vasi horgászrend helyi előírásait, a parti horgászat szabályait és a jegyeket!"
+                                : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -386,7 +391,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                             ? "Horgászat a Szelidi-tavon – tudnivalók és területi jegyek"
                             : isAbertTo
                               ? "Horgászat a lukácsházi Abért I. és II. tavon – tudnivalók"
-                              : `${item.name} – horgászati információk`;
+                              : isSzombathelyiTo
+                                ? "Horgászat a szombathelyi Csónakázó- és Horgásztón – tudnivalók"
+                                : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -415,7 +422,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                             ? "A Szelidi-tó Dunapataj közelében, Bács-Kiskun vármegyében található, sekély, szikes jellegű állóvíz, amelynek partján üdülőterület és strandok is kialakultak. A tó és környezete országos jelentőségű természetvédelmi terület, ezért a horgászat során a vízparti élőhelyek védelmére és a kijelölt korlátozásokra is figyelni kell. A Szelidi-tó horgászati hasznosítását a Dunapataji Horgászegyesület végzi, amely rendszeresen gondoskodik a halállomány fenntartásáról és közzéteszi a helyi horgászati szabályokat. A parti és csónakos horgászat feltételei, a strandok közelében érvényes időszakos korlátozások, valamint a pergetésre és a megtartható halakra vonatkozó előírások eltérhetnek az általános szabályoktól. A horgászat megkezdése előtt mindig ellenőrizd az egyesület aktuális horgászrendjét és az adott jegytípus feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Szelidi-tóhoz kapcsolódó vízterületi információkat és a hivatalos egyesületi tájékoztatás elérhetőségét."
                             : isAbertTo
                               ? "A lukácsházi Abért I. és II. tó Vas vármegyében, Kőszeg és Lukácsháza térségében található mesterséges, árvízi tározóként is működő vízrendszer. A két tó együttes vízfelülete mintegy 25,85 hektár; a Gyöngyös-patak az Abért I. tavat táplálja, amely átfolyón keresztül kapcsolódik a második tóhoz. A tavak halgazdálkodási hasznosítója a Sporthorgász Egyesületek Vas Vármegyei Szövetsége. Az Abért-tavakon a horgászat különleges, fogd meg és engedd vissza szabályok szerint történik: a törpeharcsa kivételével a kifogott halakat kíméletesen vissza kell engedni. A 2026. január 1-jétől érvényes vasi horgászrend a horgászati időt, a megengedett módszereket és a két tó eltérő partszakaszainak használatát is részletesen szabályozza. A horgászat előtt ellenőrizd a szövetség aktuális horgászrendjét és a megfelelő területi jegy feltételeit. A HorgászIránytű adatlapján összegyűjtöttük az Abért-tavakhoz kapcsolódó vízterületi információkat és a hivatalos tájékoztatás elérhetőségét."
-                              : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                              : isSzombathelyiTo
+                                ? "A Szombathelyi Csónakázó- és Horgásztó két, egymás mellett fekvő, az egykori agyagbányászat után kialakított tóból áll. A kisebb Horgásztavat az Arany-patak táplálja, vize innen jut tovább a nagyobb Csónakázó-tóba. A horgásztó természetesebb partszakaszai, a városi környezetben kialakított horgászstégek és a tóban élő süllő-, balin- és békés halállomány változatos horgászati lehetőségeket kínálnak. A vízterület kezelője a Sporthorgász Egyesületek Vas Vármegyei Szövetsége. A 2026-os vasi horgászrend külön előírásokat határoz meg a vízminőség védelmére, a szoktató etetés korlátozására, a horgászstégek használatára és a csónakázó tó egyes részeire. Csónakból, a szigetről és télen lékről horgászni tilos; a horgászhely kiválasztásakor a sétányt és a többi látogatót is szabadon kell hagyni. A horgászat előtt ellenőrizd a szövetség aktuális horgászrendjét és területi jegyeit. A HorgászIránytű adatlapján összegyűjtöttük a két tóhoz kapcsolódó vízterületi információkat és a hivatalos tájékoztatás elérhetőségét."
+                                : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
