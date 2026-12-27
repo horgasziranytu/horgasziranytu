@@ -333,8 +333,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isBujtosi = String(item.id || "").toUpperCase() === "V052" || /bujtosi.?tavak/i.test(item.name || "");
   const isBanki = String(item.id || "").toUpperCase() === "V053" || /b[aá]nki.?t[oó]/i.test(item.name || "");
   const isBokodi = String(item.id || "").toUpperCase() === "V054" || /bokodi|oroszl[aá]nyi h[oő]er[oő]m[uű].?h[uű]t[oő]t[oó]/i.test(item.name || "");
+  const isGyalai = String(item.id || "").toUpperCase() === "V056";
+  const isTiszadobi = String(item.id || "").toUpperCase() === "V057";
+  const isDunaBudapestPest = String(item.id || "").toUpperCase() === "V058";
+  const isMosoniDuna = String(item.id || "").toUpperCase() === "V059";
+  const isGemenciDuna = String(item.id || "").toUpperCase() === "V060";
+  const isTataiOregTo = String(item.id || "").toUpperCase() === "V061";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const title = isBalaton
+  const title =   isTataiOregTo
+    ? "Tatai Öreg-tó – halgazdálkodás, természetvédelem és tudnivalók | HorgászIránytű"
+    : isGemenciDuna
+    ? "Gemenci dunai horgászat – szakaszok, horgászrend és jegyek | HorgászIránytű"
+    : isMosoniDuna
+    ? "Mosoni-Duna – horgászat, víztérkód és horgászrend | HorgászIránytű"
+    : isDunaBudapestPest
+    ? "Dunai horgászat Budapesten és Pest vármegyében – horgászrend és jegyek | HorgászIránytű"
+    : isTiszadobi
+    ? "Tiszadobi Holt-Tisza – horgászat, vízterület és tudnivalók | HorgászIránytű"
+    : isGyalai
+    ? "Gyálai-holtág – horgászat, szakaszok és vízterületi tudnivalók | HorgászIránytű"
+    : isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
     : isTiszaTo
       ? "Tisza-tavi horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -453,7 +471,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
 
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
-  const description = isBalaton
+  const description =   isTataiOregTo
+    ? "Tatai Öreg-tó: ismerd meg a 11-001-1-1 víztérkódú tó halgazdálkodási és természetvédelmi sajátosságait, valamint a horgászat korlátozását!"
+    : isGemenciDuna
+    ? "Gemenci dunai horgászat: tájékozódj a Duna 1493–1520 fkm közötti, TOHOSZ által kezelt szakaszáról és a 2027-es horgászrendről!"
+    : isMosoniDuna
+    ? "Mosoni-Duna horgászat: ismerd meg a 08-140-1-1 víztérkódú fő vízrendszert, a külön kezelt győri szakaszokat és a helyi szabályokat!"
+    : isDunaBudapestPest
+    ? "Dunai horgászat Budapesten és Pest vármegyében: ismerd meg a FŐHESZ 2027-es jegyeit, a folyószakaszokat és a víztérkódokat!"
+    : isTiszadobi
+    ? "Tiszadobi Holt-Tisza: ismerd meg a 15-010-1-1 víztérkódú, négy részre tagolódó holtág adottságait és a horgászat feltételeit!"
+    : isGyalai
+    ? "Gyálai-holtág horgászat: ismerd meg a Görbe, Lisztes–Sárgás és Fehérpart–Szilvás szakaszok eltérő adottságait és szabályait!"
+    : isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
       ? "Tisza-tavi horgászat: ismerd meg a 2026-os horgászrendet, a területi jegyeket, a vízterület sajátosságait és a fontos horgászati tudnivalókat!"
@@ -573,7 +603,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
         return truncate(descParts.join(". "), 158);
       })();
-  const heading = isBalaton
+  const heading =   isTataiOregTo
+    ? "Tatai Öreg-tó – halgazdálkodási terület, ahol a horgászat tilos"
+    : isGemenciDuna
+    ? "Horgászat a Gemenc térségében – a Duna 1493–1520 fkm közötti szakasza"
+    : isMosoniDuna
+    ? "Horgászat a Mosoni-Dunán – főág, mellékágak és külön kezelt szakaszok"
+    : isDunaBudapestPest
+    ? "Horgászat a Dunán Budapesten és Pest vármegyében – szakaszok és területi jegyek"
+    : isTiszadobi
+    ? "Horgászat a Tiszadobi Holt-Tiszán – a Darab-, Falu-, Malom- és Szűcs-Tisza"
+    : isGyalai
+    ? "Horgászat a Gyálai-holtágon – különálló szakaszok és helyi tudnivalók"
+    : isBalaton
     ? "Balatoni horgászat – információk a Balaton horgászvizéről"
     : isTiszaTo
       ? "Tisza-tavi horgászat – információk a Tisza-tóról"
@@ -692,7 +734,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
 
                                                                       : `${item.name} – horgászati információk`;
-  const intro = isBalaton
+  const intro =   isTataiOregTo
+    ? "A Tata belvárosában található Öreg-tó mintegy 215–230 hektáros, sekély, természetes tó, amely kiemelkedő természeti és madárvédelmi értéket képvisel. A nyilvántartásokban 11-001-1-1 víztérkóddal szerepel. Fontos tudni, hogy az Öreg-tó nem szabadon horgászható víz: a nyilvános kezelői tájékoztatások szerint a tó halgazdálkodási területén a sporthorgászat tilos, a halállományt a hagyományos lehalászásig védelem alatt tartják. A vízparton ezért ne a környező horgászvizek – például a Cseke-tó vagy a Derítő-tó – szabályaiból indulj ki, mert azok különálló vízterületek. A tó környezetének látogatásakor a természetvédelmi, közlekedési és területhasználati előírásokat is tartsd be. A HorgászIránytű adatlapja a vízterület azonosítását és a horgászati korlátozás egyértelmű bemutatását szolgálja."
+    : isGemenciDuna
+    ? "A Gemenc térségében húzódó Duna-szakasz horgászati szabályait a folyó pontos folyamkilométere és a halgazdálkodási vízterület besorolása alapján kell megállapítani. A Tolna Vármegyei Horgászegyesületek Szövetsége 2027-re közzétett vízterületi jegyzéke a Duna 1493–1520 folyamkilométer közötti szakaszát 17-002-1-1 víztérkóddal jelöli, és ehhez külön 2027-től érvényes horgászrend tartozik. Fontos, hogy a gemenci ártér holtágai és belső vizei több önálló halgazdálkodási vízterületet alkotnak, eltérő kezelőkkel és víztérkódokkal; ezek nem azonosak a Duna főágával. A Duna-Dráva Nemzeti Park területén természetvédelmi és területhasználati előírások is érvényesek, ezért a horgászat megtervezésekor a pontos partszakaszt, a területi jegy hatályát és a kezelő aktuális tájékoztatását egyaránt ellenőrizd."
+    : isMosoniDuna
+    ? "A Mosoni-Duna a Duna egyik jelentős mellékága, amely a Szigetközön keresztül Rajka térségétől a győri torkolatig húzódik. A Sporthorgász Egyesületek Győr-Moson-Sopron megyei Szövetségének nyilvántartása a Mosoni-Dunát és vízrendszerének jelentős részét 08-140-1-1 víztérkód alatt, 553,40 hektáros területként tartja számon. A győri szakasz egyes részei külön kódon szerepelnek: a Rábca-torkolat és a Kossuth híd közötti rész 08-145-1-1, a Kossuth hídtól a Pataházi zsilipig tartó szakasz pedig 08-146-1-1. A Mosoni-Duna holtágai és az Iparcsatorna sem minden esetben tartoznak ugyanahhoz a vízterülethez, ezért a területi jegy érvényességét mindig a pontos helyszín alapján ellenőrizd. A szövetség 2026-os horgászrendje 2027. január 31-ig érvényes; a következő időszakra figyeld a kezelő új szabályzatát és közleményeit."
+    : isDunaBudapestPest
+    ? "A Duna Budapest és Pest vármegyei szakaszán a horgászati jogosultságot a folyó pontos szakasza és a területi jegy érvényessége határozza meg. A fővárosi, 1630–1657 folyamkilométer közötti szakasz víztérkódja 01-002-1-1; a Budapest és Szob közötti, 1657–1708 folyamkilométeres rész, valamint a Szentendrei-Duna-ág a 13-031-1-1 víztérkódhoz tartozik. A Fővárosi Horgászegyesületek Szövetségének 2027-es dunai területi jegyei a közzétett feltételek szerint a 1630–1708 fkm közötti szakaszra és a Szentendrei-Duna-ágra is érvényesek. A Duna sodrása, vízállása és változatos medre miatt a horgászhely kiválasztásakor a biztonságos parti megközelítésre is figyelni kell. Jegyvásárlás előtt mindig ellenőrizd a jegyhez tartozó pontos vízterületeket, a helyi horgászrendet és az esetleges kíméleti területeket."
+    : isTiszadobi
+    ? "A Tiszadobi Holt-Tisza Szabolcs-Szatmár-Bereg vármegyében, Tiszadob térségében található, mintegy 70 hektáros holtág. A nyilvános vízterületi adatlapok 15-010-1-1 víztérkóddal jelölik; a holtágat a hullámtéri magángát és az átjárók négy részre, Darab-Tiszára, Falu-Tiszára, Malom-Tiszára és Szűcs-Tiszára tagolják. A vízterület változatos állóvízi élőhelyet kínál, de a vízpart megközelíthetősége és a horgászat feltételei az egyes részeken eltérhetnek. A nyilvános adatlapok a Hortobágyi Nemzeti Park Igazgatóságát nevezik meg kezelőként, ezt és a területi jegy aktuális érvényességét azonban horgászat előtt célszerű az illetékes szervezetnél is ellenőrizni. A 2027-es horgászatra az országos horgászrend mellett az adott vízre közzétett helyi előírások és eseti korlátozások az irányadók."
+    : isGyalai
+    ? "A Gyálai-holtág elnevezés több, egymással kapcsolatban álló, de horgászati és nyilvántartási szempontból nem feltétlenül egységes vízterületet takar Szeged és Röszke térségében. A rendszerhez a Görbe, a Lisztes–Sárgás, valamint a Fehérpart–Szilvás néven ismert szakaszokat is kapcsolják. A nyilvános horgászati adatlapok eltérő területnagyságokat és víztérkódokat sorolnak fel, a hatósági nyilvántartásban pedig a Fehérpart–Szilvás rész külön vízterületként is megjelenik. Emiatt a megfelelő területi jegy kiválasztásakor mindig a ténylegesen meghorgászni kívánt szakasz nevét és víztérkódját kell ellenőrizni. A holtág vízjárását a Tiszával fennálló kapcsolata is befolyásolhatja, a part menti használatra pedig helyi korlátozások vonatkozhatnak. A HorgászIránytű adatlapja a vízrendszer áttekintését segíti; indulás előtt ellenőrizd az illetékes kezelő aktuális tájékoztatását és a jegy pontos érvényességét."
+    : isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
       ? "A Tisza-tó, hivatalos nevén Kiskörei-víztározó, Magyarország második legnagyobb állóvize. A 127 négyzetkilométeres vízterületet nyílt vízfelületek, holtágak, morotvák, csatornák, szigetek és mocsaras élőhelyek teszik változatossá, ezért sokféle horgászati lehetőséget kínál. A Tisza-tavi horgászat előtt érdemes megismerni az aktuális helyi horgászrendet, a természetvédelmi előírásokat és a megfelelő területi jegyeket. A tó halgazdálkodási hasznosítója a Magyar Országos Horgász Szövetség (MOHOSZ), a helyi feladatokat a MOHOSZ Tisza-tavi Kirendeltsége látja el. A HorgászIránytű adatlapján összegyűjtöttük a Tisza-tóhoz kapcsolódó vízterületi információkat, a hivatalos horgászrend és a jegyvásárlás elérhetőségét, valamint az elérhető vízállás- és időjárási adatokat."
