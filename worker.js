@@ -292,6 +292,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isZamolyi = /z[aá]molyi/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V011";
   const isPecsiTo = String(item.id || "").toUpperCase() === "V012" || /p[eé]csi[s-]*t[oó]/i.test(item.name || "");
   const isSzelidiTo = /szelidi[\s-]*t[oó]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V013";
+  const isAbertTo = /ab[eé]rt/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V014";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -319,7 +320,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                           ? "Pécsi-tavi horgászat Orfűn – horgászrend és jegyek | HorgászIránytű"
                           : isSzelidiTo
                             ? "Szelidi-tavi horgászat – horgászrend és jegyek | HorgászIránytű"
-                            : `${item.name} – horgászati információk | HorgászIránytű`;
+                            : isAbertTo
+                              ? "Abért-tavi horgászat – horgászrend és C&R szabályok | HorgászIránytű"
+                              : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -346,7 +349,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                           ? "Pécsi-tavi horgászat Orfűn: ismerd meg a HEBMESZ kezelésében álló tó horgászati lehetőségeit, a helyi szabályokat és a területi jegyeket!"
                           : isSzelidiTo
                             ? "Szelidi-tavi horgászat Dunapatajnál: ismerd meg a 2026-os helyi horgászrend szabályait, a parti és csónakos lehetőségeket, valamint a jegyeket!"
-                            : (() => {
+                            : isAbertTo
+                              ? "Abért-tavi horgászat Lukácsházánál: ismerd meg a 2026-os vasi horgászrendet, a fogd meg és engedd vissza szabályait és a jegyeket!"
+                              : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -379,7 +384,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                           ? "Pécsi-tavi horgászat – információk az orfűi horgászvízről"
                           : isSzelidiTo
                             ? "Horgászat a Szelidi-tavon – tudnivalók és területi jegyek"
-                            : `${item.name} – horgászati információk`;
+                            : isAbertTo
+                              ? "Horgászat a lukácsházi Abért I. és II. tavon – tudnivalók"
+                              : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -406,7 +413,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                           ? "A Pécsi-tó az Orfűi-tórendszer legnagyobb tava, mintegy 69 hektáros vízfelülettel, a Mecsek északi oldalán, Pécstől rövid távolságra. A völgyzárógátas tó változatos mederviszonyai és gazdag halállománya miatt Baranya vármegye egyik meghatározó horgászvize; a ponty mellett amur, kárász, süllő, csuka és harcsa is megtalálható benne. A vízterület halgazdálkodási kezelője a Horgász Egyesületek Baranya Megyei Szövetsége (HEBMESZ). A horgászat feltételeit a szövetség helyi szabályai és az adott területi jegy határozzák meg; a csónakhasználat, az éjszakai horgászat és a behordás lehetősége jegytípustól függhet. Fontos különbség, hogy a Pécsi-tó nem azonos a szintén Orfűn található, külön egyesületi kezelésű Orfűi-tóval. A horgászat előtt ellenőrizd a Pécsi-tóra érvényes horgászrendet és jegyfeltételeket. A HorgászIránytű adatlapján összegyűjtöttük a Pécsi-tóhoz kapcsolódó vízterületi információkat és a kezelői tájékoztatás elérhetőségét."
                           : isSzelidiTo
                             ? "A Szelidi-tó Dunapataj közelében, Bács-Kiskun vármegyében található, sekély, szikes jellegű állóvíz, amelynek partján üdülőterület és strandok is kialakultak. A tó és környezete országos jelentőségű természetvédelmi terület, ezért a horgászat során a vízparti élőhelyek védelmére és a kijelölt korlátozásokra is figyelni kell. A Szelidi-tó horgászati hasznosítását a Dunapataji Horgászegyesület végzi, amely rendszeresen gondoskodik a halállomány fenntartásáról és közzéteszi a helyi horgászati szabályokat. A parti és csónakos horgászat feltételei, a strandok közelében érvényes időszakos korlátozások, valamint a pergetésre és a megtartható halakra vonatkozó előírások eltérhetnek az általános szabályoktól. A horgászat megkezdése előtt mindig ellenőrizd az egyesület aktuális horgászrendjét és az adott jegytípus feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Szelidi-tóhoz kapcsolódó vízterületi információkat és a hivatalos egyesületi tájékoztatás elérhetőségét."
-                            : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                            : isAbertTo
+                              ? "A lukácsházi Abért I. és II. tó Vas vármegyében, Kőszeg és Lukácsháza térségében található mesterséges, árvízi tározóként is működő vízrendszer. A két tó együttes vízfelülete mintegy 25,85 hektár; a Gyöngyös-patak az Abért I. tavat táplálja, amely átfolyón keresztül kapcsolódik a második tóhoz. A tavak halgazdálkodási hasznosítója a Sporthorgász Egyesületek Vas Vármegyei Szövetsége. Az Abért-tavakon a horgászat különleges, fogd meg és engedd vissza szabályok szerint történik: a törpeharcsa kivételével a kifogott halakat kíméletesen vissza kell engedni. A 2026. január 1-jétől érvényes vasi horgászrend a horgászati időt, a megengedett módszereket és a két tó eltérő partszakaszainak használatát is részletesen szabályozza. A horgászat előtt ellenőrizd a szövetség aktuális horgászrendjét és a megfelelő területi jegy feltételeit. A HorgászIránytű adatlapján összegyűjtöttük az Abért-tavakhoz kapcsolódó vízterületi információkat és a hivatalos tájékoztatás elérhetőségét."
+                              : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
