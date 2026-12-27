@@ -1302,8 +1302,8 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         "@type": "BreadcrumbList",
         "@id": `${pageUrl}#breadcrumb`,
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Főoldal", "item": siteUrl + "/" },
-          { "@type": "ListItem", "position": 2, "name": "Vízterületek", "item": siteUrl + "/vizteruletek/" },
+          { "@type": "ListItem", "position": 1, "name": "Főoldal", "item": new URL("/", pageUrl).toString() },
+          { "@type": "ListItem", "position": 2, "name": "Vízterületek", "item": new URL("/vizteruletek/", pageUrl).toString() },
           { "@type": "ListItem", "position": 3, "name": item.name }
         ]
       }
