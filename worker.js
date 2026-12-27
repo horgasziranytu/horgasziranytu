@@ -298,6 +298,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isTapolcaiMalomTo = /tapolcai.*malom/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V017";
   const isPapaiTavak = /p[aá]pai[s-]*tavak/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V018";
   const isGebartiTo = /g[eé]b[aá]rti/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V019";
+  const isSzalkaiTo = /sz[aá]lkai/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V020";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -337,7 +338,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                       ? "Pápai horgászvizek – horgászrend és területi jegyek | HorgászIránytű"
                                       : isGebartiTo
                                         ? "Gébárti-tavi horgászat Zalaegerszegen – horgászrend és jegyek | HorgászIránytű"
-                                        : `${item.name} – horgászati információk | HorgászIránytű`;
+                                        : isSzalkaiTo
+                                          ? "Szálkai-víztározó – horgászat, horgászrend és jegyek | HorgászIránytű"
+                                          : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -376,7 +379,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                       ? "Pápa és környéke horgászvizei: ismerd meg a Pápa és Vidéke Horgászegyesület vizeit, a helyi horgászrendeket és a területi jegyeket!"
                                       : isGebartiTo
                                         ? "Gébárti-tavi horgászat Zalaegerszegen: ismerd meg a 2026-os horgászrendet, a területi jegyeket és a tó horgászati sajátosságait!"
-                                        : (() => {
+                                        : isSzalkaiTo
+                                          ? "Szálkai-víztározó horgászat: ismerd meg a 2026-os TOHOSZ horgászrendet, a parti és bojlis jegyeket, valamint a tó sajátos szabályait!"
+                                          : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -421,7 +426,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                       ? "Horgászat Pápa térségének vizein – egyesületi tudnivalók és jegyek"
                                       : isGebartiTo
                                         ? "Horgászat a Gébárti-víztározón – szabályok és jegyinformációk"
-                                        : `${item.name} – horgászati információk`;
+                                        : isSzalkaiTo
+                                          ? "Horgászat a Szálkai-víztározón – szabályok és területi jegyek"
+                                          : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -460,7 +467,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                       ? "A Pápa és Vidéke Horgászegyesület többféle vízterületen biztosít horgászati lehetőséget Pápa és környékén. A szervezet által hasznosított vizek között megtalálható a Pápa-Borsosgyőri, közismert nevén Országúti-tó, a Nagyteveli-víztározó, valamint a Gerence-patak és a Marcal meghatározott szakasza. A tavak eltérő jellegűek: a bányászat után kialakult Borsosgyőri-tó mélyebb, tagolt medrű állóvíz, míg a Nagyteveli-víztározó vízgazdálkodási célból létrehozott, erdős környezetű tó. A horgászat feltételeit az egyesület helyi horgászrendje és az adott vízterületre érvényes területi jegy határozza meg; a csónakhasználat például csak a kijelölt vízen és külön feltételekkel engedélyezett. Fontos, hogy a „Pápai tavak” elnevezés több, egymástól eltérő vízterületet fog össze, ezért indulás előtt mindig ellenőrizd, melyik tóra vagy vízszakaszra szól a jegyed. A HorgászIránytű adatlapján összegyűjtöttük a Pápa és Vidéke Horgászegyesület vizeihez kapcsolódó alapinformációkat, a helyi horgászrend és a jegyvásárlási tájékoztatás elérhetőségét."
                                       : isGebartiTo
                                         ? "A Gébárti-víztározó Zalaegerszeg északi részén, Andráshida és Ságod térségében fekszik. A két kisebb patak felduzzasztásával kialakított, mintegy 32 hektáros mesterséges tó változatos mederviszonyokkal rendelkezik: a sekélyebb, bokros partszakaszoktól a gátnál található mélyebb mederrészekig többféle horgászhelyet kínál. A vízterület halgazdálkodási kezelője a Horgászegyesületek Zala Megyei Szövetsége. A Gébárti-tó népszerű horgászvíz, ugyanakkor a strand, a vízisportok és a tóparti szabadidős területek miatt a horgászat csak a helyi horgászrendben kijelölt helyeken és időszakokban végezhető. A szövetség 2026. február 1-jétől 2027. január 31-ig érvényes horgászrendje részletesen szabályozza többek között a horgászidőt, a gát és a műtárgyak környezetében érvényes tilalmakat, valamint az egyes jegytípusokhoz kapcsolódó feltételeket. A horgászat előtt ellenőrizd az aktuális területi jegyet és a tóra vonatkozó szabályokat. A HorgászIránytű adatlapján összegyűjtöttük a Gébárti-víztározóhoz kapcsolódó vízterületi információkat és a kezelő hivatalos tájékoztatásának elérhetőségét."
-                                        : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                        : isSzalkaiTo
+                                          ? "A Szálkai-víztározó Tolna vármegyében, Szálka község mellett, a Lajvér-patak völgyének elzárásával kialakított, mintegy 57 hektáros dombvidéki tározó. A változatos, tagolt mederben a sekélyebb parti részek mellett 6–9 méter mély szakaszok is előfordulnak, a tó halállományában pedig ponty, amur, csuka, süllő, harcsa és több békés halfaj is megtalálható. A vízterülethez a Tolna Vármegyei Horgászegyesületek Szövetsége (TOHOSZ) teszi közzé a 2026. évben érvényes horgász- és rekreációs halászrendeket. A víztározón egész évben, napi 24 órában lehet horgászni, de a strand környékén és egyes partszakaszokon külön területi, illetve időszakos korlátozások érvényesek. A bojlis és behúzós módszer csak a megfelelő külön területi jeggyel és az arra kijelölt helyeken engedélyezett; a csónakmotorra és a halradarra is külön szabályok vonatkoznak. A horgászat előtt ellenőrizd a TOHOSZ aktuális horgászrendjét és a választott jegytípus feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Szálkai-víztározóhoz kapcsolódó vízterületi információkat és a hivatalos szabályzat elérhetőségét."
+                                          : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
