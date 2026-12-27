@@ -311,6 +311,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isKiralyPonty = /kir[aá]ly[\s-]*ponty/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V030";
   const isPozsarTo = /pozs[aá]r/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V031";
   const isSzigetkoz = String(item.id || "").toUpperCase() === "V032" || /szigetk[oö]z/i.test(item.name || "");
+  const isRSD = String(item.id || "").toUpperCase() === "V033" || /r[aá]ckevei|soroks[aá]ri|\bRSD\b/i.test(item.name || "");
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -376,7 +377,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                 ? "Pozsár Horgásztó Lajosmizsén – horgászhelyek és vendégházak | HorgászIránytű"
                                                                 : isSzigetkoz
                                                                   ? "Szigetközi horgászat – mellékágak, horgászrend és jegyek | HorgászIránytű"
-                                                                  : `${item.name} – horgászati információk | HorgászIránytű`;
+                                                                  : isRSD
+                                                                    ? "Ráckevei-Soroksári-Duna (RSD) – horgászrend és jegyek | HorgászIránytű"
+                                                                    : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -441,7 +444,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                 ? "Pozsár Horgásztó Lajosmizsén: ismerd meg a 12 hektáros tavat, a 18 foglalható horgászhelyet, a faházakat és a fogd meg és engedd vissza szabályokat!"
                                                                 : isSzigetkoz
                                                                   ? "Szigetközi horgászat a Duna mellékágaiban: ismerd meg a 2026-os horgászrendet, a területi jegyeket és a természetvédelmi korlátozásokat!"
-                                                                  : (() => {
+                                                                  : isRSD
+                                                                    ? "Ráckevei-Soroksári-Duna horgászat: ismerd meg a 2026-os RDHSZ horgászrendet, a területi jegyeket és az RSD mellékvizeinek szabályait!"
+                                                                    : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -512,7 +517,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                 ? "Horgászat a lajosmizsei Pozsár-tavon – horgászhelyek és szabályok"
                                                                 : isSzigetkoz
                                                                   ? "Szigetközi horgászat – tudnivalók a hullámtéri mellékágakról és a helyi szabályokról"
-                                                                  : `${item.name} – horgászati információk`;
+                                                                  : isRSD
+                                                                    ? "Horgászat az RSD-n – tudnivalók a Kvassay- és Tassi-zsilip közötti Duna-ágról"
+                                                                    : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -577,7 +584,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                 ? "A Pozsár Horgásztó Lajosmizse északnyugati határában, Bács-Kiskun vármegyében található, parkosított környezetben kialakított, mintegy 12 hektáros horgászvíz. A tó átlagos mélysége körülbelül 1,8 méter, folyamatos frissvíz-utánpótlását a közeli ásványvízüzem többletvize biztosítja. A parton egymástól megfelelő távolságban kialakított, eltérő felszereltségű horgászhelyek találhatók; a vendégek stéges vagy faházas állások közül választhatnak, a szigeten különleges elhelyezkedésű hely is foglalható. A tó üzemeltetője a zavartalan, élményközpontú horgászatot részesíti előnyben, ezért a horgászhelyek száma korlátozott, és kizárólag előzetes időpont-egyeztetéssel vehetők igénybe. A Pozsár-tavon a fogd meg és engedd vissza elv érvényesül; a halak védelme érdekében kötelező a megfelelő merítő, pontybölcső vagy matrac és a szájfertőtlenítő használata. A helyi szabályzat külön rendelkezik a parti és csónakos pergetésről, a csónakhasználatról, valamint a horgászhelyek felszereltségéről. A HorgászIránytű adatlapján összegyűjtöttük a Pozsár Horgásztó bemutatását, a hivatalos horgászrend, a helyfoglalás és a vendégházak elérhetőségét."
                                                                 : isSzigetkoz
                                                                   ? "A Szigetközi hullámtéri ágrendszer a Duna északi, magyarországi szakaszán, Győr-Moson-Sopron vármegyében húzódó, kiterjedt mellékág- és ártéri vízrendszer. A víztérkódja 08-223-1-1, a nyilvántartott vízterület több mint ezer hektár; a Rajkai, Tejfalui, Cikolai, Bodaki, Dunaremetei, Lipót–Ásványi, Bagaméri és Patkányosi mellékágak, valamint belső tavak alkotják. A változatos vízterületen a sodróbb ágak és a csendesebb mellékágak eltérő horgászati lehetőségeket kínálnak, ezért a horgászat megtervezésekor fontos a pontos helyszín és a területi jegy érvényességének ellenőrzése. A vízterület halgazdálkodási kezelője a Sporthorgász Egyesületek Győr-Moson-Sopron megyei Szövetsége. A 2026. január 1-jétől hatályos szövetségi horgászrend külön rendelkezik a mellékágak használatáról, a kíméleti és tiltott területekről, valamint a szezonális korlátozásokról; a Szigetközi ágrendszerben november 1. és március 31. között halradar és szonár használata tilos. A természetvédelmi területeken további engedélyezési és területhasználati előírások is érvényesek. Horgászat előtt mindig ellenőrizd a kezelő aktuális horgászrendjét, a területi jegy pontos érvényességét és a kijelölt korlátozásokat. A HorgászIránytű adatlapján összegyűjtöttük a Szigetközi hullámtéri ágrendszer legfontosabb vízterületi információit és a hivatalos tájékoztatás elérhetőségét."
-                                                                  : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                                                  : isRSD
+                                                                    ? "A Ráckevei–Soroksári-Duna (RSD) a Duna Kvassay-zsilip és Tassi-zsilip közötti, mintegy 57 kilométer hosszú mellékága, amely Pest vármegye déli részén számos települést és változatos vízparti környezetet érint. A főágat mellékágak, holtágak és hókonyok kapcsolják a környező vízrendszerhez, ezért a parti, stéges és csónakos horgászat helyszínei eltérő adottságúak. A nyilvántartott RSD-vízterület víztérkódja 13-017-1-1, halgazdálkodási hasznosítója a Ráckevei Dunaági Horgász Szövetség (RDHSZ), amely a MOHOSZ-szal kötött megállapodás alapján látja el a vízterület kezelését. A szövetség 2026. évi horgászrendje az RSD-re és több kapcsolódó mellékvízre is kiterjed, és külön szabályozza többek között a horgászati időszakokat, a készségek számát, a kíméleti területeket, valamint a behúzós horgászat feltételeit. A területi jegyek érvényessége jegytípusonként eltérhet, ezért horgászat előtt ellenőrizd, hogy az engedélyed pontosan mely vízterületekre és módszerekre jogosít. A HorgászIránytű adatlapján összegyűjtöttük az RSD legfontosabb vízterületi információit, a hivatalos horgászrend és a jegyvásárlás elérhetőségét."
+                                                                    : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
