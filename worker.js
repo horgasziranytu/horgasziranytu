@@ -308,6 +308,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isEcsediTo = /ecs[eé]di/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V027";
   const isEuroAqua = /euro[\s-]*aqua/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V028";
   const isOhatIII = /ohat\s*iii/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V029";
+  const isKiralyPonty = /kir[aá]ly[\s-]*ponty/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V030";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -367,7 +368,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                           ? "Euro Aqua Fishing – exkluzív bojlis horgászat Magyarországon | HorgászIránytű"
                                                           : isOhatIII
                                                             ? "Ohati III. horgásztó – bojlis horgászat és jegyek | HorgászIránytű"
-                                                            : `${item.name} – horgászati információk | HorgászIránytű`;
+                                                            : isKiralyPonty
+                                                              ? "Király Ponty Horgásztó – nagyhalas pontyhorgászat Mocsán | HorgászIránytű"
+                                                              : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -426,7 +429,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                           ? "Euro Aqua Fishing: fedezd fel a világhírű magyarországi pontyos horgászvizet, a privát horgászhelyeket, a foglalás és a szigorú C&R szabályok feltételeit!"
                                                           : isOhatIII
                                                             ? "Ohati III. horgásztó a Hortobágyon: ismerd meg a 25,5 hektáros tavat, a bojlis horgászatot, a helyfoglalást és a 2026-os jegyeket!"
-                                                            : (() => {
+                                                            : isKiralyPonty
+                                                              ? "Király Ponty Horgásztó Mocsán: ismerd meg a nagytestű pontyokra specializálódott tavat, a faházas állásokat, a foglalást és a C&R szabályokat!"
+                                                              : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -491,7 +496,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                           ? "Horgászat az Euro Aqua tavon – exkluzív pontyhorgászat és foglalás"
                                                           : isOhatIII
                                                             ? "Horgászat az Ohati III. tavon – szabályok és jegyinformációk"
-                                                            : `${item.name} – horgászati információk`;
+                                                            : isKiralyPonty
+                                                              ? "Horgászat a mocsai Király Ponty Horgásztavon – horgászhelyek és szabályok"
+                                                              : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -550,7 +557,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                           ? "Az Euro Aqua Fishing a Balaton-felvidék közelében, Nemesvita térségében található, világszerte ismert, exkluzív pontyhorgászvíz. A korábbi kavicsbányászat helyén kialakult, mintegy 10 hektáros tó több szigettel, változatos mélységű mederrel és elkülönített horgászállásokkal rendelkezik. A víz különlegességét a nagytestű pontyállomány és a nemzetközi horgászturizmusban betöltött szerepe adja. Az Euro Aqua nem hagyományos, szabadon látogatható horgásztó: a horgászat előzetes foglalással, a szolgáltatóval egyeztetett feltételek és klubhoz kapcsolódó jogosultság alapján vehető igénybe. A horgászat kizárólag szigorú fogd meg és engedd vissza elven történik, a halak kezelése, mérlegelése és fotózása különösen szigorú szabályok szerint végezhető. A helyszínen előírt csalik és halkímélő eszközök használata kötelező, többek között az etetőhajó és a halradar sem engedélyezett. A foglalás előtt mindig ellenőrizd a szolgáltató aktuális szabályzatát, szezonját és elérhető időpontjait. A HorgászIránytű adatlapján összegyűjtöttük az Euro Aqua bemutatását, a hivatalos tájékoztatás és a foglalás elérhetőségét."
                                                           : isOhatIII
                                                             ? "Az Ohati III. horgásztó a Hortobágyi Halgazdaság Zrt. Ohati Horgász- és Bemutató Központjának része, a Hortobágyi puszta szívében, a Gyökérkúti tóegység területén. A 25,5 hektáros tó nagy és változatos halállományáról, valamint a kapitális pontyokról, amurokról és ragadozó halakról ismert. A tó elsősorban a nagyhalas és bojlis horgászat kedvelt célpontja; a horgászok akár 100 órás folyamatos horgászatra jogosító jegyet is választhatnak. A központ többféle napijegyet, családi jegyet, éjszakai kiegészítőt és hosszabb időtartamú bojlis jegyet kínál. A horgászhelyek előzetesen foglalhatók, a napijegyeket pedig a helyszíni halőrháznál lehet kiváltani. A tó szezonális nyitvatartással működik, hétfőnként és szerdánként zárva tart, ezért az indulás előtt mindig ellenőrizd az aktuális nyitvatartást és a jegytípushoz tartozó időkorlátokat. A HorgászIránytű adatlapján összegyűjtöttük az Ohati III. tó vízterületi adatait, a hivatalos horgászrend, a jegyvásárlás és a helyfoglalás elérhetőségét."
-                                                            : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                                            : isKiralyPonty
+                                                              ? "A Király Ponty Horgásztó Komárom-Esztergom vármegyében, Mocsa határában, a Naszályi út mellett található, egykori sóderbányából kialakított, mintegy 5 hektáros horgászvíz. A kavicsos medrű tóban több méter mély részek és változatos part menti horgászhelyek találhatók; a parton kialakított állások között stéges és természetes partszakaszok is vannak. A tó elsősorban a nagytestű pontyokra és amurokra specializálódott, több horgászhelyhez kényelmes faház, áramellátás és egyéb szolgáltatás tartozik. A horgászat sporthorgászati szemléletű, a kifogott halakat kíméletesen vissza kell engedni. A halak védelme érdekében kötelező a megfelelő pontybölcső vagy vastag matrac, a nagy méretű merítő és a fertőtlenítő használata; a helyi szabályzat a zsinórvastagságot, a horogméretet és az etetési mennyiséget is meghatározza. A horgászhelyek előzetes foglalása telefonon történik, a csónakhasználat pedig saját felelősségre, kötelező mentőmellény mellett lehetséges. A HorgászIránytű adatlapján összegyűjtöttük a Király Ponty Horgásztó bemutatását, a hivatalos szabályzat és a helyfoglalás elérhetőségét."
+                                                              : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
