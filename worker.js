@@ -339,8 +339,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isMosoniDuna = String(item.id || "").toUpperCase() === "V059";
   const isGemenciDuna = String(item.id || "").toUpperCase() === "V060";
   const isTataiOregTo = String(item.id || "").toUpperCase() === "V061";
+  const isFenyesTavak = String(item.id || "").toUpperCase() === "V062";
+  const isSostoiFehervar = String(item.id || "").toUpperCase() === "V063";
+  const isSiratoHoltag = String(item.id || "").toUpperCase() === "V064";
+  const isCarpDreamLake = String(item.id || "").toUpperCase() === "V065";
+  const isDunaGyMS = String(item.id || "").toUpperCase() === "V066";
+  const isDunaKEM = String(item.id || "").toUpperCase() === "V067";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const title =   isTataiOregTo
+  const title =   isDunaKEM
+    ? "Duna, Komárom-Esztergom vármegye – horgászrend és jegyek | HorgászIránytű"
+    : isDunaGyMS
+    ? "Duna, Győr-Moson-Sopron vármegye – horgászat és területi jegyek | HorgászIránytű"
+    : isCarpDreamLake
+    ? "Carp Dream Lake – bojlis horgászat Tornyiszentmiklósnál | HorgászIránytű"
+    : isSiratoHoltag
+    ? "Békésszentandrási Sirató-holtág – horgászat és horgászrend | HorgászIránytű"
+    : isSostoiFehervar
+    ? "Sóstói-tó, Székesfehérvár – természetvédelem és horgászati tilalom | HorgászIránytű"
+    : isFenyesTavak
+    ? "Fényes-tavak, Tata – horgászat és helyi tudnivalók | HorgászIránytű"
+    : isTataiOregTo
     ? "Tatai Öreg-tó – halgazdálkodás, természetvédelem és tudnivalók | HorgászIránytű"
     : isGemenciDuna
     ? "Gemenci dunai horgászat – szakaszok, horgászrend és jegyek | HorgászIránytű"
@@ -471,7 +489,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
 
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
-  const description =   isTataiOregTo
+  const description =   isDunaKEM
+    ? "Dunai horgászat Komárom-Esztergom vármegyében: ismerd meg a 11-009-1-1 víztérkódú, 1770,3–1708 fkm közötti szakaszt és a KEMHESZ szabályait!"
+    : isDunaGyMS
+    ? "Dunai horgászat Győr-Moson-Sopron vármegyében: ismerd meg a 08-032-1-1 víztérkódú, 1850–1770,3 fkm közötti szakaszt és a szövetségi szabályokat!"
+    : isCarpDreamLake
+    ? "Carp Dream Lake Tornyiszentmiklósnál: 16 hektáros bányató nagytestű pontyokkal, foglalható horgászállásokkal és C&R lehetőséggel. Ismerd meg a feltételeket!"
+    : isSiratoHoltag
+    ? "Békésszentandrási Sirató-holtág: ismerd meg a KHESZ 04-006-1-1 vízterületét, a 37,1 hektáros holtágat és a területi jegyeket!"
+    : isSostoiFehervar
+    ? "A székesfehérvári Sóstó természetvédelmi terület: a tavon tilos horgászni. Ismerd meg a védett élőhely szabályait és a korlátozás okait!"
+    : isFenyesTavak
+    ? "Fényes-tavak Tatán: ismerd meg a Fényesfürdő forrástavainak horgászati lehetőségeit, a 11-0013-1-5 víztérkódot és a helyi feltételeket!"
+    : isTataiOregTo
     ? "Tatai Öreg-tó: ismerd meg a 11-001-1-1 víztérkódú tó halgazdálkodási és természetvédelmi sajátosságait, valamint a horgászat korlátozását!"
     : isGemenciDuna
     ? "Gemenci dunai horgászat: tájékozódj a Duna 1493–1520 fkm közötti, TOHOSZ által kezelt szakaszáról és a 2027-es horgászrendről!"
@@ -603,7 +633,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
         return truncate(descParts.join(". "), 158);
       })();
-  const heading =   isTataiOregTo
+  const heading =   isDunaKEM
+    ? "Horgászat a Dunán Komárom-Esztergom vármegyében – 1770,3–1708 fkm"
+    : isDunaGyMS
+    ? "Horgászat a Dunán Győr-Moson-Sopron vármegyében – 1850–1770,3 fkm"
+    : isCarpDreamLake
+    ? "Carp Dream Lake – nagyhalas bojlis horgászat Tornyiszentmiklósnál"
+    : isSiratoHoltag
+    ? "Horgászat a Békésszentandrási Sirató-holtágon – KHESZ vízterület"
+    : isSostoiFehervar
+    ? "Székesfehérvári Sóstó – természetvédelmi terület, ahol tilos horgászni"
+    : isFenyesTavak
+    ? "Horgászat a tatai Fényes-tavakon – forrástavak és helyi szabályok"
+    : isTataiOregTo
     ? "Tatai Öreg-tó – halgazdálkodási terület, ahol a horgászat tilos"
     : isGemenciDuna
     ? "Horgászat a Gemenc térségében – a Duna 1493–1520 fkm közötti szakasza"
@@ -734,7 +776,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
 
                                                                       : `${item.name} – horgászati információk`;
-  const intro =   isTataiOregTo
+  const intro =   isDunaKEM
+    ? "A Duna Komárom-Esztergom vármegyei szakasza a komáromi vasúti hídtól az Ipoly torkolatáig, a 1770,3 és 1708 folyamkilométer közötti részen húzódik. A vízterület víztérkódja 11-009-1-1, halgazdálkodási kezelője a Komárom-Esztergom Vármegyei Horgászegyesületek Szövetsége (KEMHESZ). A szakasz Komárom, Almásfüzitő, Dunaalmás, Neszmély, Lábatlan, Nyergesújfalu, Tát és Esztergom térségében kínál folyóvízi horgászati lehetőségeket; a parti hozzáférést és a meghorgászható helyeket a vízállás jelentősen befolyásolhatja. A területi jegy egyes mellékvizekre is kiterjedhet, de ezek között időszakos vízfolyások is vannak, ezért az adott hely aktuális horgászhatóságát külön ellenőrizni kell. A KEMHESZ 2026-os dunai horgászrendje a 2026-os horgászévre szólt; a 2027-es horgászat előtt az új szabályzatot és jegyérvényességet ellenőrizd."
+    : isDunaGyMS
+    ? "A Duna Győr-Moson-Sopron vármegyei szakasza az országhatártól a komáromi vasúti hídig, a 1850 és 1770,3 folyamkilométer közötti magyar oldali folyószakaszon húzódik. A vízterület víztérkódja 08-032-1-1, halgazdálkodási kezelője a Sporthorgász Egyesületek Győr-Moson-Sopron megyei Szövetsége. A főmeder mellett a területi jegy érvényessége több jobb parti mellékágrendszerre és betorkolló vízfolyásra is kiterjedhet, köztük a Gönyűi, Véneki és Nagybajcsi mellékágrendszerekre; a kivételeket és az egyes jegytípusok pontos hatályát a szövetség jegytájékoztatója rögzíti. A Szigetköz közelsége miatt a vízállás és a természetvédelmi korlátozások a megközelíthetőséget is befolyásolhatják. A szövetség 2026-os helyi horgászrendje 2027. január 31-ig érvényes, ezért a következő horgászév előtt ellenőrizd az új szabályzat megjelenését."
+    : isCarpDreamLake
+    ? "A Carp Dream Lake Tornyiszentmiklós közelében, a szlovén határ térségében található, mintegy 16 hektáros bányató, amely elsősorban nagytestű pontyokra specializálódott bojlis horgászvízként ismert. A tó változatos mélységű, egyes részei a hét métert is elérik, a horgászat pedig előre egyeztetett, foglalható állásokból történik. A nyilvános tóismertető több különálló horgászpozíciót, Catch & Release jegyet, csónakhasználati és behordási lehetőséget is felsorol. A horgászhelyek kapacitása és a használható botok száma pozíciónként eltér, ezért a foglalás előtt mindig a tó üzemeltetőjének aktuális szabályzatát kell ellenőrizni. A Carp Dream Lake magánüzemeltetésű horgászvíz; a foglalás, a díjak és a helyszíni feltételek tekintetében az üzemeltető közvetlen tájékoztatása az irányadó."
+    : isSiratoHoltag
+    ? "A Békésszentandrási Sirató-holtág a Hármas-Körös mentett oldalán, Békésszentandrás és Öcsöd térségében található, 4,9 folyamkilométer hosszú, 37,1 hektáros holtág. A teljes vízterületet a Körösvidéki Horgász Egyesületek Szövetsége (KHESZ) kezeli, a Kákafoki összekötő csatornával együtt; víztérkódja 04-006-1-1. A holtág átlagos vízmélysége a kezelő ismertetése szerint 1,8 méter, partjain beépített nyaralóövezetek és szabadon megközelíthető horgászhelyek egyaránt találhatók. A jellemző halfajok közé tartozik a ponty, az amur, a csuka, a süllő és a keszegfélék. A KHESZ többféle időtartamú és jogosultságú területi jegyet kínál a vízterületre. Horgászat előtt ellenőrizd a szövetség aktuális horgászrendjét, a jegyed érvényességét és az esetleges időszakos korlátozásokat."
+    : isSostoiFehervar
+    ? "A Székesfehérvár déli részén található Sóstó kiemelkedő természeti értékű, védett vizes élőhely, amely a Sóstó-Homokbánya és a helyi védettségű Sóstó Természetvédelmi Terület része. A tó és környezete fontos élőhelyet biztosít számos védett és fokozottan védett faj számára. A Városgondnokság és a városi tájékoztatás egyértelműen jelzi, hogy a Sóstó területén tilos a horgászat; a tiltás nem csupán egyes partszakaszokra, hanem a természetvédelmi tóra vonatkozik. A vízben élő halak a védett ökoszisztéma részét képezik, ezért a tó nem kezelhető szabadon látogatható horgászvízként. A környék felkeresésekor tartsd be a kihelyezett jelzéseket, és a horgászati lehetőségeket ne keverd össze Székesfehérvár más, különálló horgásztavaival."
+    : isFenyesTavak
+    ? "A tatai Fényes-forrásvidék több, egymástól eltérő rendeltetésű tóból és víztérből áll. A horgászati célú Fényesfürdő-vízrendszer a nyilvántartásokban 11-0013-1-5 víztérkóddal és 2,5 hektáros területtel szerepel; a helyi önkormányzati tájékoztatás az Arany Ponty Horgász Egyesületet nevezi meg kezelőként. A fürdő és a természetvédelmi forrásvidék más részei nem tekinthetők automatikusan horgászható víznek, ezért fontos a kijelölt horgásztó és az egyéb tavak megkülönböztetése. A korábbi helyi tájékoztatás szerint napijeggyel napkeltétől napnyugtáig lehet horgászni, csónak használata nem engedélyezett, a lékhorgászat pedig tilos. Mivel ezek az információk korábbi önkormányzati adatlapról származnak, indulás előtt mindenképpen egyeztess az egyesülettel az aktuális jegyekről és szabályokról."
+    : isTataiOregTo
     ? "A Tata belvárosában található Öreg-tó mintegy 215–230 hektáros, sekély, természetes tó, amely kiemelkedő természeti és madárvédelmi értéket képvisel. A nyilvántartásokban 11-001-1-1 víztérkóddal szerepel. Fontos tudni, hogy az Öreg-tó nem szabadon horgászható víz: a nyilvános kezelői tájékoztatások szerint a tó halgazdálkodási területén a sporthorgászat tilos, a halállományt a hagyományos lehalászásig védelem alatt tartják. A vízparton ezért ne a környező horgászvizek – például a Cseke-tó vagy a Derítő-tó – szabályaiból indulj ki, mert azok különálló vízterületek. A tó környezetének látogatásakor a természetvédelmi, közlekedési és területhasználati előírásokat is tartsd be. A HorgászIránytű adatlapja a vízterület azonosítását és a horgászati korlátozás egyértelmű bemutatását szolgálja."
     : isGemenciDuna
     ? "A Gemenc térségében húzódó Duna-szakasz horgászati szabályait a folyó pontos folyamkilométere és a halgazdálkodási vízterület besorolása alapján kell megállapítani. A Tolna Vármegyei Horgászegyesületek Szövetsége 2027-re közzétett vízterületi jegyzéke a Duna 1493–1520 folyamkilométer közötti szakaszát 17-002-1-1 víztérkóddal jelöli, és ehhez külön 2027-től érvényes horgászrend tartozik. Fontos, hogy a gemenci ártér holtágai és belső vizei több önálló halgazdálkodási vízterületet alkotnak, eltérő kezelőkkel és víztérkódokkal; ezek nem azonosak a Duna főágával. A Duna-Dráva Nemzeti Park területén természetvédelmi és területhasználati előírások is érvényesek, ezért a horgászat megtervezésekor a pontos partszakaszt, a területi jegy hatályát és a kezelő aktuális tájékoztatását egyaránt ellenőrizd."
