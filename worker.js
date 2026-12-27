@@ -328,6 +328,11 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isMartely = String(item.id || "").toUpperCase() === "V047" || /m[aá]rt[eé]ly/i.test(item.name || "");
   const isFaddDombori = String(item.id || "").toUpperCase() === "V048" || /fadd.?dombori/i.test(item.name || "");
   const isBelsoBeda = String(item.id || "").toUpperCase() === "V049" || /bels[oő].?b[eé]da/i.test(item.name || "");
+  const isPeresi = String(item.id || "").toUpperCase() === "V050" || /peresi.?holt/i.test(item.name || "");
+  const isLeveleki = String(item.id || "").toUpperCase() === "V051" || /leveleki.?v[ií]zt[aá]roz[oó]/i.test(item.name || "");
+  const isBujtosi = String(item.id || "").toUpperCase() === "V052" || /bujtosi.?tavak/i.test(item.name || "");
+  const isBanki = String(item.id || "").toUpperCase() === "V053" || /b[aá]nki.?t[oó]/i.test(item.name || "");
+  const isBokodi = String(item.id || "").toUpperCase() === "V054" || /bokodi|oroszl[aá]nyi h[oő]er[oő]m[uű].?h[uű]t[oő]t[oó]/i.test(item.name || "");
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -427,6 +432,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Fadd-Dombori Holt-Duna – horgászat, horgászrend és jegyek | HorgászIránytű"
                                                                       : isBelsoBeda
                                                                         ? "Belső-Béda holtág – szakaszok, horgászrend és jegyek | HorgászIránytű"
+                                                                      : isPeresi
+
+                                                                        ? "Peresi-holtág – horgászat, horgászrend és jegyek | HorgászIránytű"
+
+                                                                      : isLeveleki
+
+                                                                        ? "Leveleki-víztározó – horgászat és horgászati tudnivalók | HorgászIránytű"
+
+                                                                      : isBujtosi
+
+                                                                        ? "Bujtosi-tavak – horgászrend és területi jegyek | HorgászIránytű"
+
+                                                                      : isBanki
+
+                                                                        ? "Bánki-tó – horgászat, stégek és horgászati szabályok | HorgászIránytű"
+
+                                                                      : isBokodi
+
+                                                                        ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
+
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
@@ -526,6 +551,21 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Fadd-Dombori Holt-Duna horgászat: ismerd meg a 17-019-1-5 víztérkódú holtágat, a helyi horgászrend és a területi jegyek feltételeit!"
                                                                       : isBelsoBeda
                                                                         ? "Belső-Béda horgászat Mohács és Kölked térségében: ismerd meg a két vízterületi szakaszt, eltérő víztérkódjaikat és kezelőiket!"
+                                                                      : isPeresi
+        ? "Peresi-holtág horgászat: ismerd meg a KHESZ kezelésében álló 174 hektáros holtágat, a 04-033-1-1 víztérkódot és a területi jegyeket!"
+
+                                                                      : isLeveleki
+        ? "Leveleki-víztározó horgászat: tájékozódj a vízterület adatairól, a horgászati lehetőségekről és az aktuális engedélyezési feltételekről!"
+
+                                                                      : isBujtosi
+        ? "Bujtosi-tavak horgászrendje: ismerd meg a 2026-os helyi szabályokat, a tóegységek eltérő előírásait és a területi engedélyeket!"
+
+                                                                      : isBanki
+        ? "Bánki-tavi horgászat: ismerd meg a 12-003-1-5 víztérkódú tavat, a stégről történő horgászatot és a helyi szabályokat!"
+
+                                                                      : isBokodi
+        ? "Bokodi-hűtőtó horgászat: ismerd meg az Oroszlányi Hőerőmű hűtőtavát, a vízterület adatait és a horgászat feltételeit!"
+
                                                                       : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
@@ -631,6 +671,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Fadd-Dombori Holt-Dunán – vízterület és szabályok"
                                                                       : isBelsoBeda
                                                                         ? "Horgászat a Belső-Béda holtágon – két szakasz, eltérő kezelői szabályok"
+                                                                      : isPeresi
+
+                                                                        ? "Horgászat a Peresi-holtágon – tudnivalók a KHESZ kezelésében álló vízterületről"
+
+                                                                      : isLeveleki
+
+                                                                        ? "Horgászat a Leveleki-víztározón – vízterület és horgászati tudnivalók"
+
+                                                                      : isBujtosi
+
+                                                                        ? "Horgászat a Bujtosi-tavakon – helyi szabályok és területi engedélyek"
+
+                                                                      : isBanki
+
+                                                                        ? "Horgászat a Bánki-tavon – stégek, szabályok és jegyek"
+
+                                                                      : isBokodi
+
+                                                                        ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
+
                                                                       : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
@@ -730,6 +790,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "A Fadd-Dombori Holt-Duna Tolna vármegyében, Fadd és Dombori térségében található, mintegy 13 kilométer hosszú, mentett oldali holtmeder. A vízterület víztérkódja 17-019-1-5, halgazdálkodási kezelője a Faddi Sport Horgász Egyesület. A holtág nagyjából 220–223 hektáros vízfelületével és változatos partszakaszaival a parti és csónakos horgászat kedvelt helyszíne. A helyi horgászrend többek között meghatározza a megtartható halak napi darabszámát, a ponty mérettartományát és éves elvihető mennyiségét, valamint a horgászhelyek használatának szabályait. A kezelő tájékoztatása szerint kijelölt horgászhelyek nincsenek, a helyfoglalás érkezési sorrendben történik, a csónakkaró vízben hagyása tilos, éjszaka pedig kötelező a horgászhely megvilágítása. A 2027-es horgászat előtt ellenőrizd, hogy az egyesület közzétette-e az új évre érvényes helyi módosításokat és jegyfeltételeket."
                                                                       : isBelsoBeda
                                                                         ? "A Belső-Béda holtág Mohács, Kölked és Erdőfű térségében, a Duna–Dráva Nemzeti Park védett természeti környezetében található. A vízrendszer horgászati szempontból két, külön nyilvántartott vízterületi szakaszra oszlik. A Kölkedi töltéstől az Erdőfűi hídig húzódó rész víztérkódja 02-017-1-1; a Duna–Dráva Nemzeti Park Igazgatóságának 2025. január 1-jétől közzétett horgászrendje erre a vízterületre vonatkozik. Az Erdőfűi hídtól az árvízvédelmi töltésig tartó szakasz víztérkódja 02-016-1-1, amelynek kezelőjeként a MOHOSZ nyilvántartása a Pest József Horgászegyesületet jelöli. A két szakasz eltérő kezelői háttere miatt a területi jegy kiválasztásakor különösen fontos a pontos víztérkód és a jegy érvényességének ellenőrzése. A természetvédelmi területen a horgászati előírások mellett a környezet- és területhasználati szabályokat is be kell tartani. Indulás előtt ellenőrizd az adott szakasz kezelőjének legfrissebb horgászrendjét."
+                                                                      : isPeresi
+
+                                                                        ? "A Peresi-holtág a Hármas-Körös mentett oldalán, Mezőtúr és környéke térségében húzódó, 27,6 folyamkilométer hosszú holtág. A KHESZ teljes egészében kezeli a 174 hektáros vízterületet, amelynek víztérkódja 04-033-1-1. A holtág változatos partszakaszain meredek, alámosott partfalak, bedőlt fák, sekély nádasok és hínaras részek váltják egymást. A meder átlagos mélysége a kezelő ismertetése szerint mintegy 2,5 méter. A vízben ponty, amur, harcsa, csuka, süllő és több keszegféle is megtalálható. A KHESZ külön Peresi-holtág területi jegyet is kínál; horgászat előtt ellenőrizd az aktuális jegy érvényességét és a szövetség mindenkor hatályos helyi horgászrendjét."
+
+                                                                      : isLeveleki
+
+                                                                        ? "A Leveleki-víztározó Szabolcs-Szatmár-Bereg vármegyében, Levelek település mellett található, nagy kiterjedésű mesterséges állóvíz. A vízterület partját nádasok, szigetek és változatos mélységű mederrészek tagolják; a helyi horgászati ismertetők bojlis és parti horgászati lehetőségeket is bemutatnak. A nyilvános halgazdálkodási nyilvántartás 2026. decemberi adatai 159 hektáros területet és állami halgazdálkodási jogot jeleznek, miközben korábbi horgászati adatlapokon eltérő területnagyság és kezelői megnevezés szerepel. Emiatt a kezelő személyét és a jegyek aktuális érvényességét indulás előtt a hivatalos nyilvántartásban, illetve a helyi illetékes szervezetnél szükséges ellenőrizni. A HorgászIránytű adatlapján összegyűjtöttük a víztározóhoz kapcsolódó alapvető vízterületi információkat."
+
+                                                                      : isBujtosi
+
+                                                                        ? "A Bujtosi-tavak Nyíregyháza belterületén, városi zöldövezeti környezetben található több, egymással összefüggő tóegységből álló horgászvíz. A vízterület víztérkódja 15-045-1-5, horgászati hasznosítója a BUJTOS Sporthorgász és Tájvédelmi Egyesület. Az egyesület 2026. február 1-jétől hatályos horgászrendje különbséget tesz a tóegységek között: a belső, kisebb tavon tilos horgászni, a városi tóra pedig szigorúbb, kizárólag meghatározott napokra és időszakokra vonatkozó szabályok érvényesek. A nagy körúton kívüli tavakon nappali horgászat, valamint a helyi feltételek szerint egyes éjszakai időszakok is engedélyezettek. A csónakhasználat tilos, és többek között kötelező a pontymatrac, a merítőszák és a sebfertőtlenítő használata. Horgászat előtt mindig olvasd el az egyesület aktuális horgászrendjét és válts a megfelelő területi engedélyt."
+
+                                                                      : isBanki
+
+                                                                        ? "A Bánki-tó Nógrád vármegyében, Bánk község mellett, a Börzsöny és a Cserhát találkozásának közelében fekszik. A mintegy 7,9 hektáros tó üdülőterületi környezetben található; a vízterület víztérkódja 12-003-1-5. A horgászati hasznosítást a Bánki II. Rákóczi Ferenc Horgászegyesület végzi. A horgászati ismertetők számozott stégeket és vendégstégeket említenek, a horgászat a kijelölt stégekről lehetséges. A ponty mellett amur, csuka, süllő, harcsa és keszegfélék is előfordulnak. A tó környezetének védelme érdekében a partszakaszok, a védett élőhelyek és a vízinövényzet kímélete kiemelten fontos. A napijegy, a stég használata és a megtartható halak feltételeiről indulás előtt ellenőrizd az egyesület aktuális tájékoztatását."
+
+                                                                      : isBokodi
+
+                                                                        ? "Az Oroszlányi Hőerőmű hűtőtava, közismert nevén a Bokodi-tó, Oroszlány és Bokod között, az Által-ér felduzzasztásával kialakított mesterséges vízterület. A tó mintegy 197 hektáros, víztérkódja 11-025-1-1. Halgazdálkodási jogosultja a Vértesi Erőmű és az Oroszlányi Horgász Egyesület polgári jogi társasága; a horgászat szervezését az Oroszlányi Horgász Egyesület végzi. A hűtővíz keringetéséhez kapcsolódó műszaki létesítmények és a terelőgát a tó sajátos vízhasználati környezetét adják. Fontos megkülönböztetni a szomszédos Bokodi Öreg-tótól, amely önálló vízterület, más víztérkóddal. Horgászat előtt ellenőrizd az aktuális helyi horgászrend, a területi jegy és az erőművi területre vonatkozó hozzáférési előírások feltételeit."
+
                                                                       : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
