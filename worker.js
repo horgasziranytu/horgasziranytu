@@ -284,6 +284,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isVelenceiTo = /velencei[\s-]*t[oó]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V003";
   const isKisBalaton = /kis[\s-]*balaton/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V004";
   const isDeseda = /deseda/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V005";
+  const isTuskeiTo = /t[uü]skei/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V006";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -295,7 +296,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
           ? "Kis-balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
           : isDeseda
             ? "Desedai horgászat – horgászrend és jegyek | HorgászIránytű"
-            : `${item.name} – horgászati információk | HorgászIránytű`;
+            : isTuskeiTo
+              ? "Tüskei-tavi horgászat – horgászrend és jegyek | HorgászIránytű"
+              : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -306,7 +309,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
           ? "Kis-Balatoni horgászat: ismerd meg a horgászható partszakaszokat, a helyi horgászrend előírásait és a területi jegyek tudnivalóit!"
           : isDeseda
             ? "Desedai horgászat: ismerd meg a 2026-os horgászrendet, a kezelői tájékoztatást és a területi jegyek vásárlásának feltételeit!"
-            : (() => {
+            : isTuskeiTo
+              ? "Tüskei-tavi horgászat Dombóváron: ismerd meg a 2026-os helyi horgászrend főbb tudnivalóit és a napijegyes horgászat feltételeit!"
+              : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -323,7 +328,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
           ? "Kis-balatoni horgászat – információk a Kis-Balaton horgászvizéről"
           : isDeseda
             ? "Desedai horgászat – információk a Deseda-tóról"
-            : `${item.name} – horgászati információk`;
+            : isTuskeiTo
+              ? "Tüskei-tavi horgászat – információk a Dombóvári Tüskei-tóról"
+              : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -334,7 +341,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
           ? "A Kis-Balaton a Balaton vízrendszerének fontos része, különleges vizes élőhelyeivel és természetvédelmi értékeivel. Horgászati lehetőség a vízrendszer kijelölt részén, a Kis-Balaton I. számú tározón található, kizárólag a horgászrendben meghatározott partszakaszokon. A horgászat előtt fontos megismerni a Balatoni Halgazdálkodási Nonprofit Zrt. által közzétett helyi horgászrend előírásait és a Kis-Balatonra érvényes területi jegy feltételeit. A szabályozás a természetvédelmi szempontokat is figyelembe veszi: többek között a csónakból történő horgászat nem engedélyezett, és a kijelölt horgászhelyek használata során a nádasok védelmére is ügyelni kell. A HorgászIránytű adatlapján összegyűjtöttük a Kis-Balatonhoz kapcsolódó vízterületi információkat, a hivatalos horgászrend és a jegyvásárlás elérhetőségét, valamint az elérhető vízállás- és időjárási adatokat."
           : isDeseda
             ? "A Deseda-tó Kaposvár közelében, Somogy vármegyében található, változatos mederviszonyú és hosszú partszakaszokkal rendelkező horgászvíz. A tó környezete helyi természetvédelmi oltalom alatt áll, ezért a horgászat során a természetvédelmi és a helyi használati előírásokat is figyelembe kell venni. A Desedán parti és csónakos horgászatra is van lehetőség, de az egyes partszakaszokra és napszakokra külön szabályok vonatkozhatnak; az éjszakai horgászat például csak a horgászrendben kijelölt helyeken és feltételekkel engedélyezett. A tó halgazdálkodási hasznosítója a Kaposvári Sporthorgász Egyesület. A MOHOSZ 2026. júniusi tájékoztatása szerint a Magyaregresi-ág halgazdálkodási hasznosítási joga is visszakerült az egyesülethez, és a jegyértékesítés a HORINFO rendszerben ismét elérhetővé vált; horgászatra kizárólag az ott megvásárolt érvényes jegy jogosít. A horgászat előtt mindig ellenőrizd a Deseda aktuális helyi horgászrendjét és a területi jegy feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a hivatalos szabályzat, a jegyinformációk és a vízterületi adatok elérhetőségét."
-            : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+            : isTuskeiTo
+              ? "A Tüskei-tó Dombóvár Konda-völgyi részén, a város szélén található, a Dombóvári Városi Horgász Egyesület kezelésében álló horgászvíz. A Konda-patak völgyében kialakított tó változatos partszakaszokkal és többféle horgászati lehetőséggel várja a helyi és az érkező horgászokat. A vízterületen a ponty mellett ragadozóhalak – köztük süllő, csuka és harcsa – is megtalálhatók. A horgászat megkezdése előtt fontos megismerni az egyesület által közzétett helyi horgászrend előírásait, mert a Tüskei-tóra külön szabályok vonatkoznak a horgászmódszerekre, a megtartható halakra, a méretkorlátozásokra és a területhasználatra. A 2026. február 1-jétől érvényes horgászrend az egyesület hivatalos honlapján érhető el. A HorgászIránytű adatlapján összegyűjtöttük a Tüskei-tóhoz kapcsolódó vízterületi információkat, a hivatalos horgászrend és az egyesületi tájékoztatás elérhetőségét."
+              : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
