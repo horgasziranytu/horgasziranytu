@@ -288,6 +288,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isLazberc = /l[aá]zb[eé]rc/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V007";
   const isRakaca = /rakac[ai]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V008";
   const isFehervarcsurgo = /feh[eé]rv[aá]rcsurg[oó]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V009";
+  const isPatkai = /p[aá]tkai/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V010";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -307,7 +308,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                   ? "Rakacai-víztározó – horgászat, horgászrend és jegyek | HorgászIránytű"
                   : isFehervarcsurgo
                     ? "Fehérvárcsurgói-víztározó – horgászat és horgászrend | HorgászIránytű"
-                    : `${item.name} – horgászati információk | HorgászIránytű`;
+                    : isPatkai
+                      ? "Pátkai-víztározó – horgászat és horgászati tudnivalók | HorgászIránytű"
+                      : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -326,7 +329,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                   ? "Rakacai-víztározó horgászat: ismerd meg a 2026-os horgászrendet, a csónakhasználat szabályait és a területi jegyeket!"
                   : isFehervarcsurgo
                     ? "Fehérvárcsurgói-víztározó: ismerd meg a HOFESZ horgászrendjét, a parti és csónakos jegyeket, valamint a bojlis horgászat feltételeit!"
-                    : (() => {
+                    : isPatkai
+                      ? "Pátkai-víztározó horgászat: ismerd meg a tó vízgazdálkodási sajátosságait, a horgászat feltételeit és a területi jegyeket!"
+                      : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -351,7 +356,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                   ? "Horgászat a Rakacai-víztározón – tudnivalók a Rakaca-tóról"
                   : isFehervarcsurgo
                     ? "Horgászat a Fehérvárcsurgói-víztározón – tudnivalók és jegyek"
-                    : `${item.name} – horgászati információk`;
+                    : isPatkai
+                      ? "Horgászat a Pátkai-víztározón – fontos tudnivalók és jegyek"
+                      : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -370,7 +377,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                   ? "A Rakacai-víztározó Borsod-Abaúj-Zemplén vármegyében, Szalonna és a környező települések térségében fekszik. A Rakaca-patak felduzzasztásával létrehozott, mintegy 178 hektáros tó Észak-Magyarország egyik jelentős horgászvize. Változatos mederfenék, többféle halfaj és a part menti, illetve szabályozott csónakos horgászat kínál lehetőséget az ide látogatóknak. A víztározó halgazdálkodási hasznosítója a Horgász Egyesületek Borsod-Abaúj-Zemplén Megyei Szövetsége (HEBOSZ). A 2026. január 1-jétől érvényes horgászrend külön szabályozza többek között a csónakhasználatot és a két, bójákkal jelölt kíméleti területet, ahol a horgászat tilos. A horgászat előtt érdemes áttekinteni a tóra és a Rakaca-patakra vonatkozó előírásokat, valamint a megfelelő parti vagy csónakos területi jegy feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Rakacai-víztározó hivatalos horgászrendjének és jegyinformációinak elérhetőségét."
                   : isFehervarcsurgo
                     ? "A Fehérvárcsurgói-víztározó a Gaja-patak felduzzasztásával létrehozott víztározó Fehérvárcsurgó és Kincsesbánya térségében, Fejér vármegyében. A vízterület elsődlegesen vízgazdálkodási feladatokat is ellát, ezért a vízszint változása és a műtárgyak környezetében érvényes korlátozások a horgászat tervezésekor különösen fontosak. A tározó halgazdálkodási kezelője a Horgász Egyesületek Fejér Megyei Szövetsége (HOFESZ). A vízen parti, meghatározott feltételek mellett csónakos, valamint előzetes foglaláshoz kötött bojlis horgászati lehetőségek is elérhetők. A 2026-os HOFESZ horgászrend külön szabályokat határoz meg többek között az éjszakai horgászatra, a behordásra, a csónakhasználatra és a kíméleti területekre. A horgászat előtt ellenőrizd a kiválasztott jegytípushoz tartozó előírásokat és az aktuális jegyárakat a kezelő hivatalos oldalán. A HorgászIránytű adatlapján összegyűjtöttük a vízterület legfontosabb adatait és a hivatalos tájékoztatás elérhetőségét."
-                    : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                    : isPatkai
+                      ? "A Pátkai-víztározó Fejér vármegyében, Székesfehérvár és Pátka térségében található, és a Császár-víz szabályozott visszaduzzasztásával alakították ki. A tározó elsődleges feladata a vízgazdálkodás, emellett horgászati és üdülési célokat is szolgál. A vízszint az üzemeltetés és a Velencei-tó vízpótlása miatt változhat, ezért a parti körülmények és a horgászható területek időszakonként eltérhetnek. A halgazdálkodási jog gyakorlója a Magyar Országos Horgász Szövetség (MOHOSZ), a horgászati hasznosításban a Horgász Egyesületek Fejér Megyei Szövetsége (HOFESZ) vesz részt. A horgászat során különösen fontos a tározó elsődleges vízgazdálkodási rendeltetésének figyelembevétele, a műtárgyak környezetére és az esetlegesen lezárt partszakaszokra vonatkozó korlátozások betartása. A HorgászIránytű adatlapján összegyűjtöttük a Pátkai-víztározóhoz kapcsolódó vízterületi információkat és a kezelői, illetve jegyvásárlási tájékoztatás elérhetőségét."
+                      : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
