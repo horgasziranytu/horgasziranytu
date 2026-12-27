@@ -300,6 +300,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isGebartiTo = /g[eé]b[aá]rti/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V019";
   const isSzalkaiTo = /sz[aá]lkai/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V020";
   const isMaconkaiTo = /maconkai/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V021";
+  const isMerenye = /merenye/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V022";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -343,7 +344,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                           ? "Szálkai-víztározó – horgászat, horgászrend és jegyek | HorgászIránytű"
                                           : isMaconkaiTo
                                             ? "Maconkai-víztározó – horgászat, horgászrend és jegyek | HorgászIránytű"
-                                            : `${item.name} – horgászati információk | HorgászIránytű`;
+                                            : isMerenye
+                                              ? "Merenyei-víztározó – bojlis horgászat és horgászhely-foglalás | HorgászIránytű"
+                                              : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -386,7 +389,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                           ? "Szálkai-víztározó horgászat: ismerd meg a 2026-os TOHOSZ horgászrendet, a parti és bojlis jegyeket, valamint a tó sajátos szabályait!"
                                           : isMaconkaiTo
                                             ? "Maconkai-víztározó: ismerd meg a 2026-os horgászrendet, a tórészek sajátos szabályait, a Rekord-tavat és a területi jegyeket!"
-                                            : (() => {
+                                            : isMerenye
+                                              ? "Merenyei horgásztó Baranyában: ismerd meg a 120 hektáros bojlis vízterületet, a horgászhelyeket, a csónakbérlést és a foglalás feltételeit!"
+                                              : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -435,7 +440,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                           ? "Horgászat a Szálkai-víztározón – szabályok és területi jegyek"
                                           : isMaconkaiTo
                                             ? "Horgászat a Maconkai-víztározón és tórendszerén – tudnivalók"
-                                            : `${item.name} – horgászati információk`;
+                                            : isMerenye
+                                              ? "Horgászat a Merenyei-víztározón – helyfoglalás és tudnivalók"
+                                              : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -478,7 +485,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                           ? "A Szálkai-víztározó Tolna vármegyében, Szálka község mellett, a Lajvér-patak völgyének elzárásával kialakított, mintegy 57 hektáros dombvidéki tározó. A változatos, tagolt mederben a sekélyebb parti részek mellett 6–9 méter mély szakaszok is előfordulnak, a tó halállományában pedig ponty, amur, csuka, süllő, harcsa és több békés halfaj is megtalálható. A vízterülethez a Tolna Vármegyei Horgászegyesületek Szövetsége (TOHOSZ) teszi közzé a 2026. évben érvényes horgász- és rekreációs halászrendeket. A víztározón egész évben, napi 24 órában lehet horgászni, de a strand környékén és egyes partszakaszokon külön területi, illetve időszakos korlátozások érvényesek. A bojlis és behúzós módszer csak a megfelelő külön területi jeggyel és az arra kijelölt helyeken engedélyezett; a csónakmotorra és a halradarra is külön szabályok vonatkoznak. A horgászat előtt ellenőrizd a TOHOSZ aktuális horgászrendjét és a választott jegytípus feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Szálkai-víztározóhoz kapcsolódó vízterületi információkat és a hivatalos szabályzat elérhetőségét."
                                           : isMaconkaiTo
                                             ? "A Maconkai-víztározó és tórendszere Bátonyterenye-Maconka településrészén, Nógrád vármegyében található, és Magyarország egyik legismertebb horgászvize. A fő tározótér mellett több kapcsolódó rész- és sporthorgásztó alkotja a rendszert, így a parti, csónakos, verseny- és speciális horgászati lehetőségek is változatosak. A vízterület halgazdálkodási kezelője a Bátonyterenye-Maconkai Szabadidő- és Sporthorgász Egyesület (BSHE). A Maconkán különösen fontos a megfelelő területi jegy kiválasztása, mert az egyes jegytípusok eltérő tórészekre, horgászmódszerekre, készségszámra és halelviteli lehetőségekre jogosítanak. A 2026-os helyi horgászrend a vízállástól függő horgászati korlátozásokat, a nappali és éjszakai horgászat időszakait, valamint a Rekord-tó és az Élmény-tó külön szabályait is meghatározza. A horgászat előtt mindig ellenőrizd az aktuális hirdetményeket és a jegyedhez tartozó szabályokat. A HorgászIránytű adatlapján összegyűjtöttük a Maconkai-víztározó és tórendszere legfontosabb adatait, a hivatalos horgászrend és a jegyvásárlás elérhetőségét."
-                                            : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                            : isMerenye
+                                              ? "A Merenyei-víztározó Baranya vármegyében, Merenye község közelében található, mintegy 120 hektár horgászható vízfelülettel rendelkező, magánterületként működő horgásztó. A tározó elsősorban bojlis és sporthorgászati célpontként ismert; a tó átlagmélysége körülbelül 2,5 méter, medre nagyrészt egyenletes és akadókban szegény. A horgászhelyek előzetes foglalással vehetők igénybe, a terület bejárata sorompóval lezárt, ezért a helyfoglalás és az üzemeltetővel történő egyeztetés a látogatás megtervezésének alapvető feltétele. A tó többféle jegytípust kínál: a hagyományos napijegyes horgászat mellett külön sport- és bojlis jegy is váltható, amelyek eltérő horgászmódszerekre, halelviteli lehetőségekre és szolgáltatásokra jogosítanak. A bojlis horgászok számára csónakbérlés és saját csónak használata is elérhető, előzetes egyeztetés mellett. A horgászat előtt mindig olvasd el a tó hivatalos szabályzatát, és foglald le a kiválasztott horgászhelyet. A HorgászIránytű adatlapján összegyűjtöttük a Merenyei-víztározó bemutatását, a helyfoglalási lehetőségeket és az üzemeltető elérhetőségét."
+                                              : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
