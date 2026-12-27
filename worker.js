@@ -297,6 +297,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isAjkaiTo = /ajkai/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V016";
   const isTapolcaiMalomTo = /tapolcai.*malom/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V017";
   const isPapaiTavak = /p[aá]pai[s-]*tavak/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V018";
+  const isGebartiTo = /g[eé]b[aá]rti/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V019";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -334,7 +335,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                     ? "Tapolcai Malom-tó – horgászat és aktuális tilalmi információk | HorgászIránytű"
                                     : isPapaiTavak
                                       ? "Pápai horgászvizek – horgászrend és területi jegyek | HorgászIránytű"
-                                      : `${item.name} – horgászati információk | HorgászIránytű`;
+                                      : isGebartiTo
+                                        ? "Gébárti-tavi horgászat Zalaegerszegen – horgászrend és jegyek | HorgászIránytű"
+                                        : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -371,7 +374,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                     ? "Tapolcai Malom-tó: ismerd meg a horgászvíz sajátosságait, a Malom-tó Horgászegyesület szabályait és a jelenleg érvényes horgászati tilalmat!"
                                     : isPapaiTavak
                                       ? "Pápa és környéke horgászvizei: ismerd meg a Pápa és Vidéke Horgászegyesület vizeit, a helyi horgászrendeket és a területi jegyeket!"
-                                      : (() => {
+                                      : isGebartiTo
+                                        ? "Gébárti-tavi horgászat Zalaegerszegen: ismerd meg a 2026-os horgászrendet, a területi jegyeket és a tó horgászati sajátosságait!"
+                                        : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -414,7 +419,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                     ? "Horgászat a Tapolcai Malom-tavon – szabályok és aktuális korlátozások"
                                     : isPapaiTavak
                                       ? "Horgászat Pápa térségének vizein – egyesületi tudnivalók és jegyek"
-                                      : `${item.name} – horgászati információk`;
+                                      : isGebartiTo
+                                        ? "Horgászat a Gébárti-víztározón – szabályok és jegyinformációk"
+                                        : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -451,7 +458,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                     ? "A Tapolcai Malom-tó Tapolca belvárosának egyik ismert tava és horgászvize, amelynek halgazdálkodási hasznosítását a Malom-tó Horgászegyesület végzi. A tóhoz részletes helyi horgászrend, éves és napijegyes szabályozás tartozik, amely többek között a megtartható halfajokat és méreteket, a pergetést, az éjszakai horgászatot, valamint a halak kötelező regisztrálását is meghatározza. Különösen fontos az aktuális korlátozások ellenőrzése: az egyesület 2026. szeptember 1-jétől a kritikus vízszint és a halak kíméletes kiemelésének biztosítása érdekében határozatlan időre teljes horgászati tilalmat rendelt el. A tilalmat a vízállás függvényében az egyesület vezetősége vizsgálja felül, ezért jelenleg horgászatot csak a tilalom hivatalos feloldása után szabad tervezni. A HorgászIránytű adatlapján összegyűjtöttük a Tapolcai Malom-tó vízterületi adatait, az egyesület horgászrendjének és aktuális közleményeinek elérhetőségét."
                                     : isPapaiTavak
                                       ? "A Pápa és Vidéke Horgászegyesület többféle vízterületen biztosít horgászati lehetőséget Pápa és környékén. A szervezet által hasznosított vizek között megtalálható a Pápa-Borsosgyőri, közismert nevén Országúti-tó, a Nagyteveli-víztározó, valamint a Gerence-patak és a Marcal meghatározott szakasza. A tavak eltérő jellegűek: a bányászat után kialakult Borsosgyőri-tó mélyebb, tagolt medrű állóvíz, míg a Nagyteveli-víztározó vízgazdálkodási célból létrehozott, erdős környezetű tó. A horgászat feltételeit az egyesület helyi horgászrendje és az adott vízterületre érvényes területi jegy határozza meg; a csónakhasználat például csak a kijelölt vízen és külön feltételekkel engedélyezett. Fontos, hogy a „Pápai tavak” elnevezés több, egymástól eltérő vízterületet fog össze, ezért indulás előtt mindig ellenőrizd, melyik tóra vagy vízszakaszra szól a jegyed. A HorgászIránytű adatlapján összegyűjtöttük a Pápa és Vidéke Horgászegyesület vizeihez kapcsolódó alapinformációkat, a helyi horgászrend és a jegyvásárlási tájékoztatás elérhetőségét."
-                                      : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                      : isGebartiTo
+                                        ? "A Gébárti-víztározó Zalaegerszeg északi részén, Andráshida és Ságod térségében fekszik. A két kisebb patak felduzzasztásával kialakított, mintegy 32 hektáros mesterséges tó változatos mederviszonyokkal rendelkezik: a sekélyebb, bokros partszakaszoktól a gátnál található mélyebb mederrészekig többféle horgászhelyet kínál. A vízterület halgazdálkodási kezelője a Horgászegyesületek Zala Megyei Szövetsége. A Gébárti-tó népszerű horgászvíz, ugyanakkor a strand, a vízisportok és a tóparti szabadidős területek miatt a horgászat csak a helyi horgászrendben kijelölt helyeken és időszakokban végezhető. A szövetség 2026. február 1-jétől 2027. január 31-ig érvényes horgászrendje részletesen szabályozza többek között a horgászidőt, a gát és a műtárgyak környezetében érvényes tilalmakat, valamint az egyes jegytípusokhoz kapcsolódó feltételeket. A horgászat előtt ellenőrizd az aktuális területi jegyet és a tóra vonatkozó szabályokat. A HorgászIránytű adatlapján összegyűjtöttük a Gébárti-víztározóhoz kapcsolódó vízterületi információkat és a kezelő hivatalos tájékoztatásának elérhetőségét."
+                                        : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
