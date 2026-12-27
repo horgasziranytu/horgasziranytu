@@ -322,6 +322,12 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isKettosKoros = String(item.id || "").toUpperCase() === "V041" || /kett[oő]s.?k[oö]r[oö]s/i.test(item.name || "");
   const isSebesKoros = String(item.id || "").toUpperCase() === "V042" || /sebes.?k[oö]r[oö]s/i.test(item.name || "");
   const isKeletiFo = String(item.id || "").toUpperCase() === "V043" || /keleti.?f[oő]csatorna/i.test(item.name || "");
+  const isHoltSzamos = String(item.id || "").toUpperCase() === "V044" || /holt.?szamos/i.test(item.name || "");
+  const isAlcsi = String(item.id || "").toUpperCase() === "V045" || /alcsi.?holt.?tisza/i.test(item.name || "");
+  const isAtkai = String(item.id || "").toUpperCase() === "V046" || /atkai.?holt/i.test(item.name || "");
+  const isMartely = String(item.id || "").toUpperCase() === "V047" || /m[aá]rt[eé]ly/i.test(item.name || "");
+  const isFaddDombori = String(item.id || "").toUpperCase() === "V048" || /fadd.?dombori/i.test(item.name || "");
+  const isBelsoBeda = String(item.id || "").toUpperCase() === "V049" || /bels[oő].?b[eé]da/i.test(item.name || "");
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -409,6 +415,18 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Sebes-körösi horgászat – horgászrend és területi jegyek | HorgászIránytű"
                                                                       : isKeletiFo
                                                                         ? "Keleti-főcsatornai horgászat – horgászrend és területi jegyek | HorgászIránytű"
+                                                                      : isHoltSzamos
+                                                                        ? "Holt-Szamosi horgászat – horgászrend és jegyek | HorgászIránytű"
+                                                                      : isAlcsi
+                                                                        ? "Alcsi-Holt-Tisza – horgászrend, engedélyek és tudnivalók | HorgászIránytű"
+                                                                      : isAtkai
+                                                                        ? "Atkai Holt-Tisza – horgászrend és területi jegyek | HorgászIránytű"
+                                                                      : isMartely
+                                                                        ? "Mártélyi Holt-Tisza – horgászrend és területi jegyek | HorgászIránytű"
+                                                                      : isFaddDombori
+                                                                        ? "Fadd-Dombori Holt-Duna – horgászat, horgászrend és jegyek | HorgászIránytű"
+                                                                      : isBelsoBeda
+                                                                        ? "Belső-Béda holtág – szakaszok, horgászrend és jegyek | HorgászIránytű"
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
@@ -496,6 +514,18 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Sebes-körösi horgászat: ismerd meg a KHESZ által kezelt folyószakaszt, a 09-122-1-1 víztérkódot és a különleges tilalmi területeket!"
                                                                       : isKeletiFo
                                                                         ? "Keleti-főcsatornai horgászat: ismerd meg a HBMHSZSZ kezelésében lévő szakaszokat, a víztérkódokat, a csónakhasználatot és a kíméleti területeket!"
+                                                                      : isHoltSzamos
+                                                                        ? "Horgászat a Szamosújlaki Holt-Szamoson: ismerd meg a 15-050-1-1 víztérkódot, a kezelőt és a horgászat főbb tudnivalóit!"
+                                                                      : isAlcsi
+                                                                        ? "Alcsi-Holt-Tisza horgászat Szolnokon: területi jegyek, behúzós horgászat, vízhasználati szabályok és aktuális egyesületi tájékoztatás."
+                                                                      : isAtkai
+                                                                        ? "Atkai Holt-Tisza horgászat: ismerd meg a 107 hektáros holtágat, a HECSMSZ kezelését, a 06-031-1-1 víztérkódot és a helyi szabályokat!"
+                                                                      : isMartely
+                                                                        ? "Mártélyi Holt-Tisza horgászat: ismerd meg a 46 hektáros holtágat, a Mártélyi Horgászegyesület kezelését és a területi jegyek tudnivalóit!"
+                                                                      : isFaddDombori
+                                                                        ? "Fadd-Dombori Holt-Duna horgászat: ismerd meg a 17-019-1-5 víztérkódú holtágat, a helyi horgászrend és a területi jegyek feltételeit!"
+                                                                      : isBelsoBeda
+                                                                        ? "Belső-Béda horgászat Mohács és Kölked térségében: ismerd meg a két vízterületi szakaszt, eltérő víztérkódjaikat és kezelőiket!"
                                                                       : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
@@ -589,6 +619,18 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Sebes-Körösön – tudnivalók a teljes magyarországi szakaszról"
                                                                       : isKeletiFo
                                                                         ? "Horgászat a Keleti-főcsatornán – szakaszok, engedélyek és szabályok"
+                                                                      : isHoltSzamos
+                                                                        ? "Horgászat a Szamosújlaki Holt-Szamoson – vízterület és tudnivalók"
+                                                                      : isAlcsi
+                                                                        ? "Horgászat az Alcsi-Holt-Tiszán – szolnoki horgászvíz és szabályok"
+                                                                      : isAtkai
+                                                                        ? "Horgászat az Atkai Holt-Tiszán – tudnivalók és engedélyek"
+                                                                      : isMartely
+                                                                        ? "Horgászat a Mártélyi Holt-Tiszán – vízterület és helyi tudnivalók"
+                                                                      : isFaddDombori
+                                                                        ? "Horgászat a Fadd-Dombori Holt-Dunán – vízterület és szabályok"
+                                                                      : isBelsoBeda
+                                                                        ? "Horgászat a Belső-Béda holtágon – két szakasz, eltérő kezelői szabályok"
                                                                       : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
@@ -676,6 +718,18 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "A Sebes-Körös a román határtól a Kettős-Körössel való összefolyásig húzódó, teljes magyarországi hosszában horgászati szempontból jelentős folyóvíz. A Körösvidéki Horgász Egyesületek Szövetsége (KHESZ) által kezelt szakasz 59,56 folyamkilométer hosszú, területe a nyilvántartás szerint 217 hektár, víztérkódja 09-122-1-1. A folyó változatos sodrású és medrű, a természetes folyóvízi élőhelyek többféle halfajnak adnak otthont. A helyi szabályozás tiltja a lékhorgászatot, a Berettyó torkolatának közelében téli vermelőhely-védelmi korlátozás érvényes, a hallépcső és környezete pedig egész évben tiltott horgászterület. A KHESZ területi jegyei között általános, összevont, felsővízi és rövidebb időtartamú engedélyek is szerepelnek. Mivel a határ menti részeken különösen fontos a pontos helyismeret és a szabályok betartása, horgászat előtt mindig ellenőrizd az aktuális helyi horgászrendet és a jegyed érvényességi területét."
                                                                       : isKeletiFo
                                                                         ? "A Keleti-főcsatorna a Tiszalöki vízrendszer részeként Hajdú-Bihar vármegye egyik meghatározó mesterséges horgászvize. A Hajdú-Bihar Megyei Horgász Szervezetek Szövetsége (HBMHSZSZ) kezelésében álló csatorna a Tiszalöki osztóműtárgytól a Bakonszegi zsilipig húzódik, és több nyilvántartott szakaszra tagolódik. A Keleti-főcsatorna I. szakaszának víztérkódja 09-104-1-1, a II–III. szakaszé 09-039-1-1; a területi jegyek érvényességét ezek szerint kell ellenőrizni. A csatorna egyes részein parti és – a helyi horgászrendben meghatározott feltételekkel – csónakos horgászat is lehetséges. A Tiszalöki osztóműtárgy közvetlen környezetében kijelölt kíméleti területen tilos horgászni. A HBMHSZSZ 2026-os horgászrendje a Keleti-főcsatorna kezelésében lévő szakaszán a horgászati célú csónakhasználatot is szabályozza. A 2027-es horgászatra indulás előtt ellenőrizd, hogy a kezelő közzétette-e a következő évre érvényes új szabályzatot és jegyárakat."
+                                                                      : isHoltSzamos
+                                                                        ? "A Szamosújlaki Holt-Szamos Szabolcs-Szatmár-Bereg vármegyében, Ököritófülpös és Szamosújlak térségében található, a Szamos egykori medréből kialakult mentett oldali holtág. A nyilvántartott vízterület mintegy 20 hektár, víztérkódja 15-050-1-1, halgazdálkodási hasznosítója a Tisza–Szamosközi Horgászegyesület. A holtág a Szamosújlak délkeleti részén található zsilipen keresztül kapcsolatban áll az élő Szamossal; a meder jellemzően kanyargós, a part mentén magasabb és laposabb szakaszok váltják egymást. A horgászat megkezdése előtt ellenőrizd az egyesületnél a területi jegyek és az esetleges helyi korlátozások aktuális feltételeit. A 2027-es horgászévben a MOHOSZ Országos Horgászrendje az érintett szervezeti rendszerű vízterületeken a helyi előírásokkal együtt alkalmazandó; a helyi szabályzat ettől eltérő vagy kiegészítő rendelkezéseit külön is meg kell ismerni."
+                                                                      : isAlcsi
+                                                                        ? "Az Alcsi-Holt-Tisza Szolnok térségében található, többcélú hasznosítású holtág, amely horgászati, vízgazdálkodási és rekreációs szerepet egyaránt betölt. A vízterület horgászati hasznosításában a Tisza Horgászegyesület vesz részt, amely éves, napi, heti és külön behúzós területi jegyeket is közzétesz. A holtágon a horgászatot az egyesület mindenkor érvényes horgászrendje, valamint az Alcsi-Holt-Tisza Kódex vízhasználati előírásai együttesen keretezik. A behúzós horgászat külön jegyhez és részletes szabályokhoz kötött; a Kódex többek között a horgászhely megvilágítására, a szemét elszállítására, a csónakhasználatra és a sportcélú vízfelületek használatára is tartalmaz rendelkezéseket. A 2026-os egyesületi tájékoztató az Alcsi-Holt-Tiszára külön jegyárakat és a pontytilalom alóli hatósági felmentést is közölt, ugyanakkor a tilalmi időszakban a behúzós módszerre külön korlátozás vonatkozott. A 2027-es horgászat előtt ellenőrizd a Tisza Horgászegyesület legfrissebb jegy- és szabályzati tájékoztatását."
+                                                                      : isAtkai
+                                                                        ? "Az Atkai Holt-Tisza Algyő térségében, a Pusztaszeri Tájvédelmi Körzet területén fekvő, mintegy 107 hektáros holtág. A MOHOSZ vízterületi nyilvántartása szerint halgazdálkodási hasznosítója a Horgászegyesületek Csongrád Megyei Szövetsége (HECSMSZ), víztérkódja 06-031-1-1. A több kilométer hosszú, változatos medrű holtág partról, stégekről és – a helyi szabályok szerint – csónakból is horgászható. A természetvédelmi környezet miatt különösen fontos a kijelölt korlátozások, a kíméleti területek és a csónakhasználati előírások betartása. A területi jegyek kiválasztásakor a MOHOSZ nyilvántartásában szereplő víztérkódot vedd alapul, mert egyes másodlagos adatlapokon eltérő, régi vagy hibás kódformátum is megjelenik. Horgászat előtt ellenőrizd a HECSMSZ mindenkor hatályos helyi horgászrendjét és jegytájékoztatását."
+                                                                      : isMartely
+                                                                        ? "A Mártélyi Holt-Tisza Hódmezővásárhely és Mártély térségében található, a Tisza egykori medréből kialakult, mintegy 46 hektáros holtág. A MOHOSZ haszonbérleti vízterületi jegyzéke a víz halgazdálkodási hasznosítójaként a Mártélyi Horgászegyesületet nevezi meg, a víztérkódja 06-023-1-1. A holtág természetközeli környezetben, a Mártélyi Tájvédelmi Körzet területén fekszik; nádasok, ligeterdők és ártéri élőhelyek övezik. A partszakaszok megközelíthetősége eltérő, ezért a horgászhely kiválasztásakor érdemes előre tájékozódni az útviszonyokról és a természetvédelmi korlátozásokról. A horgászatra a 2027-es Országos Horgászrend, valamint a kezelő aktuális helyi előírásai együttesen irányadók. A területi jegy megváltása előtt ellenőrizd a jegy pontos érvényességét és a Mártélyi Horgászegyesület aktuális tájékoztatását."
+                                                                      : isFaddDombori
+                                                                        ? "A Fadd-Dombori Holt-Duna Tolna vármegyében, Fadd és Dombori térségében található, mintegy 13 kilométer hosszú, mentett oldali holtmeder. A vízterület víztérkódja 17-019-1-5, halgazdálkodási kezelője a Faddi Sport Horgász Egyesület. A holtág nagyjából 220–223 hektáros vízfelületével és változatos partszakaszaival a parti és csónakos horgászat kedvelt helyszíne. A helyi horgászrend többek között meghatározza a megtartható halak napi darabszámát, a ponty mérettartományát és éves elvihető mennyiségét, valamint a horgászhelyek használatának szabályait. A kezelő tájékoztatása szerint kijelölt horgászhelyek nincsenek, a helyfoglalás érkezési sorrendben történik, a csónakkaró vízben hagyása tilos, éjszaka pedig kötelező a horgászhely megvilágítása. A 2027-es horgászat előtt ellenőrizd, hogy az egyesület közzétette-e az új évre érvényes helyi módosításokat és jegyfeltételeket."
+                                                                      : isBelsoBeda
+                                                                        ? "A Belső-Béda holtág Mohács, Kölked és Erdőfű térségében, a Duna–Dráva Nemzeti Park védett természeti környezetében található. A vízrendszer horgászati szempontból két, külön nyilvántartott vízterületi szakaszra oszlik. A Kölkedi töltéstől az Erdőfűi hídig húzódó rész víztérkódja 02-017-1-1; a Duna–Dráva Nemzeti Park Igazgatóságának 2025. január 1-jétől közzétett horgászrendje erre a vízterületre vonatkozik. Az Erdőfűi hídtól az árvízvédelmi töltésig tartó szakasz víztérkódja 02-016-1-1, amelynek kezelőjeként a MOHOSZ nyilvántartása a Pest József Horgászegyesületet jelöli. A két szakasz eltérő kezelői háttere miatt a területi jegy kiválasztásakor különösen fontos a pontos víztérkód és a jegy érvényességének ellenőrzése. A természetvédelmi területen a horgászati előírások mellett a környezet- és területhasználati szabályokat is be kell tartani. Indulás előtt ellenőrizd az adott szakasz kezelőjének legfrissebb horgászrendjét."
                                                                       : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
