@@ -286,6 +286,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isDeseda = /deseda/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V005";
   const isTuskeiTo = /t[uü]skei/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V006";
   const isLazberc = /l[aá]zb[eé]rc/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V007";
+  const isRakaca = /rakac[ai]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V008";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -301,7 +302,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
               ? "Tüskei-tavi horgászat – horgászrend és jegyek | HorgászIránytű"
               : isLazberc
                 ? "Lázbérci-víztározó – horgászrend és jegyek | HorgászIránytű"
-                : `${item.name} – horgászati információk | HorgászIránytű`;
+                : isRakaca
+                  ? "Rakacai-víztározó – horgászat, horgászrend és jegyek | HorgászIránytű"
+                  : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -316,7 +319,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
               ? "Tüskei-tavi horgászat Dombóváron: ismerd meg a 2026-os helyi horgászrend főbb tudnivalóit és a napijegyes horgászat feltételeit!"
               : isLazberc
                 ? "Lázbérci-víztározó: ismerd meg a 2026-os horgászrend előírásait, a parti horgászat szabályait és a területi jegyek tudnivalóit!"
-                : (() => {
+                : isRakaca
+                  ? "Rakacai-víztározó horgászat: ismerd meg a 2026-os horgászrendet, a csónakhasználat szabályait és a területi jegyeket!"
+                  : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -337,7 +342,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
               ? "Tüskei-tavi horgászat – információk a Dombóvári Tüskei-tóról"
               : isLazberc
                 ? "Horgászat a Lázbérci-víztározón – tudnivalók a horgászvízről"
-                : `${item.name} – horgászati információk`;
+                : isRakaca
+                  ? "Horgászat a Rakacai-víztározón – tudnivalók a Rakaca-tóról"
+                  : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -352,7 +359,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
               ? "A Tüskei-tó Dombóvár Konda-völgyi részén, a város szélén található, a Dombóvári Városi Horgász Egyesület kezelésében álló horgászvíz. A Konda-patak völgyében kialakított tó változatos partszakaszokkal és többféle horgászati lehetőséggel várja a helyi és az érkező horgászokat. A vízterületen a ponty mellett ragadozóhalak – köztük süllő, csuka és harcsa – is megtalálhatók. A horgászat megkezdése előtt fontos megismerni az egyesület által közzétett helyi horgászrend előírásait, mert a Tüskei-tóra külön szabályok vonatkoznak a horgászmódszerekre, a megtartható halakra, a méretkorlátozásokra és a területhasználatra. A 2026. február 1-jétől érvényes horgászrend az egyesület hivatalos honlapján érhető el. A HorgászIránytű adatlapján összegyűjtöttük a Tüskei-tóhoz kapcsolódó vízterületi információkat, a hivatalos horgászrend és az egyesületi tájékoztatás elérhetőségét."
               : isLazberc
                 ? "A Lázbérci-víztározó a Bán-patak felduzzasztásával kialakított víztározó Dédestapolcsány és Uppony térségében, Borsod-Abaúj-Zemplén vármegyében. A tó és környezete természeti és vízbázisvédelmi szempontból érzékeny terület, ezért a horgászat a szokásosnál szigorúbb feltételekhez kötött. A 2026-ban is érvényes helyi horgászrend szerint a tározón kizárólag partról, jégmentes időben lehet horgászni; a kijelölt tiltott partszakaszokat és a védőövezetre vonatkozó előírásokat is be kell tartani. A vízterület halgazdálkodási kezelője az ÉRV Lázbérci Horgászegyesülete. A területi jegyekről, a napijegyes horgászat feltételeiről és az aktuális korlátozásokról az egyesület hivatalos tájékoztatása ad iránymutatást. A HorgászIránytű adatlapján összegyűjtöttük a Lázbérci-víztározóhoz kapcsolódó legfontosabb vízterületi információkat és a hivatalos horgászrend elérhetőségét."
-                : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                : isRakaca
+                  ? "A Rakacai-víztározó Borsod-Abaúj-Zemplén vármegyében, Szalonna és a környező települések térségében fekszik. A Rakaca-patak felduzzasztásával létrehozott, mintegy 178 hektáros tó Észak-Magyarország egyik jelentős horgászvize. Változatos mederfenék, többféle halfaj és a part menti, illetve szabályozott csónakos horgászat kínál lehetőséget az ide látogatóknak. A víztározó halgazdálkodási hasznosítója a Horgász Egyesületek Borsod-Abaúj-Zemplén Megyei Szövetsége (HEBOSZ). A 2026. január 1-jétől érvényes horgászrend külön szabályozza többek között a csónakhasználatot és a két, bójákkal jelölt kíméleti területet, ahol a horgászat tilos. A horgászat előtt érdemes áttekinteni a tóra és a Rakaca-patakra vonatkozó előírásokat, valamint a megfelelő parti vagy csónakos területi jegy feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Rakacai-víztározó hivatalos horgászrendjének és jegyinformációinak elérhetőségét."
+                  : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
