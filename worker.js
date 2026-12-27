@@ -280,13 +280,18 @@ async function getWaterContacts(waterId) {
 
 function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) {
   const isBalaton = /balaton/i.test(item.name || "");
+  const isTiszaTo = /tisza[\s-]*t[oó]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V002";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
-    : `${item.name} – horgászati információk | HorgászIránytű`;
+    : isTiszaTo
+      ? "Tisza-tavi horgászat – horgászrend és jegyek | HorgászIránytű"
+      : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
-    : (() => {
+    : isTiszaTo
+      ? "Tisza-tavi horgászat: ismerd meg a 2026-os horgászrendet, a területi jegyeket, a vízterület sajátosságait és a fontos horgászati tudnivalókat!"
+      : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -295,10 +300,14 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
       })();
   const heading = isBalaton
     ? "Balatoni horgászat – információk a Balaton horgászvizéről"
-    : `${item.name} – horgászati információk`;
+    : isTiszaTo
+      ? "Tisza-tavi horgászat – információk a Tisza-tóról"
+      : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
-    : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+    : isTiszaTo
+      ? "A Tisza-tó, hivatalos nevén Kiskörei-víztározó, Magyarország második legnagyobb állóvize. A 127 négyzetkilométeres vízterületet nyílt vízfelületek, holtágak, morotvák, csatornák, szigetek és mocsaras élőhelyek teszik változatossá, ezért sokféle horgászati lehetőséget kínál. A Tisza-tavi horgászat előtt érdemes megismerni az aktuális helyi horgászrendet, a természetvédelmi előírásokat és a megfelelő területi jegyeket. A tó halgazdálkodási hasznosítója a Magyar Országos Horgász Szövetség (MOHOSZ), a helyi feladatokat a MOHOSZ Tisza-tavi Kirendeltsége látja el. A HorgászIránytű adatlapján összegyűjtöttük a Tisza-tóhoz kapcsolódó vízterületi információkat, a hivatalos horgászrend és a jegyvásárlás elérhetőségét, valamint az elérhető vízállás- és időjárási adatokat."
+      : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
