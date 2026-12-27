@@ -351,8 +351,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isDunaPaks = String(item.id || "").toUpperCase() === "V071";
   const isDunaTolna = String(item.id || "").toUpperCase() === "V072";
   const isDunaBacsKiskun = String(item.id || "").toUpperCase() === "V073";
+  const isDunaBaranya = String(item.id || "").toUpperCase() === "V074";
+  const isTiszaSzSzB = String(item.id || "").toUpperCase() === "V075";
+  const isTiszaBazFelso = String(item.id || "").toUpperCase() === "V076";
+  const isTiszaBazAlso = String(item.id || "").toUpperCase() === "V077";
+  const isTiszaToFolyoszakasz = String(item.id || "").toUpperCase() === "V078";
+  const isTiszaJNSZ = String(item.id || "").toUpperCase() === "V079";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const title =   isDunaTolna
+  const title =   isDunaBaranya
+    ? "Duna, Baranya vármegye – horgászat és területi jegyek | HorgászIránytű"
+    : isTiszaSzSzB
+    ? "Felső-Tisza, Szabolcs-Szatmár-Bereg – szakaszok és horgászrend | HorgászIránytű"
+    : isTiszaBazFelso
+    ? "Felső-borsodi Tisza – horgászat és területi jegyek | HorgászIránytű"
+    : isTiszaBazAlso
+    ? "Tisza Borsod-Abaúj-Zemplén vármegyében – horgászat és horgászrend | HorgászIránytű"
+    : isTiszaToFolyoszakasz
+    ? "Tisza-tóhoz tartozó Tisza-szakasz – horgászat és szabályok | HorgászIránytű"
+    : isTiszaJNSZ
+    ? "Közép-Tisza, Jász-Nagykun-Szolnok – horgászat és horgászrend | HorgászIránytű"
+    : isDunaTolna
     ? "Duna, Tolna vármegyei szakasz – horgászat és 2027-es horgászrend | HorgászIránytű"
     : isDunaBacsKiskun
     ? "Duna, Bács-Kiskun vármegye – horgászat és területi jegyek | HorgászIránytű"
@@ -507,7 +525,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
 
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
-  const description =   isDunaTolna
+  const description =   isDunaBaranya
+    ? "Dunai horgászat Baranya vármegyében: ismerd meg a 02-010-1-1 víztérkódú, 1465–1433,5 fkm közötti szakaszt és a HEBMESZ tájékoztatását!"
+    : isTiszaSzSzB
+    ? "Felső-tiszai horgászat Szabolcs-Szatmár-Bereg vármegyében: ismerd meg a 15-164-1-1 víztérkódú, 744,85–494 fkm közötti folyószakaszt!"
+    : isTiszaBazFelso
+    ? "Tisza-horgászat Borsod-Abaúj-Zemplén vármegyében, a 494–477 fkm közötti, 05-002-1-1 víztérkódú szakaszon. Jegyek és fontos tudnivalók."
+    : isTiszaBazAlso
+    ? "Tisza-horgászat a 477–440 fkm közötti borsodi szakaszon: ismerd meg a 05-003-1-1 víztérkódot, a HEBOSZ tájékoztatását és a helyi szabályokat!"
+    : isTiszaToFolyoszakasz
+    ? "A Tisza-tóhoz tartozó Tisza-folyószakasz a 440,3–403,2 fkm között, 10-009-1-1 víztérkód alatt szerepel. Ismerd meg a MOHOSZ szabályait!"
+    : isTiszaJNSZ
+    ? "Közép-tiszai horgászat Jász-Nagykun-Szolnok vármegyében: ismerd meg a 16-225-1-1 víztérkódú, 403–266,5 fkm közötti szakaszt és a KTVHESZ előírásait!"
+    : isDunaTolna
     ? "Dunai horgászat Tolna vármegyében: ismerd meg a 17-002-1-1 víztérkódú, 1493–1520 fkm közötti TOHOSZ-szakaszt és a 2027-es horgászrendet!"
     : isDunaBacsKiskun
     ? "Dunai horgászat Bács-Kiskun vármegyében: ismerd meg a 03-092-1-1 víztérkódú, 1493–1465 fkm közötti szakaszt és mellékágait!"
@@ -663,7 +693,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
         return truncate(descParts.join(". "), 158);
       })();
-  const heading =   isDunaTolna
+  const heading =   isDunaBaranya
+    ? "Horgászat a Dunán Baranya vármegyében – 1465–1433,5 fkm"
+    : isTiszaSzSzB
+    ? "Horgászat a Felső-Tiszán Szabolcs-Szatmár-Bereg vármegyében – 744,85–494 fkm"
+    : isTiszaBazFelso
+    ? "Horgászat a Tiszán Borsod-Abaúj-Zemplén vármegye felső szakaszán – 494–477 fkm"
+    : isTiszaBazAlso
+    ? "Horgászat a Tiszán Borsod-Abaúj-Zemplén vármegyében – 477–440 fkm"
+    : isTiszaToFolyoszakasz
+    ? "Horgászat a Tisza-tóhoz tartozó Tisza-folyószakaszon – 440,3–403,2 fkm"
+    : isTiszaJNSZ
+    ? "Horgászat a Közép-Tiszán Jász-Nagykun-Szolnok vármegyében – 403–266,5 fkm"
+    : isDunaTolna
     ? "Horgászat a Dunán Tolna vármegyében – 1493–1520 fkm"
     : isDunaBacsKiskun
     ? "Horgászat a Dunán Bács-Kiskun vármegyében – 1493–1465 fkm"
@@ -818,7 +860,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
 
                                                                       : `${item.name} – horgászati információk`;
-  const intro =   isDunaTolna
+  const intro =   isDunaBaranya
+    ? "A Duna Baranya vármegyei szakasza a 1465 és 1433,5 folyamkilométer közötti folyórész, amely Mohács, Dunaszekcső és a déli ártéri területek térségében húzódik. A víztérkódja 02-010-1-1, a MOHOSZ nyilvántartása szerint a halgazdálkodási hasznosító a Horgász Egyesületek Baranya Megyei Szövetsége (HEBMESZ). A főmeder mellett több önálló ártéri holtág és mellékág található, amelyek külön víztérkóddal és eltérő területi jegyfeltételekkel rendelkezhetnek. A Duna vízállása, a sodrás és az ártéri utak állapota a horgászhelyek megközelíthetőségét is befolyásolja. A 2027-es horgászat előtt ellenőrizd a MOHOSZ aktuális területi jegylistáját, a HEBMESZ tájékoztatását és az adott partszakaszra vonatkozó helyi korlátozásokat."
+    : isTiszaSzSzB
+    ? "A Tisza Szabolcs-Szatmár-Bereg vármegyei szakasza a 744,85 és 494 folyamkilométer közötti, hosszú felső-tiszai folyórész. A vízterület víztérkódja 15-164-1-1, amelyet a MOHOSZ összevont területi jegyrendszere is külön vízterületként tart nyilván. A folyó ezen a szakaszon kanyargós medrével, változó sodrásával, homokpadjaival és hullámtéri élőhelyeivel sokféle horgászati lehetőséget kínál. Fontos adatbázis-azonosítási szempont, hogy a V075 rekord ugyanazt a 744,85–494 fkm közötti, 15-164 kódú vízterületet jelöli, mint a korábban bemutatott Felső-Tisza-adatlap; nem egy másik folyószakaszról van szó. A területi jegy kiválasztásakor a víztérkódot és a jegy pontos érvényességét ellenőrizd, a 2027-es horgászat előtt pedig olvasd el az aktuális országos és helyi előírásokat."
+    : isTiszaBazFelso
+    ? "A Tisza Borsod-Abaúj-Zemplén vármegyei felső szakasza a 494 és 477 folyamkilométer közötti folyórész, amely a Szabolcs-Szatmár-Bereg vármegyei szakasz folytatása. A víztérkódja 05-002-1-1; a MOHOSZ 2026-os összevont területi jegylistája önálló vízterületként sorolja fel. A folyó ezen a részen természetes mederrel, változó sodrással és hullámtéri kapcsolatokkal rendelkezik. A határszakaszok és a helyi jogosultságok miatt a horgászat előtt különösen fontos a pontos folyamkilométer és a területi jegy érvényességének ellenőrzése. A 2027-es szezonban az Országos Horgászrend mellett az adott vízterületre vonatkozó helyi szabályok is irányadók; indulás előtt ellenőrizd a MOHOSZ és az illetékes kezelő aktuális tájékoztatását."
+    : isTiszaBazAlso
+    ? "A Tisza Borsod-Abaúj-Zemplén vármegyei alsó szakasza a 477 és 440 folyamkilométer közötti rész, a Tiszabábolnai Holt-Tisza kifolyásától a Hejő-torokig. A vízterület víztérkódja 05-003-1-1, nyilvántartott területe a HEBOSZ tájékoztatása szerint mintegy 660 hektár. A folyó vadregényes, ártéri környezetben halad, változatos mederviszonyokkal és természetes folyóvízi élőhelyekkel. A HEBOSZ közzétette a szakasz 2026. évi horgászrendjét; a 2027-es horgászat előtt ellenőrizd, hogy elérhető-e már az új helyi szabályzat. A gáton történő közlekedés engedélyköteles lehet, ezért a parti megközelítés előtt a vízügyi és kezelői előírásokat is vedd figyelembe."
+    : isTiszaToFolyoszakasz
+    ? "A Tisza-tóhoz tartozó folyószakasz a Tisza 440,3 és 403,2 folyamkilométer közötti részét foglalja magában, amely a 10-009-1-1 víztérkódú Tisza-tavi vízterület része. A halgazdálkodási hasznosító a Magyar Országos Horgász Szövetség (MOHOSZ), a szakasz horgászati szabályait a Tisza-tó helyi horgászrendje határozza meg. Fontos, hogy ez a folyórész nem különálló, a Tisza-tótól független vízterület: a V078 rekord ugyanannak a Tisza-tavi vízterületnek a folyómedri szakaszát nevezi meg, amely a Tisza-tó adatlapján is szerepel. A MOHOSZ 2026-os horgászrendje 2027. január 31-ig érvényes; a következő horgászidőszak előtt ellenőrizd az új szabályzatot és a területi jegy érvényességét."
+    : isTiszaJNSZ
+    ? "A Tisza Jász-Nagykun-Szolnok vármegyei szakasza a 403 és 266,5 folyamkilométer közötti, hosszú közép-tiszai folyórész. A vízterület víztérkódja 16-225-1-1, halgazdálkodási kezelője a Közép-Tisza-Vidéki Horgász Egyesületek Szövetsége (KTVHESZ). A folyó ezen a szakaszon több települést érint, köztük Tiszafüred, Tiszaroff, Szolnok és Tiszavárkony térségét; a változó sodrás, vízállás és mederforma eltérő parti és csónakos horgászati lehetőségeket kínál. Fontos adatbázis-azonosítási szempont, hogy a V079 rekord ugyanazt a 403–266,5 fkm közötti, 16-225 kódú vízterületet jelöli, mint a korábban bemutatott Közép-Tisza-adatlap; nem különálló folyószakasz. A KTVHESZ helyi horgászrendje és a 2027-es Országos Horgászrend együtt irányadó, ezért horgászat előtt ellenőrizd a hatályos szabályokat és a jegy pontos érvényességét."
+    : isDunaTolna
     ? "A Duna Tolna vármegyei, 1493 és 1520 folyamkilométer közötti szakaszát a Tolna Vármegyei Horgászegyesületek Szövetsége (TOHOSZ) kezeli, víztérkódja 17-002-1-1. A szövetség 2027. január 1-jétől érvényes horgászrendje és területi jegyei ehhez a vízterülethez tartoznak. A szakasz a Gemenc térségéhez kapcsolódik, ahol a főmeder mellett ártéri mellékvizek és holtágak is találhatók; ezek azonban külön vízterületek lehetnek, ezért a főági jegy érvényességét nem szabad automatikusan kiterjeszteni rájuk. Fontos adatbázis-azonosítási szempont, hogy ez a 17-002-1-1 kódú, 1493–1520 fkm közötti szakasz megegyezik a Gemenci Duna-szakaszként szereplő vízterülettel; nem különálló, másik dunai szakasz. A horgászat előtt ellenőrizd a TOHOSZ 2027-es horgászrendjét, a területi jegy pontos érvényességét és a természetvédelmi korlátozásokat."
     : isDunaBacsKiskun
     ? "A Duna Bács-Kiskun vármegyei szakasza a 1493 és 1465 folyamkilométer közötti, mintegy 28 kilométer hosszú folyórészt foglalja magában. A vízterület víztérkódja 03-092-1-1; a halgazdálkodási jog állami nyilvántartásban szerepel, a területi jegyeket és a helyi horgászati feltételeket a Bács-Kiskun Vármegyei Horgászegyesületek Szövetsége (BÁCSHOSZ) tájékoztatása alapján kell ellenőrizni. A főmederhez azonos víztérkódon több mellékág és ártéri víz is kapcsolódik, köztük a Móric-Duna, Simon-Duna, Hágli-Duna, Sáros-Duna, Herceg-gödör, Öreg-Cserta és Vén-Duna, valamint további felsorolt szakaszok. A jegy érvényessége ezért nem pusztán a főágra, hanem a kezelő által meghatározott vízterületekre terjedhet ki. A 2026-os BÁCSHOSZ összevont horgászrend felsorolja ezt a Duna-szakaszt; a 2027-es horgászat előtt ellenőrizd, hogy megjelent-e az új helyi szabályzat."
