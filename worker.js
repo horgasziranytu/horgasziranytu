@@ -363,8 +363,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isDravaBaranya = String(item.id || "").toUpperCase() === "V083";
   const isRabaVas = String(item.id || "").toUpperCase() === "V084";
   const isRabaGyMS = String(item.id || "").toUpperCase() === "V085";
+  const isRabaGyorCity = String(item.id || "").toUpperCase() === "V086";
+  const isRabaGyorLower = String(item.id || "").toUpperCase() === "V087";
+  const isHarmasKorosUpper = String(item.id || "").toUpperCase() === "V088";
+  const isHarmasKorosLower = String(item.id || "").toUpperCase() === "V089";
+  const isKettosKorosSzanazug = String(item.id || "").toUpperCase() === "V090";
+  const isSebesKorosHatarszakasz = String(item.id || "").toUpperCase() === "V091";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const title =   isTiszaBacs
+  const title =   isRabaGyorCity
+    ? "Rába Győrben – GySEV vasúti híd és Petőfi híd közötti szakasz | HorgászIránytű"
+    : isRabaGyorLower
+    ? "Rába Győr alsó szakasza – Petőfi hídtól a torkolatig | HorgászIránytű"
+    : isHarmasKorosUpper
+    ? "Hármas-Körös felső szakasza – horgászat és területi jegyek | HorgászIránytű"
+    : isHarmasKorosLower
+    ? "Hármas-Körös alsó szakasza – horgászat és területi jegyek | HorgászIránytű"
+    : isKettosKorosSzanazug
+    ? "Kettős-Körös – Szanazugtól a Sebes-Körösig | HorgászIránytű"
+    : isSebesKorosHatarszakasz
+    ? "Sebes-Körös – román határtól a Kettős-Körösig | HorgászIránytű"
+    : isTiszaBacs
     ? "Tisza, Bács-Kiskun vármegye – horgászat és területi jegyek | HorgászIránytű"
     : isTiszaCsongrad
     ? "Alsó-Tisza, Csongrád-Csanád vármegye – horgászat és horgászrend | HorgászIránytű"
@@ -543,7 +561,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
 
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
-  const description =   isTiszaBacs
+  const description =   isRabaGyorCity
+    ? "Rába-horgászat Győrben a 08-183-1-1 víztérkódú, GySEV vasúti híd és Petőfi híd közötti szakaszon. Területi jegyek és helyi előírások."
+    : isRabaGyorLower
+    ? "Rába-horgászat Győr alsó szakaszán: ismerd meg a 08-184-1-1 víztérkódú, Petőfi hídtól a torkolatig tartó vízterületet és a kezelői szabályokat!"
+    : isHarmasKorosUpper
+    ? "Hármas-Körös felső szakasza a 91,3–12 fkm között, 04-201-1-1 víztérkóddal, KHESZ-kezeléssel. Horgászati tudnivalók és jegyek."
+    : isHarmasKorosLower
+    ? "Hármas-Körös alsó szakasza a Szelevény gátőrháztól a Tisza torkolatáig, 06-005-1-1 víztérkóddal. Ismerd meg a közös kezelést és a szabályokat!"
+    : isKettosKorosSzanazug
+    ? "Kettős-Körös horgászat Szanazugtól a Sebes-Körösig: 04-202-1-1 víztérkód, KHESZ-kezelés és helyi horgászati előírások."
+    : isSebesKorosHatarszakasz
+    ? "Sebes-Körös horgászat a román határtól a Kettős-Körösig: 09-122-1-1 víztérkód, KHESZ-kezelés és kíméleti területek."
+    : isTiszaBacs
     ? "Tisza-horgászat Bács-Kiskun vármegyében: ismerd meg a 03-080-1-1 víztérkódú, 266,5–258 fkm közötti folyószakaszt és a helyi feltételeket!"
     : isTiszaCsongrad
     ? "Alsó-tiszai horgászat Csongrád-Csanád vármegyében: ismerd meg a 06-003-1-1 víztérkódú, 258–160 fkm közötti folyószakaszt és a HECSMSZ előírásait!"
@@ -723,7 +753,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
         return truncate(descParts.join(". "), 158);
       })();
-  const heading =   isTiszaBacs
+  const heading =   isRabaGyorCity
+    ? "Horgászat a Rába győri városi szakaszán – GySEV híd–Petőfi híd"
+    : isRabaGyorLower
+    ? "Horgászat a Rába alsó győri szakaszán – Petőfi hídtól a torkolatig"
+    : isHarmasKorosUpper
+    ? "Horgászat a Hármas-Körös felső szakaszán – 91,3–12 fkm"
+    : isHarmasKorosLower
+    ? "Horgászat a Hármas-Körös alsó szakaszán – 12–0 fkm"
+    : isKettosKorosSzanazug
+    ? "Horgászat a Kettős-Körösön – Szanazugtól a Sebes-Körösig"
+    : isSebesKorosHatarszakasz
+    ? "Horgászat a Sebes-Körösön – a román határtól a Kettős-Körösig"
+    : isTiszaBacs
     ? "Horgászat a Tiszán Bács-Kiskun vármegyében – 266,5–258 fkm"
     : isTiszaCsongrad
     ? "Horgászat az Alsó-Tiszán Csongrád-Csanád vármegyében – 258–160 fkm"
@@ -902,7 +944,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
 
                                                                       : `${item.name} – horgászati információk`;
-  const intro =   isTiszaBacs
+  const intro =   isRabaGyorCity
+    ? "A Rába Győr városi szakasza a győri GySEV vasúti hídtól a Petőfi hídig húzódik, víztérkódja 08-183-1-1. A MOHOSZ vízterületi nyilvántartása a szakaszhoz a Magyar Vagon és Gépgyár Horgász Egyesületet kapcsolja kezelőként; a Sporthorgász Egyesületek Győr-Moson-Sopron megyei Szövetségének tájékoztatása szerint a szövetségi folyóvízi jegy is érvényes lehet, a fogási kvótát pedig a szomszédos Rába-szakaszokkal összevontan kell figyelembe venni. A városi folyószakaszon a parti hozzáférés, a hidak környezete és a helyi kezelői előírások határozzák meg a horgászat feltételeit. A 2027-es horgászat előtt ellenőrizd a Magyar Vagon és Gépgyár Horgász Egyesület aktuális horgászrendjét, valamint a jegy pontos érvényességét."
+    : isRabaGyorLower
+    ? "A Rába alsó győri szakasza a Petőfi hídtól a Duna-Rába torkolatig húzódik, víztérkódja 08-184-1-1. A MOHOSZ nyilvántartása a Rábatext Horgász Egyesületet nevezi meg halgazdálkodási hasznosítóként. A folyó ezen rövid, városi környezetben futó része külön vízterület a GySEV vasúti hídtól a Petőfi hídig tartó 08-183-1-1 szakasztól, ezért a két terület jegyfeltételeit és helyi szabályait nem szabad összekeverni. A 2023-ban közzétett Rábatext horgászrend visszavonásig érvényesnek jelöli magát, de a 2027-es horgászat előtt ellenőrizd, hogy a kezelő adott-e ki újabb szabályzatot vagy módosítást."
+    : isHarmasKorosUpper
+    ? "A Hármas-Körös felső szakasza a Kettős- és Sebes-Körös összefolyásától (91,3 fkm) a Szelevény község keleti határában található gátőrházig (12 fkm) tart. A víztérkódja 04-201-1-1, halgazdálkodási kezelője a Körösvidéki Horgász Egyesületek Szövetsége (KHESZ). A békésszentandrási duzzasztó a folyót markánsan eltérő felső- és alsóvízi jellegű részekre osztja; a felső szakasz szélesebb és lassabban áramló medre más horgászati körülményeket kínál, mint az alsó folyó. Ez a rekord a korábban bemutatott Hármas-Körös vízterület felső, KHESZ által kezelt részét részletezi, nem egy másik folyót jelöl. Horgászat előtt ellenőrizd a KHESZ aktuális helyi horgászrendjét és a területi jegyed érvényességét."
+    : isHarmasKorosLower
+    ? "A Hármas-Körös alsó szakasza a Szelevény község keleti határában található gátőrháztól (12 fkm) a Tisza torkolatáig (0 fkm) tart. A vízterület víztérkódja 06-005-1-1; a szakaszt a Körösvidéki Horgász Egyesületek Szövetsége (KHESZ) a Horgászegyesületek Csongrád Megyei Szövetségével (HECSMSZ) együttműködésben kezeli. A víztérkód és a kezelői együttműködés miatt ezt a részt külön kell választani a Hármas-Körös felső, 04-201-1-1 kódú szakaszától. A horgászati feltételeket a két szövetség aktuális tájékoztatása és a területi jegy pontos érvényessége határozza meg. A 2027-es szezon előtt ellenőrizd az új helyi horgászrendeket és az esetleges időszakos korlátozásokat."
+    : isKettosKorosSzanazug
+    ? "A Kettős-Körös a Fehér- és Fekete-Körös Szanazugnál található összefolyásától a Sebes-Körössel való egyesülésig húzódik, hossza 37,26 folyamkilométer. A vízterület víztérkódja 04-202-1-1, teljes szakaszát a Körösvidéki Horgász Egyesületek Szövetsége (KHESZ) kezeli. A folyó változatos medrű, kanyarulatai, kövezései és part menti törései többféle folyóvízi horgászmódszer számára kínálnak lehetőséget. A V090 rekord ugyanazt a teljes Kettős-Körös-vízterületet jelöli, mint a korábban bemutatott Kettős-Körös-adatlap (V041), ezért nem önálló, másik vízszakasz. A KHESZ horgászrendje kíméleti és ívóhelyi korlátozásokat is tartalmaz; horgászat előtt ellenőrizd a hatályos szabályokat és a területi jegy érvényességét."
+    : isSebesKorosHatarszakasz
+    ? "A Sebes-Körös magyarországi szakasza a román határtól (58,56 fkm) a Kettős-Körössel való összefolyásig (0 fkm) tart. A vízterület víztérkódja 09-122-1-1, teljes magyarországi szakaszát a Körösvidéki Horgász Egyesületek Szövetsége (KHESZ) kezeli. A folyó 59,56 folyamkilométer hosszú, medre és sodrása változatos, partjain természetes folyóvízi élőhelyek találhatók. A KHESZ tájékoztatása szerint a lékhorgászat tilos, a Berettyó torkolatánál téli vermelőhely-védelmi korlátozás, a hallépcső környezetében pedig egész éves horgászati tilalom érvényes. A V091 rekord ugyanazt a teljes magyarországi Sebes-Körös-szakaszt jelöli, mint a korábban bemutatott Sebes-Körös-adatlap (V042). Horgászat előtt ellenőrizd a KHESZ aktuális horgászrendjét és a kíméleti területek határait."
+    : isTiszaBacs
     ? "A Tisza Bács-Kiskun vármegyei szakasza a 266,5 és 258 folyamkilométer közötti, rövid, de önállóan nyilvántartott folyóvízi horgászterület. A víztérkódja 03-080-1-1; a MOHOSZ 2026-os összevont területi jegylistája külön vízterületként sorolja fel. A szakasz Tiszaug térségében található, a horgászati lehetőségeket a folyó vízállása, sodrása és a parti megközelítés határozza meg. A szakasz nem azonos a felette fekvő Jász-Nagykun-Szolnok vármegyei Közép-Tiszával, és nem tartozik a Csongrád-Csanád vármegyei alsó-tiszai vízterülethez sem. A 2027-es horgászat előtt ellenőrizd a területi jegy érvényességét, az országos horgászrend előírásait és a vízterületre vonatkozó aktuális helyi tájékoztatást."
     : isTiszaCsongrad
     ? "A Tisza Csongrád-Csanád vármegyei szakasza a 258 és 160 folyamkilométer közötti, közel 98 kilométer hosszú alsó-tiszai folyórész. A vízterület víztérkódja 06-003-1-1, halgazdálkodási kezelője a Horgászegyesületek Csongrád Megyei Szövetsége (HECSMSZ). A folyó Szeged, Algyő, Mindszent és Csongrád térségében változatos parti és csónakos horgászati lehetőségeket kínál; a vízállás és a sodrás a meghorgászható helyeket jelentősen befolyásolja. Fontos adatbázis-azonosítási szempont, hogy ez a 258–160 fkm közötti, 06-003 kódú vízterület megegyezik a korábban bemutatott Alsó-Tisza-adatlappal (V037), tehát nem különálló folyószakasz. A HECSMSZ 2026–2027-es téli időszakra is hirdetett külön korlátozásokat, ezért indulás előtt mindig ellenőrizd a szövetség legfrissebb közleményeit és a területi jegyed érvényességét."
