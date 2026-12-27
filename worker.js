@@ -357,8 +357,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isTiszaBazAlso = String(item.id || "").toUpperCase() === "V077";
   const isTiszaToFolyoszakasz = String(item.id || "").toUpperCase() === "V078";
   const isTiszaJNSZ = String(item.id || "").toUpperCase() === "V079";
+  const isTiszaBacs = String(item.id || "").toUpperCase() === "V080";
+  const isTiszaCsongrad = String(item.id || "").toUpperCase() === "V081";
+  const isDravaSomogy = String(item.id || "").toUpperCase() === "V082";
+  const isDravaBaranya = String(item.id || "").toUpperCase() === "V083";
+  const isRabaVas = String(item.id || "").toUpperCase() === "V084";
+  const isRabaGyMS = String(item.id || "").toUpperCase() === "V085";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const title =   isDunaBaranya
+  const title =   isTiszaBacs
+    ? "Tisza, Bács-Kiskun vármegye – horgászat és területi jegyek | HorgászIránytű"
+    : isTiszaCsongrad
+    ? "Alsó-Tisza, Csongrád-Csanád vármegye – horgászat és horgászrend | HorgászIránytű"
+    : isDravaSomogy
+    ? "Dráva, Somogy vármegyei szakasz – horgászat és jegyek | HorgászIránytű"
+    : isDravaBaranya
+    ? "Dráva, Baranya vármegyei szakasz – horgászat és területi jegyek | HorgászIránytű"
+    : isRabaVas
+    ? "Rába, Vas vármegyei szakasz – horgászat és horgászrend | HorgászIránytű"
+    : isRabaGyMS
+    ? "Rába, Győr-Moson-Sopron vármegye – horgászat és jegyek | HorgászIránytű"
+    : isDunaBaranya
     ? "Duna, Baranya vármegye – horgászat és területi jegyek | HorgászIránytű"
     : isTiszaSzSzB
     ? "Felső-Tisza, Szabolcs-Szatmár-Bereg – szakaszok és horgászrend | HorgászIránytű"
@@ -525,7 +543,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
 
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
-  const description =   isDunaBaranya
+  const description =   isTiszaBacs
+    ? "Tisza-horgászat Bács-Kiskun vármegyében: ismerd meg a 03-080-1-1 víztérkódú, 266,5–258 fkm közötti folyószakaszt és a helyi feltételeket!"
+    : isTiszaCsongrad
+    ? "Alsó-tiszai horgászat Csongrád-Csanád vármegyében: ismerd meg a 06-003-1-1 víztérkódú, 258–160 fkm közötti folyószakaszt és a HECSMSZ előírásait!"
+    : isDravaSomogy
+    ? "Drávai horgászat Somogy vármegyében: ismerd meg a 14-012-1-1 víztérkódú szakaszt, a 2027-es jegyeket és a csónakhasználat feltételeit!"
+    : isDravaBaranya
+    ? "Drávai horgászat Baranya vármegyében: tájékozódj a 02-001-1-1 víztérkódú, 68–130,5 fkm közötti szakaszról és a HEBMESZ szabályairól!"
+    : isRabaVas
+    ? "Rábai horgászat Vas vármegyében: ismerd meg a 18-021-1-1 víztérkódú, országhatártól a Nicki gátig tartó szakaszt és a helyi előírásokat!"
+    : isRabaGyMS
+    ? "Rábai horgászat Győr-Moson-Sopron vármegyében: ismerd meg a 08-182-1-1 víztérkódú, Nicki gát–GySEV híd közötti szakaszt és a szövetségi jegyet!"
+    : isDunaBaranya
     ? "Dunai horgászat Baranya vármegyében: ismerd meg a 02-010-1-1 víztérkódú, 1465–1433,5 fkm közötti szakaszt és a HEBMESZ tájékoztatását!"
     : isTiszaSzSzB
     ? "Felső-tiszai horgászat Szabolcs-Szatmár-Bereg vármegyében: ismerd meg a 15-164-1-1 víztérkódú, 744,85–494 fkm közötti folyószakaszt!"
@@ -693,7 +723,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
         return truncate(descParts.join(". "), 158);
       })();
-  const heading =   isDunaBaranya
+  const heading =   isTiszaBacs
+    ? "Horgászat a Tiszán Bács-Kiskun vármegyében – 266,5–258 fkm"
+    : isTiszaCsongrad
+    ? "Horgászat az Alsó-Tiszán Csongrád-Csanád vármegyében – 258–160 fkm"
+    : isDravaSomogy
+    ? "Horgászat a Dráván Somogy vármegyében – Őrtilostól Szentborbásig"
+    : isDravaBaranya
+    ? "Horgászat a Dráván Baranya vármegyében – 68–130,5 fkm"
+    : isRabaVas
+    ? "Horgászat a Rábán Vas vármegyében – az országhatártól a Nicki gátig"
+    : isRabaGyMS
+    ? "Horgászat a Rábán Győr-Moson-Sopron vármegyében – Nicktől a GySEV hídig"
+    : isDunaBaranya
     ? "Horgászat a Dunán Baranya vármegyében – 1465–1433,5 fkm"
     : isTiszaSzSzB
     ? "Horgászat a Felső-Tiszán Szabolcs-Szatmár-Bereg vármegyében – 744,85–494 fkm"
@@ -860,7 +902,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
 
                                                                       : `${item.name} – horgászati információk`;
-  const intro =   isDunaBaranya
+  const intro =   isTiszaBacs
+    ? "A Tisza Bács-Kiskun vármegyei szakasza a 266,5 és 258 folyamkilométer közötti, rövid, de önállóan nyilvántartott folyóvízi horgászterület. A víztérkódja 03-080-1-1; a MOHOSZ 2026-os összevont területi jegylistája külön vízterületként sorolja fel. A szakasz Tiszaug térségében található, a horgászati lehetőségeket a folyó vízállása, sodrása és a parti megközelítés határozza meg. A szakasz nem azonos a felette fekvő Jász-Nagykun-Szolnok vármegyei Közép-Tiszával, és nem tartozik a Csongrád-Csanád vármegyei alsó-tiszai vízterülethez sem. A 2027-es horgászat előtt ellenőrizd a területi jegy érvényességét, az országos horgászrend előírásait és a vízterületre vonatkozó aktuális helyi tájékoztatást."
+    : isTiszaCsongrad
+    ? "A Tisza Csongrád-Csanád vármegyei szakasza a 258 és 160 folyamkilométer közötti, közel 98 kilométer hosszú alsó-tiszai folyórész. A vízterület víztérkódja 06-003-1-1, halgazdálkodási kezelője a Horgászegyesületek Csongrád Megyei Szövetsége (HECSMSZ). A folyó Szeged, Algyő, Mindszent és Csongrád térségében változatos parti és csónakos horgászati lehetőségeket kínál; a vízállás és a sodrás a meghorgászható helyeket jelentősen befolyásolja. Fontos adatbázis-azonosítási szempont, hogy ez a 258–160 fkm közötti, 06-003 kódú vízterület megegyezik a korábban bemutatott Alsó-Tisza-adatlappal (V037), tehát nem különálló folyószakasz. A HECSMSZ 2026–2027-es téli időszakra is hirdetett külön korlátozásokat, ezért indulás előtt mindig ellenőrizd a szövetség legfrissebb közleményeit és a területi jegyed érvényességét."
+    : isDravaSomogy
+    ? "A Dráva Somogy vármegyei szakasza Őrtilostól, a 237. folyamkilométer térségétől Szentborbásig, a 130. folyamkilométer környékéig húzódik. A vízterület víztérkódja 14-012-1-1, halgazdálkodási kezelője a Horgász Egyesületek Somogy Megyei Szövetsége (HESOSZ). A folyó határvízi jellege, változó vízállása, sodrása és természetes partszakaszai sajátos horgászati körülményeket teremtenek. A HESOSZ 2027-re közzétette a Dráva területi jegyeinek árait; az éves jegyek a vonatkozó előírások betartásával csónakos horgászatra is jogosíthatnak, a napi jegyekhez pedig külön csónakhasználati kiegészítő jegy váltható. A csónakos horgászathoz szükséges további engedélyeket és a helyi horgászrend feltételeit indulás előtt ellenőrizd. Ez a vízterület azonos a korábban feldolgozott Somogy vármegyei Dráva-adatlappal (V039)."
+    : isDravaBaranya
+    ? "A Dráva Baranya vármegyei szakasza a folyó 68 és 130,5 folyamkilométer közötti részén húzódik, víztérkódja 02-001-1-1. A halgazdálkodási kezelő a Horgász Egyesületek Baranya Megyei Szövetsége (HEBMESZ), amely a MOHOSZ nyilvántartásában is ehhez a vízterülethez kapcsolódik. A Dráva ezen a szakaszon természetes, határ menti folyóvízi környezetben halad; a sodrás, a vízállás és a parti hozzáférés változásai a horgászat megtervezésénél külön figyelmet igényelnek. A Somogy vármegyei Dráva-szakasz külön vízterület, más víztérkóddal és kezelővel, ezért a területi jegyek érvényességét nem szabad összekeverni. Horgászat előtt ellenőrizd a HEBMESZ aktuális helyi horgászrendjét, a területi jegy hatályát és az esetleges természetvédelmi korlátozásokat."
+    : isRabaVas
+    ? "A Rába Vas vármegyei főmedre az országhatártól a Nicki gátig húzódik; a víztérkódja 18-021-1-1. A MOHOSZ vízterületi jegyzéke a folyószakaszt a Magyarlaki-holtággal együtt tartja nyilván, a halgazdálkodási kezelő a Sporthorgász Egyesületek Vas Megyei Szövetsége. A folyó ezen a részen természetes, változatos sodrású és medrű horgászvizet kínál, ahol a vízállás és a parti hozzáférés jelentősen befolyásolja a lehetőségeket. A Nicki gát és a Ragyogó híd közötti részhez kapcsolódó szabályok és jegyérvényesség eltérhetnek a folyó további szakaszaitól; a Győr-Moson-Sopron vármegyei jegyekkel való átfedést a két szövetség megállapodása szabályozza. A nicki–kenyeri holtág kíméleti terület, ahol horgászni tilos. Indulás előtt ellenőrizd a Vas vármegyei szövetség aktuális horgászrendjét és a jegyed érvényességét."
+    : isRabaGyMS
+    ? "A Rába Győr-Moson-Sopron vármegyei főmedrének Nicki gát és a győri GySEV vasúti híd közötti szakasza a 08-182-1-1 víztérkód alatt szerepel. A vízterület a folyó hullámterét és vízrendszerének meghatározott részeit is magában foglalja; a halgazdálkodási kezelést a Sporthorgász Egyesületek Győr-Moson-Sopron megyei Szövetsége látja el. A szövetség területi jegye a Nicki műgáttól a GySEV vasúti hídig érvényes, a Ragyogó hídtól a Nicki gátig terjedő szomszédos szakasz pedig külön, 18-021-1-1 víztérkódon szerepel, de a szövetségek közötti megállapodás alapján egyes jegyek mindkét részre érvényesek lehetnek. A Kenyeri hallépcső, a nicki duzzasztó és a Kenyeri erőmű üzemi területe tiltott, a nicki–kenyeri holtág pedig kíméleti terület. A 2026-os szövetségi horgászrend 2027. január 31-ig érvényes; horgászat előtt ellenőrizd az új szabályzat megjelenését és a jegy pontos hatályát."
+    : isDunaBaranya
     ? "A Duna Baranya vármegyei szakasza a 1465 és 1433,5 folyamkilométer közötti folyórész, amely Mohács, Dunaszekcső és a déli ártéri területek térségében húzódik. A víztérkódja 02-010-1-1, a MOHOSZ nyilvántartása szerint a halgazdálkodási hasznosító a Horgász Egyesületek Baranya Megyei Szövetsége (HEBMESZ). A főmeder mellett több önálló ártéri holtág és mellékág található, amelyek külön víztérkóddal és eltérő területi jegyfeltételekkel rendelkezhetnek. A Duna vízállása, a sodrás és az ártéri utak állapota a horgászhelyek megközelíthetőségét is befolyásolja. A 2027-es horgászat előtt ellenőrizd a MOHOSZ aktuális területi jegylistáját, a HEBMESZ tájékoztatását és az adott partszakaszra vonatkozó helyi korlátozásokat."
     : isTiszaSzSzB
     ? "A Tisza Szabolcs-Szatmár-Bereg vármegyei szakasza a 744,85 és 494 folyamkilométer közötti, hosszú felső-tiszai folyórész. A vízterület víztérkódja 15-164-1-1, amelyet a MOHOSZ összevont területi jegyrendszere is külön vízterületként tart nyilván. A folyó ezen a szakaszon kanyargós medrével, változó sodrásával, homokpadjaival és hullámtéri élőhelyeivel sokféle horgászati lehetőséget kínál. Fontos adatbázis-azonosítási szempont, hogy a V075 rekord ugyanazt a 744,85–494 fkm közötti, 15-164 kódú vízterületet jelöli, mint a korábban bemutatott Felső-Tisza-adatlap; nem egy másik folyószakaszról van szó. A területi jegy kiválasztásakor a víztérkódot és a jegy pontos érvényességét ellenőrizd, a 2027-es horgászat előtt pedig olvasd el az aktuális országos és helyi előírásokat."
