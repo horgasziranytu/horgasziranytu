@@ -303,6 +303,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isMerenye = /merenye/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V022";
   const isHaromfaiTo = /h[aá]romfai/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V023";
   const isHarsanyiTo = /hars[aá]nyi/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V024";
+  const isGyekenyesiTo = /gy[eé]k[eé]nyes/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V025";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -352,7 +353,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                 ? "Háromfai horgásztó – bojlis horgászat és horgászhely-foglalás | HorgászIránytű"
                                                 : isHarsanyiTo
                                                   ? "Harsányi horgásztó – bojlis horgászat és horgászhely-foglalás | HorgászIránytű"
-                                                  : `${item.name} – horgászati információk | HorgászIránytű`;
+                                                  : isGyekenyesiTo
+                                                    ? "Gyékényesi Kavicsbánya-tó – horgászat és horgászrend | HorgászIránytű"
+                                                    : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -401,7 +404,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                 ? "Háromfai horgásztó Somogyban: ismerd meg az 54 hektáros víztározót, a számozott horgászhelyeket, a csónakhasználatot és a foglalás feltételeit!"
                                                 : isHarsanyiTo
                                                   ? "Harsányi horgásztó a Bükk déli lejtőin: ismerd meg a bojlis állásokat, a klubtagság feltételeit és a fogd meg és engedd vissza szabályokat!"
-                                                  : (() => {
+                                                  : isGyekenyesiTo
+                                                    ? "Gyékényesi Kavicsbánya-tó: ismerd meg a 2026-os helyi horgászrend előírásait, a több mint 300 hektáros tórendszert és a jegyválasztás feltételeit!"
+                                                    : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -456,7 +461,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                 ? "Horgászat a Háromfai-víztározón – horgászhelyek és szabályok"
                                                 : isHarsanyiTo
                                                   ? "Horgászat a Harsányi horgásztavon – bojlis helyek és szabályok"
-                                                  : `${item.name} – horgászati információk`;
+                                                  : isGyekenyesiTo
+                                                    ? "Horgászat a Gyékényesi Kavicsbánya-tavakon – tórészek és jegyek"
+                                                    : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -505,7 +512,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                 ? "A Háromfai horgásztó Somogy vármegyében, Háromfa község közelében található, a Rinya-patak felduzzasztásával kialakított, mintegy 54 hektáros víztározó. A vízfelület jelentős részét vízitök borítja, a mederben a régi patakmeder és a mélyebb vermelőhelyek is meghatározóak, ezért a horgászat különösen helyismeretet és megfelelő felszerelést igényel. A tó halgazdálkodási kezelője a COMPÓ 2004 Bt. A parton számozott, előre foglalható horgászhelyek találhatók; a látogatás előtt telefonon szükséges egyeztetni a tógazdával és lefoglalni a kiválasztott állást. A vízen parti, bojlis és csónakos horgászati lehetőségek is elérhetők, de a napijegyes, sport- és pergető jegyek eltérő jogosultságokat biztosítanak. A helyi szabályzat külön rendelkezik a megtartható halakról, a nagyobb példányok visszaengedéséről és a csónakhasználatról. A HorgászIránytű adatlapján összegyűjtöttük a Háromfai horgásztóhoz kapcsolódó vízterületi információkat, a kezelő elérhetőségét és a horgászhely-foglalás tudnivalóit."
                                                 : isHarsanyiTo
                                                   ? "A Harsányi horgásztó tórendszere Harsány községben, a Bükk déli lejtőinek lábánál, Miskolctól mintegy 10 kilométerre található. A több tóból álló, magánterületként működő horgászvíz elsősorban a nagytestű pontyokra és a bojlis horgászatra épülő szolgáltatásairól ismert. A tó üzemeltetője előzetes foglalással igénybe vehető, számozott horgászállásokat kínál, köztük faházzal felszerelt helyeket is; a bojlis állások foglalását telefonon kell egyeztetni és a megadott határidőig e-mailben megerősíteni. A horgászat klubtagsághoz vagy meglévő tag ajánlásához kötött, ezért az érkezés előtt érdemes tisztázni a belépés és a foglalás feltételeit. A tó szabályzata szigorú fogd meg és engedd vissza elvet követ, a napijegyes és bojlis horgászat feltételei pedig eltérnek egymástól. A HorgászIránytű adatlapján összegyűjtöttük a Harsányi horgásztó bemutatását, a hivatalos horgászrend, a kapcsolattartás és a horgászhely-foglalás elérhetőségét."
-                                                  : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                                  : isGyekenyesiTo
+                                                    ? "A Gyékényesi Kavicsbánya-tavak Somogy vármegye délnyugati részén, Gyékényes és Zákány térségében található, több mint 300 hektáros vízrendszert alkotnak. A kavicskitermelés során kialakult bányatavak változatos medrűek, a víz több helyen rendkívül mély és tiszta; a nagyobb Kotró-tó mellett kisebb bányatavak is a horgászrendszer részei. A vízterület halgazdálkodási hasznosítója 2026. június 1-jétől a Gyékényes és Környéke Horgász és Szabadidő Egyesület, amely új helyi horgászrendben szabályozza a horgászatot. A jegytípusok eltérő lehetőségeket biztosítanak: a parti jeggyel csak partról vagy stégről lehet horgászni, míg az általános jegyek bizonyos kijelölt zónákban csónak és etetőhajó használatát is lehetővé teszik. A nevesített horgászhelyek egy részéhez előzetes foglalás szükséges, és az online területi jegy önmagában nem biztosít belépést ezekre a helyekre. A csónakhasználatra elektromos motoros korlátozások és külön biztonsági előírások vonatkoznak. A horgászat előtt ellenőrizd a 2026. június 1-jétől érvényes hivatalos horgászrendet és a választott jegy feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Gyékényesi Kavicsbánya-tavak legfontosabb vízterületi információit és a kezelő elérhetőségét."
+                                                    : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
