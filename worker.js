@@ -287,6 +287,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isTuskeiTo = /t[uü]skei/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V006";
   const isLazberc = /l[aá]zb[eé]rc/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V007";
   const isRakaca = /rakac[ai]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V008";
+  const isFehervarcsurgo = /feh[eé]rv[aá]rcsurg[oó]/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V009";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -304,7 +305,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                 ? "Lázbérci-víztározó – horgászrend és jegyek | HorgászIránytű"
                 : isRakaca
                   ? "Rakacai-víztározó – horgászat, horgászrend és jegyek | HorgászIránytű"
-                  : `${item.name} – horgászati információk | HorgászIránytű`;
+                  : isFehervarcsurgo
+                    ? "Fehérvárcsurgói-víztározó – horgászat és horgászrend | HorgászIránytű"
+                    : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -321,7 +324,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                 ? "Lázbérci-víztározó: ismerd meg a 2026-os horgászrend előírásait, a parti horgászat szabályait és a területi jegyek tudnivalóit!"
                 : isRakaca
                   ? "Rakacai-víztározó horgászat: ismerd meg a 2026-os horgászrendet, a csónakhasználat szabályait és a területi jegyeket!"
-                  : (() => {
+                  : isFehervarcsurgo
+                    ? "Fehérvárcsurgói-víztározó: ismerd meg a HOFESZ horgászrendjét, a parti és csónakos jegyeket, valamint a bojlis horgászat feltételeit!"
+                    : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -344,7 +349,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                 ? "Horgászat a Lázbérci-víztározón – tudnivalók a horgászvízről"
                 : isRakaca
                   ? "Horgászat a Rakacai-víztározón – tudnivalók a Rakaca-tóról"
-                  : `${item.name} – horgászati információk`;
+                  : isFehervarcsurgo
+                    ? "Horgászat a Fehérvárcsurgói-víztározón – tudnivalók és jegyek"
+                    : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -361,7 +368,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                 ? "A Lázbérci-víztározó a Bán-patak felduzzasztásával kialakított víztározó Dédestapolcsány és Uppony térségében, Borsod-Abaúj-Zemplén vármegyében. A tó és környezete természeti és vízbázisvédelmi szempontból érzékeny terület, ezért a horgászat a szokásosnál szigorúbb feltételekhez kötött. A 2026-ban is érvényes helyi horgászrend szerint a tározón kizárólag partról, jégmentes időben lehet horgászni; a kijelölt tiltott partszakaszokat és a védőövezetre vonatkozó előírásokat is be kell tartani. A vízterület halgazdálkodási kezelője az ÉRV Lázbérci Horgászegyesülete. A területi jegyekről, a napijegyes horgászat feltételeiről és az aktuális korlátozásokról az egyesület hivatalos tájékoztatása ad iránymutatást. A HorgászIránytű adatlapján összegyűjtöttük a Lázbérci-víztározóhoz kapcsolódó legfontosabb vízterületi információkat és a hivatalos horgászrend elérhetőségét."
                 : isRakaca
                   ? "A Rakacai-víztározó Borsod-Abaúj-Zemplén vármegyében, Szalonna és a környező települések térségében fekszik. A Rakaca-patak felduzzasztásával létrehozott, mintegy 178 hektáros tó Észak-Magyarország egyik jelentős horgászvize. Változatos mederfenék, többféle halfaj és a part menti, illetve szabályozott csónakos horgászat kínál lehetőséget az ide látogatóknak. A víztározó halgazdálkodási hasznosítója a Horgász Egyesületek Borsod-Abaúj-Zemplén Megyei Szövetsége (HEBOSZ). A 2026. január 1-jétől érvényes horgászrend külön szabályozza többek között a csónakhasználatot és a két, bójákkal jelölt kíméleti területet, ahol a horgászat tilos. A horgászat előtt érdemes áttekinteni a tóra és a Rakaca-patakra vonatkozó előírásokat, valamint a megfelelő parti vagy csónakos területi jegy feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Rakacai-víztározó hivatalos horgászrendjének és jegyinformációinak elérhetőségét."
-                  : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                  : isFehervarcsurgo
+                    ? "A Fehérvárcsurgói-víztározó a Gaja-patak felduzzasztásával létrehozott víztározó Fehérvárcsurgó és Kincsesbánya térségében, Fejér vármegyében. A vízterület elsődlegesen vízgazdálkodási feladatokat is ellát, ezért a vízszint változása és a műtárgyak környezetében érvényes korlátozások a horgászat tervezésekor különösen fontosak. A tározó halgazdálkodási kezelője a Horgász Egyesületek Fejér Megyei Szövetsége (HOFESZ). A vízen parti, meghatározott feltételek mellett csónakos, valamint előzetes foglaláshoz kötött bojlis horgászati lehetőségek is elérhetők. A 2026-os HOFESZ horgászrend külön szabályokat határoz meg többek között az éjszakai horgászatra, a behordásra, a csónakhasználatra és a kíméleti területekre. A horgászat előtt ellenőrizd a kiválasztott jegytípushoz tartozó előírásokat és az aktuális jegyárakat a kezelő hivatalos oldalán. A HorgászIránytű adatlapján összegyűjtöttük a vízterület legfontosabb adatait és a hivatalos tájékoztatás elérhetőségét."
+                    : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
