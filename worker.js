@@ -305,6 +305,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isHarsanyiTo = /hars[aá]nyi/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V024";
   const isGyekenyesiTo = /gy[eé]k[eé]nyes/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V025";
   const isPalotasiTo = /palot[aá]s/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V026";
+  const isEcsediTo = /ecs[eé]di/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V027";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -358,7 +359,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                     ? "Gyékényesi Kavicsbánya-tó – horgászat és horgászrend | HorgászIránytű"
                                                     : isPalotasiTo
                                                       ? "Palotási-víztározó – horgászat, horgászrend és jegyek | HorgászIránytű"
-                                                      : `${item.name} – horgászati információk | HorgászIránytű`;
+                                                      : isEcsediTo
+                                                        ? "Ecsédi Vég-tó – bojlis horgászat és horgászhely-foglalás | HorgászIránytű"
+                                                        : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -411,7 +414,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                     ? "Gyékényesi Kavicsbánya-tó: ismerd meg a 2026-os helyi horgászrend előírásait, a több mint 300 hektáros tórendszert és a jegyválasztás feltételeit!"
                                                     : isPalotasiTo
                                                       ? "Palotási-víztározó: ismerd meg a 2026-os horgászrend előírásait, a parti és bojlis jegyeket, valamint a csónakhasználat szabályait!"
-                                                      : (() => {
+                                                      : isEcsediTo
+                                                        ? "Ecsédi Vég-tó: ismerd meg a 33 hektáros, tiszta vizű bányatavat, a klubtagság feltételeit és az előzetes horgászhely-foglalást!"
+                                                        : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -470,7 +475,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                     ? "Horgászat a Gyékényesi Kavicsbánya-tavakon – tórészek és jegyek"
                                                     : isPalotasiTo
                                                       ? "Horgászat a Palotási-víztározón – szabályok és területi jegyek"
-                                                      : `${item.name} – horgászati információk`;
+                                                      : isEcsediTo
+                                                        ? "Horgászat az Ecsédi Vég-tavon – horgászhelyek és tudnivalók"
+                                                        : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -523,7 +530,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                     ? "A Gyékényesi Kavicsbánya-tavak Somogy vármegye délnyugati részén, Gyékényes és Zákány térségében található, több mint 300 hektáros vízrendszert alkotnak. A kavicskitermelés során kialakult bányatavak változatos medrűek, a víz több helyen rendkívül mély és tiszta; a nagyobb Kotró-tó mellett kisebb bányatavak is a horgászrendszer részei. A vízterület halgazdálkodási hasznosítója 2026. június 1-jétől a Gyékényes és Környéke Horgász és Szabadidő Egyesület, amely új helyi horgászrendben szabályozza a horgászatot. A jegytípusok eltérő lehetőségeket biztosítanak: a parti jeggyel csak partról vagy stégről lehet horgászni, míg az általános jegyek bizonyos kijelölt zónákban csónak és etetőhajó használatát is lehetővé teszik. A nevesített horgászhelyek egy részéhez előzetes foglalás szükséges, és az online területi jegy önmagában nem biztosít belépést ezekre a helyekre. A csónakhasználatra elektromos motoros korlátozások és külön biztonsági előírások vonatkoznak. A horgászat előtt ellenőrizd a 2026. június 1-jétől érvényes hivatalos horgászrendet és a választott jegy feltételeit. A HorgászIránytű adatlapján összegyűjtöttük a Gyékényesi Kavicsbánya-tavak legfontosabb vízterületi információit és a kezelő elérhetőségét."
                                                     : isPalotasiTo
                                                       ? "A Palotási-víztározó Nógrád vármegyében, Palotás község mellett található, mintegy 58,8 hektáros vízterület, amelyet 1972 óta a Palotás és Vidéke Sporthorgász Egyesület kezel. A tározó változatos partszakaszai, nádassal szegélyezett horgászállásai és gazdag halállománya miatt a hagyományos parti horgászat és a nagyhalas bojlis módszer kedvelt helyszíne. A vízen nappali és éjszakai horgászat is lehetséges, de a halas, sport- és bojlis jegyek eltérő horgászmódszerekre, bot- és csónakhasználatra jogosítanak. A csónakos használat csak a helyi szabályok betartásával, mentőmellény viselésével engedélyezett, csónakból horgászni azonban nem lehet. A sport- és bojlis horgászatnál a kifogott halakat vissza kell engedni, és kötelező a megfelelő halkímélő felszerelés használata. A horgászat előtt ellenőrizd az egyesület aktuális horgászrendjét, a jegytípusok feltételeit és az esetleges verseny miatti korlátozásokat. A HorgászIránytű adatlapján összegyűjtöttük a Palotási-víztározó legfontosabb vízterületi adatait, a hivatalos szabályzat és a jegyvásárlás elérhetőségét."
-                                                      : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                                      : isEcsediTo
+                                                        ? "Az Ecsédi Vég-tó Heves vármegyében, Ecséd külterületén található, egy egykori külszíni lignitbánya zárógödréből kialakult, mintegy 33 hektáros horgászvíz. A forrásokból táplálkozó, tiszta vizű tó különleges adottságai közé tartoznak a mélyebb bányafalak, a víz alatti törések és a változatos mederviszonyok. A vízterület elsősorban nagyhalas és bojlis horgászatra kínál lehetőséget; a parton korlátozott számú, elkülönített horgászhely áll rendelkezésre. A tó magánterületként működik, a horgászat klubtagsághoz kötött, új vendég érkezése pedig meglévő tag ajánlásával vagy az üzemeltetővel történő előzetes egyeztetéssel lehetséges. A látogatás előtt ezért mindenképpen vedd fel a kapcsolatot a tó üzemeltetőjével, és tisztázd a foglalás, a belépés, valamint az aktuális horgászrend feltételeit. A HorgászIránytű adatlapján összegyűjtöttük az Ecsédi Vég-tó bemutatását, a hivatalos weboldal és a kapcsolattartás elérhetőségét."
+                                                        : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
