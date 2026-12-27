@@ -295,6 +295,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isAbertTo = /ab[eé]rt/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V014";
   const isSzombathelyiTo = /szombathelyi/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V015";
   const isAjkaiTo = /ajkai/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V016";
+  const isTapolcaiMalomTo = /tapolcai.*malom/i.test(item.name || "") || String(item.id || "").toUpperCase() === "V017";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
   const title = isBalaton
     ? "Balatoni horgászat – horgászrend és jegyek | HorgászIránytű"
@@ -328,7 +329,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                 ? "Szombathelyi Csónakázó- és Horgásztó – horgászat és szabályok | HorgászIránytű"
                                 : isAjkaiTo
                                   ? "Ajkai Csónakázó-tó – horgászat és engedélyezési tudnivalók | HorgászIránytű"
-                                  : `${item.name} – horgászati információk | HorgászIránytű`;
+                                  : isTapolcaiMalomTo
+                                    ? "Tapolcai Malom-tó – horgászat és aktuális tilalmi információk | HorgászIránytű"
+                                    : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
     : isTiszaTo
@@ -361,7 +364,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                 ? "Szombathelyi Csónakázó- és Horgásztó: ismerd meg a vasi horgászrend helyi előírásait, a parti horgászat szabályait és a jegyeket!"
                                 : isAjkaiTo
                                   ? "Ajkai Csónakázó-tó: ismerd meg a városi tó halgazdálkodási hátterét, a horgászat engedélyezési feltételeit és a fontos tudnivalókat!"
-                                  : (() => {
+                                  : isTapolcaiMalomTo
+                                    ? "Tapolcai Malom-tó: ismerd meg a horgászvíz sajátosságait, a Malom-tó Horgászegyesület szabályait és a jelenleg érvényes horgászati tilalmat!"
+                                    : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
         if (item.manager) descParts.push(`kezelő: ${item.manager}`);
@@ -400,7 +405,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                 ? "Horgászat a szombathelyi Csónakázó- és Horgásztón – tudnivalók"
                                 : isAjkaiTo
                                   ? "Horgászat az Ajkai Csónakázó-tavon – engedélyek és tudnivalók"
-                                  : `${item.name} – horgászati információk`;
+                                  : isTapolcaiMalomTo
+                                    ? "Horgászat a Tapolcai Malom-tavon – szabályok és aktuális korlátozások"
+                                    : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
     : isTiszaTo
@@ -433,7 +440,9 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                 ? "A Szombathelyi Csónakázó- és Horgásztó két, egymás mellett fekvő, az egykori agyagbányászat után kialakított tóból áll. A kisebb Horgásztavat az Arany-patak táplálja, vize innen jut tovább a nagyobb Csónakázó-tóba. A horgásztó természetesebb partszakaszai, a városi környezetben kialakított horgászstégek és a tóban élő süllő-, balin- és békés halállomány változatos horgászati lehetőségeket kínálnak. A vízterület kezelője a Sporthorgász Egyesületek Vas Vármegyei Szövetsége. A 2026-os vasi horgászrend külön előírásokat határoz meg a vízminőség védelmére, a szoktató etetés korlátozására, a horgászstégek használatára és a csónakázó tó egyes részeire. Csónakból, a szigetről és télen lékről horgászni tilos; a horgászhely kiválasztásakor a sétányt és a többi látogatót is szabadon kell hagyni. A horgászat előtt ellenőrizd a szövetség aktuális horgászrendjét és területi jegyeit. A HorgászIránytű adatlapján összegyűjtöttük a két tóhoz kapcsolódó vízterületi információkat és a hivatalos tájékoztatás elérhetőségét."
                                 : isAjkaiTo
                                   ? "Az Ajkai Csónakázó-tó Ajka városában található, mintegy 3,5 hektáros városi tó. A tó környezetének fenntartása és vízminőségének védelme önkormányzati feladat; a városi tájékoztatás szerint az üzemeltetésben az AVAR Ajka Kft., a halgazdálkodási feladatokban pedig az Aranyponty Zrt. is részt vesz. Fontos tudni, hogy a városi önkormányzati rendelet alapján a tóban horgászni csak önkormányzati engedéllyel lehet, ezért a nyilvános horgászvíz-adatlapokban szereplő általános lehetőségek önmagukban nem jelentenek horgászati jogosultságot. A tó használatára, az engedélyezésre és az esetleges horgászati feltételekre vonatkozó aktuális tájékoztatásért indulás előtt Ajka Város Önkormányzatánál vagy a tó üzemeltetőjénél érdemes érdeklődni. A HorgászIránytű adatlapján összegyűjtöttük az Ajkai Csónakázó-tó alapvető vízterületi adatait és az elérhető önkormányzati, illetve kezelői információkat."
-                                  : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
+                                  : isTapolcaiMalomTo
+                                    ? "A Tapolcai Malom-tó Tapolca belvárosának egyik ismert tava és horgászvize, amelynek halgazdálkodási hasznosítását a Malom-tó Horgászegyesület végzi. A tóhoz részletes helyi horgászrend, éves és napijegyes szabályozás tartozik, amely többek között a megtartható halfajokat és méreteket, a pergetést, az éjszakai horgászatot, valamint a halak kötelező regisztrálását is meghatározza. Különösen fontos az aktuális korlátozások ellenőrzése: az egyesület 2026. szeptember 1-jétől a kritikus vízszint és a halak kíméletes kiemelésének biztosítása érdekében határozatlan időre teljes horgászati tilalmat rendelt el. A tilalmat a vízállás függvényében az egyesület vezetősége vizsgálja felül, ezért jelenleg horgászatot csak a tilalom hivatalos feloldása után szabad tervezni. A HorgászIránytű adatlapján összegyűjtöttük a Tapolcai Malom-tó vízterületi adatait, az egyesület horgászrendjének és aktuális közleményeinek elérhetőségét."
+                                    : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
   addDetail(rows, "Kezelő", item.manager);
