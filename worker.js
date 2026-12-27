@@ -375,8 +375,26 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const isSioSimontornya = String(item.id || "").toUpperCase() === "V095";
   const isSioPalfa = String(item.id || "").toUpperCase() === "V096";
   const isSioTohosz = String(item.id || "").toUpperCase() === "V097";
+  const isBodrog = String(item.id || "").toUpperCase() === "V098";
+  const isIpolySzecseny = String(item.id || "").toUpperCase() === "V099";
+  const isIpolyOrhalom = String(item.id || "").toUpperCase() === "V100";
+  const isIpolyBalassagyarmat = String(item.id || "").toUpperCase() === "V101";
+  const isIpolyIpolyvece = String(item.id || "").toUpperCase() === "V102";
+  const isIpolySzob = String(item.id || "").toUpperCase() === "V103";
   const locationText = item.county ? `, ${item.county} megye területén` : " Magyarországon";
-  const title =   isSioSiofok
+  const title =   isBodrog
+    ? "Bodrog folyó – horgászat, víztérkód és területi jegyek | HorgászIránytű"
+    : isIpolySzecseny
+    ? "Ipoly, Szécsény térsége – horgászat és helyi tudnivalók | HorgászIránytű"
+    : isIpolyOrhalom
+    ? "Ipoly, Őrhalom térsége – horgászat és helyi szabályok | HorgászIránytű"
+    : isIpolyBalassagyarmat
+    ? "Ipoly, Balassagyarmat – horgászat és területi jegyek | HorgászIránytű"
+    : isIpolyIpolyvece
+    ? "Ipoly, Ipolyvece – horgászat és helyi tudnivalók | HorgászIránytű"
+    : isIpolySzob
+    ? "Ipoly, Szob térsége – alsó szakasz és horgászati tudnivalók | HorgászIránytű"
+    : isSioSiofok
     ? "Sió-csatorna Siófoki HE szakasza – 92,8–122,8 fkm | HorgászIránytű"
     : isSioOzora
     ? "Sió-csatorna Ozorai Sió HE szakasza – 82–97 fkm | HorgászIránytű"
@@ -579,7 +597,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Bokodi-hűtőtó – horgászat és vízterületi tudnivalók | HorgászIránytű"
 
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
-  const description =   isSioSiofok
+  const description =   isBodrog
+    ? "Bodrog folyó horgászat: ismerd meg a 05-004-1-1 víztérkódú, országhatártól a Tisza torkolatáig tartó szakaszt és a Tisza-Rétköz HE jegyeit!"
+    : isIpolySzecseny
+    ? "Ipoly-horgászat Szécsény térségében: ismerd meg az Ipolytarnóctól Hugyag határáig tartó szakaszt, a 12-015-1-1 víztérkódot és a helyi jegyeket!"
+    : isIpolyOrhalom
+    ? "Ipoly-horgászat Őrhalom térségében: tájékozódj az Őrhalmi Horgász Egyesület által kezelt folyószakaszról és a külön jegyes ártéri vizekről!"
+    : isIpolyBalassagyarmat
+    ? "Ipoly-horgászat Balassagyarmatnál: ismerd meg a 12-015-1-1 víztérkódú folyószakaszt, a Mikszáth Kálmán HE tájékoztatását és a jegyeket!"
+    : isIpolyIpolyvece
+    ? "Ipoly-horgászat Ipolyvece térségében: tájékozódj a Szondy György Horgász Egyesület helyi szakaszáról és az összevont folyóvízi jegyről!"
+    : isIpolySzob
+    ? "Ipoly-horgászat Szob térségében: ismerd meg az alsó folyószakasz helyi kezelését, a 12-015-1-1 víztérkódot és a területi jegyeket!"
+    : isSioSiofok
     ? "Sió-csatornai horgászat a Siófoki Horgász Egyesület 92,8–122,8 fkm közötti, 14-025-1-1 víztérkódú szakaszán. Jegyek és tudnivalók."
     : isSioOzora
     ? "Sió-csatornai horgászat Ozora térségében: a 82–97 fkm közötti, 17-007-1-1 víztérkódú szakasz és az Ozorai Sió HE tudnivalói."
@@ -783,7 +813,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
         descParts.push("Horgászrend, jegyinformációk és vízterületi adatok a HorgászIránytűn.");
         return truncate(descParts.join(". "), 158);
       })();
-  const heading =   isSioSiofok
+  const heading =   isBodrog
+    ? "Horgászat a Bodrog folyón – az országhatártól a Tisza torkolatáig"
+    : isIpolySzecseny
+    ? "Horgászat az Ipolyon Szécsény térségében – Ipolytarnóctól Hugyagig"
+    : isIpolyOrhalom
+    ? "Horgászat az Ipolyon Őrhalom térségében – helyi kezelői szakasz"
+    : isIpolyBalassagyarmat
+    ? "Horgászat az Ipolyon Balassagyarmat térségében – Mikszáth Kálmán HE"
+    : isIpolyIpolyvece
+    ? "Horgászat az Ipolyon Ipolyvece térségében – Szondy György HE"
+    : isIpolySzob
+    ? "Horgászat az Ipoly alsó szakaszán – Szob térsége"
+    : isSioSiofok
     ? "Horgászat a Sió-csatorna Siófoki HE által kezelt szakaszán – 92,8–122,8 fkm"
     : isSioOzora
     ? "Horgászat a Sió-csatorna Ozorai Sió HE szakaszán – 82–97 fkm"
@@ -986,7 +1028,19 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                         ? "Horgászat a Bokodi-hűtőtavon – tudnivalók az Oroszlányi hűtőtóról"
 
                                                                       : `${item.name} – horgászati információk`;
-  const intro =   isSioSiofok
+  const intro =   isBodrog
+    ? "A Bodrog folyó magyarországi szakasza az országhatártól a Tisza torkolatáig húzódik, hossza mintegy 51 kilométer, nyilvántartott területe közel 397 hektár. A vízterület víztérkódja 05-004-1-1. A Tisza-Rétköz Horgászegyesület saját tájékoztatása szerint a Bodrog a kezelésében lévő vízterületek közé tartozik, és a folyóra külön területi jegyeket is kiad. A Bodrog lassú folyású, kanyargós folyó, amelynek vízjárását a felső vízgyűjtő területéről érkező árhullámok és a Tisza visszaduzzasztó hatása is befolyásolhatja. A parti megközelítés és a horgászhelyek használhatósága vízállástól függően változhat. Horgászat előtt ellenőrizd a Tisza-Rétköz HE aktuális jegyfeltételeit és helyi horgászrendjét, valamint a határ menti vízterületekre vonatkozó előírásokat."
+    : isIpolySzecseny
+    ? "Az Ipoly Szécsény térségében található szakaszának helyi horgászati kezelését a szécsényi II. Rákóczi Ferenc Horgász Egyesület látja el. Az egyesület tájékoztatása szerint a hozzá tartozó Ipoly-rész Ipolytarnóctól Hugyag határáig terjed; a Nógrád vármegyei Ipoly folyószakasz közös nyilvántartási víztérkódja 12-015-1-1. Az egyesület kezelésében több további vízterület is szerepel, köztük a szécsényi Várkerti-tó, a talajvíztó és a Ludányhalászi Zichy-tó, amelyek nem azonosak az Ipoly főmedrével. A horgászati jogosultság kiválasztásakor ezért ellenőrizd, hogy a jegyed az Ipoly folyóra vagy valamelyik különálló tóra érvényes-e. Az Ipoly határfolyó, így a horgászat során a határvédelmi és természetvédelmi szabályokat is be kell tartani."
+    : isIpolyOrhalom
+    ? "Az Ipoly Őrhalom térségében található részén az Őrhalmi Horgász Egyesület lát el helyi kezelői feladatokat. Az egyesület tájékoztatása szerint a saját szakasza a Fekete-víz befolyásától a Káprásokig húzódik. Az Ipoly Nógrád vármegyei folyóvízi szakaszának közös víztérkódja 12-015-1-1; az Őrhalmi HE kezelésében álló ártéri Új-árok és Kövecses-tó (Tökös) azonban külön kiegészítő jegyes vízterületek. Fontos, hogy az Ipolyra szóló alapengedély önmagában nem feltétlenül jogosít ezeknek a mellékvizeknek a horgászatára. A folyópart természetes, helyenként nehezen megközelíthető, ezért indulás előtt tájékozódj a vízállásról, a kijelölt megközelítési útvonalakról és a kezelő aktuális szabályairól."
+    : isIpolyBalassagyarmat
+    ? "Az Ipoly Balassagyarmat térségében található szakaszán a Balassagyarmati Mikszáth Kálmán Horgász Egyesület lát el helyi kezelői feladatokat. Az egyesület és a Nógrád vármegyei horgászati tájékoztatás szerint a közvetlenül hozzá tartozó folyórész a Fekete-víz és a Lókos-patak befolyása közé esik; az egyesület tágabb illetékessége a magyarországi Ipoly-szakasz horgászati rendszeréhez is kapcsolódik. A Nógrád vármegyei Ipoly közös víztérkódja 12-015-1-1. A folyó természetes, határ menti víz, ahol a vízállás, a sodrás és a parti hozzáférés változásai meghatározzák a horgászatot. A helyi jegyek, a kíméleti területek és a vízparti megközelítés feltételei miatt horgászat előtt ellenőrizd a Mikszáth Kálmán HE és a HENOSZ aktuális tájékoztatását."
+    : isIpolyIpolyvece
+    ? "Ipolyvece térségében a Szondy György Horgász Egyesület koordinálja az Ipoly folyó helyi horgászati életét és a hozzá tartozó vadvízi szakasz használatát. A Nógrád vármegyei Ipoly-szakasz és kapcsolódó vízterületei a HENOSZ nyilvántartásában közös, 12-015-1-1 víztérkód alatt szerepelnek. Az egyesület tájékoztatása szerint az Ipolyvece közigazgatási határához tartozó folyórész mellett a környező vadvizek és holtágak is fontosak, de ezek közül több külön vízterület vagy kíméleti terület lehet. Különösen fontos a Holt-Ipoly és a Fekete-patak kijelölt részeinek védelme, ahol horgászati tilalom érvényes. Horgászat előtt ellenőrizd a HENOSZ aktuális helyi horgászrendjét, a területi jegy pontos hatályát és a tiltott területek térképét."
+    : isIpolySzob
+    ? "Az Ipoly alsó, Szob térségében található szakaszának helyi horgászéletét az Ipolyvölgyi Sporthorgász Egyesület szervezi. A HENOSZ az Ipoly Szakbizottsággal együttműködve látja el a vízkezelői feladatokat; a folyó és kapcsolódó part menti területek közös víztérkódja 12-015-1-1. A szobi szakasz az Ipoly torkolatához közel fekszik, ezért a vízállás, a Duna visszaduzzasztó hatása és a folyó természetes mederváltozásai is befolyásolhatják a horgászatot. A folyó határvízi jellege miatt a túlpartra történő átlépés és a határjelzések megközelítése külön szabályokhoz kötött. Horgászat előtt ellenőrizd a HENOSZ és az Ipolyvölgyi Sporthorgász Egyesület aktuális tájékoztatását, a helyi korlátozásokat és a területi jegy érvényességét."
+    : isSioSiofok
     ? "A Sió-csatorna Siófoki Horgász Egyesület által kezelt szakasza a 92,8 és 122,8 folyamkilométer közötti rész, a Balatoni zsiliptől Felsőnyék térségéig. A víztérkódja 14-025-1-1; a MOHOSZ vízterületi nyilvántartása 34,6 hektáros vízterületként tartja számon. A szakasz horgászati jogosultságát a Siófoki Horgász Egyesület területi jegye biztosítja, a helyi szabályokat és a jegyvásárlás aktuális módját az egyesület tájékoztatása alapján kell ellenőrizni. A Sió-csatorna további szakaszai külön víztérkódok és kezelők alá tartoznak, ezért a Siófoki HE jegyének érvényességét nem szabad automatikusan kiterjeszteni a teljes csatornára."
     : isSioOzora
     ? "A Sió-csatorna Ozorai Sió Horgászegyesülethez tartozó szakasza a 82 és 97 folyamkilométer közötti rész, víztérkódja 17-007-1-1. A MOHOSZ vízterületi nyilvántartása 19 hektáros területet és az Ozorai Sió Horgászegyesületet nevezi meg kezelőként. A csatorna mentén a vízállás, a meder állapota és a parti hozzáférés változhat, ezért a horgászhely megközelítése előtt érdemes helyi tájékoztatást kérni. A közzétett vízterületi adatok a Siófoki HE 92,8–122,8 fkm közötti szakaszával 92,8 és 97 fkm között átfedést mutatnak; a tényleges kezelői határ és a jegy pontos érvényessége miatt horgászat előtt egyeztess az érintett egyesületekkel. A csatorna többi szakasza külön víztérkódon és kezelőnél szerepel."
