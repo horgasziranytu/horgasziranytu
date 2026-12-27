@@ -398,17 +398,17 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                       : isTiszaAlso
                                                                         ? "Alsó-tiszai horgászat – horgászrend és területi jegyek | HorgászIránytű"
                                                                       : isRaba
-                                                                        ? "á"
+                                                                        ? "Rábai horgászat – szakaszok, horgászrend és területi jegyek | HorgászIránytű"
                                                                       : isDrava
-                                                                        ? "r"
+                                                                        ? "Drávai horgászat – horgászrend és területi jegyek | HorgászIránytű"
                                                                       : isHarmasKoros
-                                                                        ? "á"
+                                                                        ? "Hármas-körösi horgászat – horgászrend és jegyek | HorgászIránytű"
                                                                       : isKettosKoros
-                                                                        ? "e"
+                                                                        ? "Kettős-körösi horgászat – horgászrend és területi jegyek | HorgászIránytű"
                                                                       : isSebesKoros
-                                                                        ? "e"
+                                                                        ? "Sebes-körösi horgászat – horgászrend és területi jegyek | HorgászIránytű"
                                                                       : isKeletiFo
-                                                                        ? "e"
+                                                                        ? "Keleti-főcsatornai horgászat – horgászrend és területi jegyek | HorgászIránytű"
                                                                       : `${item.name} – horgászati információk | HorgászIránytű`;
   const description = isBalaton
     ? "Horgászat a Balatonon: ismerd meg a balatoni horgászrend előírásait, a területi jegyeket, a vízterületi adatokat és az aktuális körülményeket!"
@@ -485,17 +485,17 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                       : isTiszaAlso
                                                                         ? "Alsó-tiszai horgászat Csongrád-Csanád vármegyében: ismerd meg a HECSMSZ szabályait, a folyószakasz sajátosságait és a jegyeket!"
                                                                       : isRaba
-                                                                        ? "b"
+                                                                        ? "Rábai horgászat: ismerd meg a folyó szakaszait, a 2027-es helyi horgászrendeket, a kezelőket és a területi jegyek érvényességét!"
                                                                       : isDrava
-                                                                        ? "á"
+                                                                        ? "Drávai horgászat Somogy vármegyei szakaszán: ismerd meg a 2027-es területi jegyeket, a csónakhasználat feltételeit és a helyi előírásokat!"
                                                                       : isHarmasKoros
-                                                                        ? "r"
+                                                                        ? "Hármas-körösi horgászat: ismerd meg a KHESZ által kezelt folyószakaszt, a víztérkódokat, a helyi korlátozásokat és a területi jegyeket!"
                                                                       : isKettosKoros
-                                                                        ? "t"
+                                                                        ? "Kettős-körösi horgászat: ismerd meg a KHESZ kezelésében álló folyószakaszt, a 04-202-1-1 víztérkódot és a helyi korlátozásokat!"
                                                                       : isSebesKoros
-                                                                        ? "b"
+                                                                        ? "Sebes-körösi horgászat: ismerd meg a KHESZ által kezelt folyószakaszt, a 09-122-1-1 víztérkódot és a különleges tilalmi területeket!"
                                                                       : isKeletiFo
-                                                                        ? "l"
+                                                                        ? "Keleti-főcsatornai horgászat: ismerd meg a HBMHSZSZ kezelésében lévő szakaszokat, a víztérkódokat, a csónakhasználatot és a kíméleti területeket!"
                                                                       : (() => {
         const descParts = [`${item.name}${locationText}`];
         if (item.type) descParts.push(`víztípus: ${item.type}`);
@@ -578,17 +578,17 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                       : isTiszaAlso
                                                                         ? "Horgászat az Alsó-Tiszán – tudnivalók a Csongrád-Csanád vármegyei szakaszról"
                                                                       : isRaba
-                                                                        ? "a"
+                                                                        ? "Horgászat a Rábán – tudnivalók a folyó különböző szakaszairól"
                                                                       : isDrava
-                                                                        ? "v"
+                                                                        ? "Horgászat a Dráván – tudnivalók a Somogy vármegyei folyószakaszról"
                                                                       : isHarmasKoros
-                                                                        ? "m"
+                                                                        ? "Horgászat a Hármas-Körösön – tudnivalók a folyó szakaszairól"
                                                                       : isKettosKoros
-                                                                        ? "t"
+                                                                        ? "Horgászat a Kettős-Körösön – tudnivalók és területi jegyek"
                                                                       : isSebesKoros
-                                                                        ? "e"
+                                                                        ? "Horgászat a Sebes-Körösön – tudnivalók a teljes magyarországi szakaszról"
                                                                       : isKeletiFo
-                                                                        ? "e"
+                                                                        ? "Horgászat a Keleti-főcsatornán – szakaszok, engedélyek és szabályok"
                                                                       : `${item.name} – horgászati információk`;
   const intro = isBalaton
     ? "A Balaton Magyarország legismertebb és legnagyobb tava, amely a hazai horgászat egyik meghatározó helyszíne. A tó hatalmas vízfelülete, változatos partszakaszai és különböző horgászati lehetőségei sokféle horgászmódszer számára kínálnak lehetőséget. A balatoni horgászat megkezdése előtt fontos megismerni az érvényes helyi horgászrendet és a megfelelő területi jegyeket. A halgazdálkodásra jogosult a Balatoni Halgazdálkodási Nonprofit Zrt. A HorgászIránytű adatlapján összegyűjtöttük a Balatonhoz kapcsolódó legfontosabb vízterületi információkat, a hivatalos horgászrend elérhetőségét, a jegyvásárlási lehetőségeket, valamint az elérhető vízállás- és időjárási adatokat."
@@ -665,17 +665,17 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
                                                                       : isTiszaAlso
                                                                         ? "A Tisza alsó szakasza Csongrád-Csanád vármegyében, a folyó 258 és 160 folyamkilométer közötti részén húzódik. A MOHOSZ 2026-os összevont területi jegyrendszere ezt a szakaszt külön halgazdálkodási vízterületként tartja nyilván, 06-003 víztérkóddal. A vízterület Szeged, Algyő, Mindszent és Csongrád térségében többféle parti és csónakos horgászati lehetőséget kínál; a sodrás, a vízállás és a meder változásai miatt a meghorgászható helyek időszakonként eltérhetnek. A halgazdálkodási hasznosító a Horgászegyesületek Csongrád Megyei Szövetsége (HECSMSZ), amely a Tiszára, a Marosra és a Hármas-Körös érintett szakaszaira is helyi előírásokat tesz közzé. A 2026–2027-es téli időszakban egyes folyószakaszokon külön korlátozások védik a telelő halállományt, ezért indulás előtt mindig ellenőrizd a szövetség legfrissebb közleményeit és a területi jegyed érvényességét. A HorgászIránytű adatlapján összegyűjtöttük az alsó-tiszai szakaszhoz kapcsolódó legfontosabb vízterületi információkat és a kezelő hivatalos tájékoztatását."
                                                                       : isRaba
-                                                                        ? "i"
+                                                                        ? "A Rába nyugat-magyarországi folyó, amely több vármegyén halad keresztül, ezért horgászati szempontból nem kezelhető egységes vízterületként. A területi jegyek, a víztérkódok és a helyi horgászrendek szakaszonként eltérnek. A Vas vármegyei szakaszra a Sporthorgász Egyesületek Vas Megyei Szövetségének 2027-es horgászrendje és jegyei vonatkoznak; a Győr-Moson-Sopron vármegyei szakaszon a Sporthorgász Egyesületek Győr-Moson-Sopron megyei Szövetsége, illetve az egyes alhaszonbérlők előírásait kell figyelembe venni. A Nicki műgáttól a győri GySEV vasúti hídig terjedő szakasz víztérkódja 08-182-1-1, a GySEV vasúti hídtól a Petőfi hídig tartó részé 08-183-1-1, míg a Ragyogó hídtól a Nicki gátig terjedő szakasz 18-021-1-1 kóddal szerepel. A Kenyeri hallépcső, a nicki duzzasztó és a Kenyeri erőmű üzemi területe, valamint a nicki–kenyeri holtág kíméleti területei tiltottak. Horgászat előtt mindig ellenőrizd a kiválasztott partszakaszhoz tartozó kezelői horgászrendet és a jegy pontos területi érvényességét."
                                                                       : isDrava
-                                                                        ? "a"
+                                                                        ? "A Dráva Magyarország déli határfolyója, amelynek horgászati szabályai a folyó menti vármegyék és az egyes kezelt szakaszok szerint különbözhetnek. A Somogy vármegyei szakasz halgazdálkodási kezelője a Horgász Egyesületek Somogy Megyei Szövetsége; a vízterület víztérkódja 14-012-1-1. A folyó változatos sodrású, kavicsos és homokos medrű szakaszai, part menti törései és mellékvízi élőhelyei sokféle horgászmódszer számára kínálnak lehetőséget. A szövetség 2027-re közzétett tájékoztatása szerint a Somogy vármegyei Dráva-szakasz területi jegyeinek árai a 2026-os szinten maradnak. Az éves jegyek a vonatkozó előírások betartásával csónakos horgászatra is jogosítanak, a napi jegyekhez pedig külön csónakhasználati kiegészítő jegy váltható; a Dráván a csónakos horgászathoz az illetékes kormányhivatal csónakhoz kötött engedélye is szükséges. A horgászat előtt ellenőrizd a mindenkor érvényes helyi horgászrendet, a vízterület határait és a választott jegy feltételeit."
                                                                       : isHarmasKoros
-                                                                        ? "a"
+                                                                        ? "A Hármas-Körös a Kettős- és Sebes-Körös összefolyásától a Tisza torkolatáig húzódó, változatos adottságú folyóvíz. A békésszentandrási duzzasztó markánsan elkülöníti a lassabb, mélyebb felsővízi és a gyorsabb, keskenyebb alsóvízi szakaszt, amelyek eltérő horgászati körülményeket kínálnak. A Körösvidéki Horgász Egyesületek Szövetsége (KHESZ) a 91,3 és 12 folyamkilométer közötti részt kezeli, 04-201-1-1 víztérkód alatt. A Szelevény község keleti határában található gátőrháztól a Tisza torkolatáig terjedő alsó szakasz a HECSMSZ-szel együttműködésben kezelt vízterület, víztérkódja 06-005-1-1. A folyó nagyhalas jellegű, de a vízállás, a duzzasztás és a sodrás jelentősen befolyásolja a meghorgászható helyeket és módszereket. A KHESZ több kíméleti holtágat is fenntart a folyó mentén, ahol egész évben tilos horgászni. A megfelelő területi jegy kiválasztásakor mindig ellenőrizd a folyamkilométert és a jegy érvényességi szakaszát."
                                                                       : isKettosKoros
-                                                                        ? "ő"
+                                                                        ? "A Kettős-Körös a Fehér- és Fekete-Körös összefolyásától a Sebes-Körössel való egyesülésig húzódó, mintegy 38 kilométeres folyószakasz Békés vármegyében. A Körösvidéki Horgász Egyesületek Szövetsége (KHESZ) a teljes szakasz halgazdálkodási kezelője; a vízterület víztérkódja 04-202-1-1, területe a kezelő nyilvántartása szerint 203 hektár. A folyó a békési, mezőberényi és köröstarcsai térségben változatos mederrel, kanyarulatokkal, kövezésekkel és helyenként jelentős mélységekkel kínál horgászati lehetőségeket. A helyi horgászrend külön korlátozásokat határoz meg, köztük a lékhorgászat tilalmát és egyes partszakaszok időszakos ívóhelyvédelmi lezárását. A területi jegyek többféle időtartamban és jogosultsággal érhetők el a KHESZ rendszerében. Horgászat előtt ellenőrizd a kezelő aktuális szabályzatát és a kiválasztott jegy érvényességét."
                                                                       : isSebesKoros
-                                                                        ? "s"
+                                                                        ? "A Sebes-Körös a román határtól a Kettős-Körössel való összefolyásig húzódó, teljes magyarországi hosszában horgászati szempontból jelentős folyóvíz. A Körösvidéki Horgász Egyesületek Szövetsége (KHESZ) által kezelt szakasz 59,56 folyamkilométer hosszú, területe a nyilvántartás szerint 217 hektár, víztérkódja 09-122-1-1. A folyó változatos sodrású és medrű, a természetes folyóvízi élőhelyek többféle halfajnak adnak otthont. A helyi szabályozás tiltja a lékhorgászatot, a Berettyó torkolatának közelében téli vermelőhely-védelmi korlátozás érvényes, a hallépcső és környezete pedig egész évben tiltott horgászterület. A KHESZ területi jegyei között általános, összevont, felsővízi és rövidebb időtartamú engedélyek is szerepelnek. Mivel a határ menti részeken különösen fontos a pontos helyismeret és a szabályok betartása, horgászat előtt mindig ellenőrizd az aktuális helyi horgászrendet és a jegyed érvényességi területét."
                                                                       : isKeletiFo
-                                                                        ? "t"
+                                                                        ? "A Keleti-főcsatorna a Tiszalöki vízrendszer részeként Hajdú-Bihar vármegye egyik meghatározó mesterséges horgászvize. A Hajdú-Bihar Megyei Horgász Szervezetek Szövetsége (HBMHSZSZ) kezelésében álló csatorna a Tiszalöki osztóműtárgytól a Bakonszegi zsilipig húzódik, és több nyilvántartott szakaszra tagolódik. A Keleti-főcsatorna I. szakaszának víztérkódja 09-104-1-1, a II–III. szakaszé 09-039-1-1; a területi jegyek érvényességét ezek szerint kell ellenőrizni. A csatorna egyes részein parti és – a helyi horgászrendben meghatározott feltételekkel – csónakos horgászat is lehetséges. A Tiszalöki osztóműtárgy közvetlen környezetében kijelölt kíméleti területen tilos horgászni. A HBMHSZSZ 2026-os horgászrendje a Keleti-főcsatorna kezelésében lévő szakaszán a horgászati célú csónakhasználatot is szabályozza. A 2027-es horgászatra indulás előtt ellenőrizd, hogy a kezelő közzétette-e a következő évre érvényes új szabályzatot és jegyárakat."
                                                                       : `${item.name}${locationText}. Ezen az adatlapon a rendelkezésre álló vízterületi, kezelői, engedélyezési és horgászati hivatkozásokat gyűjtöttük össze.`;
   const rows = [];
   addDetail(rows, "Víz típusa", item.type);
