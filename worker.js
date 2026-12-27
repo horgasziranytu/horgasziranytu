@@ -1275,20 +1275,39 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
   const missingData = !item.code || !item.manager || !item.permit || !coordinates || !regulationUrl || !ticketUrl;
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": title,
-    "description": description,
-    "url": pageUrl,
-    "inLanguage": "hu-HU",
-    "mainEntity": {
-      "@type": "BodyOfWater",
-      "name": item.name,
-      "description": description,
-      "url": pageUrl,
-      "mainEntityOfPage": pageUrl,
-      ...(item.county ? { "address": { "@type": "PostalAddress", "addressRegion": item.county, "addressCountry": "HU" } } : {}),
-      ...(validCoordinates(item.lat, item.lon) ? { "geo": { "@type": "GeoCoordinates", "latitude": Number(String(item.lat).replace(",", ".")), "longitude": Number(String(item.lon).replace(",", ".")) } } : {})
-    }
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        "name": title,
+        "description": description,
+        "url": pageUrl,
+        "inLanguage": "hu-HU",
+        "mainEntity": { "@id": `${pageUrl}#waterbody` },
+        "breadcrumb": { "@id": `${pageUrl}#breadcrumb` }
+      },
+      {
+        "@type": "BodyOfWater",
+        "@id": `${pageUrl}#waterbody`,
+        "name": item.name,
+        "description": description,
+        "url": pageUrl,
+        "mainEntityOfPage": { "@id": `${pageUrl}#webpage` },
+        ...(item.code ? { "identifier": { "@type": "PropertyValue", "propertyID": "Víztérkód", "value": item.code } } : {}),
+        ...(item.type ? { "additionalProperty": { "@type": "PropertyValue", "name": "Víztípus", "value": item.type } } : {}),
+        ...(item.county ? { "address": { "@type": "PostalAddress", "addressRegion": item.county, "addressCountry": "HU" } } : {}),
+        ...(validCoordinates(item.lat, item.lon) ? { "geo": { "@type": "GeoCoordinates", "latitude": Number(String(item.lat).replace(",", ".")), "longitude": Number(String(item.lon).replace(",", ".")) } } : {})
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Főoldal", "item": siteUrl + "/" },
+          { "@type": "ListItem", "position": 2, "name": "Vízterületek", "item": siteUrl + "/vizteruletek/" },
+          { "@type": "ListItem", "position": 3, "name": item.name }
+        ]
+      }
+    ]
   };
 
   return `<!doctype html>
