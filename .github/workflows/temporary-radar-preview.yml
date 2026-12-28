@@ -1,0 +1,21 @@
+name: Temporary radar preview
+
+on:
+  push:
+    branches:
+      - feature/eso-radar
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out radar branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy isolated temporary preview (no API token)
+        run: npx --yes wrangler@4.177.0 deploy --temporary --name horgasziranytu-radar-preview
