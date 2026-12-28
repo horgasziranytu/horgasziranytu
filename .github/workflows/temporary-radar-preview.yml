@@ -1,6 +1,7 @@
 name: Temporary radar preview
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/eso-radar
