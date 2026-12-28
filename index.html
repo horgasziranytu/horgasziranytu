@@ -699,6 +699,11 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   cursor:pointer;
 }
 .event-list{display:grid;gap:12px;margin-top:16px}
+.rain-radar-wrap{margin:14px 0}
+.rain-radar-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:240px;overflow:hidden;border:1px solid #477456;border-radius:12px;background:#10251d}
+.rain-radar-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px}
+.rain-radar-credit{margin:7px 0 0;color:#c3d8c9;font:13px/1.4 system-ui,sans-serif}
+.rain-radar-credit a{color:#a8d5b5}
 .event-card{background:#1b382a;border:1px solid #477456;border-radius:12px;padding:14px 16px}
 .event-date{color:#a8d5b5;font-size:13px;font-weight:bold;margin-bottom:7px}
 .event-card h3{margin:0 0 7px;color:#fff;font-size:17px;line-height:1.35}
@@ -980,6 +985,9 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <button class="feature-button" type="button" onclick="openFeaturePage('storm')">
     <span class="feature-button-icon" aria-hidden="true">🌩️</span>
     <span>Viharjelzések</span>
+  </button>
+  <button class="feature-button" type="button" onclick="openFeaturePage('radar')">
+    <span>Esőradar</span>
   </button>
 </div>
 
@@ -4485,6 +4493,45 @@ async function openFeaturePage(feature) {
     source.className = "feature-intro";
     source.textContent = "Forrás: HungaroMet. A HorgászIránytű a hivatalos jelzéseket ágyazza be, és nem helyettesíti a helyszíni fényjelzőket. Vízre szállás előtt mindig ellenőrizd a hivatalos jelzést.";
     content.appendChild(source);
+  } else if (feature === "radar") {
+    title.textContent = "Esőradar – Magyarország";
+
+    const intro = document.createElement("p");
+    intro.className = "feature-intro";
+    intro.textContent = "Élő, animált csapadékradar Magyarországra központosítva. A térképen a csapadék, a zivatarcellák és a jégesőréteg is megjeleníthető.";
+    content.appendChild(intro);
+
+    const radarWrap = document.createElement("div");
+    radarWrap.className = "rain-radar-wrap";
+
+    const frame = document.createElement("div");
+    frame.className = "rain-radar-frame";
+
+    const iframe = document.createElement("iframe");
+    iframe.src = "https://whunters.net/embed/?lat=47.1&lon=19.5&z=6&layers=rain,cells,hail&theme=dark&lang=en&title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g";
+    iframe.loading = "lazy";
+    iframe.title = "Élő időjárási radar – WEATHERHUNTERS";
+    iframe.referrerPolicy = "unsafe-url";
+    frame.appendChild(iframe);
+    radarWrap.appendChild(frame);
+
+    const credit = document.createElement("p");
+    credit.className = "rain-radar-credit";
+    credit.append("Élő időjárási radar, zivatar- és jégesőkövetés: ");
+    const providerLink = document.createElement("a");
+    providerLink.href = "https://whunters.net/radar/";
+    providerLink.target = "_blank";
+    providerLink.rel = "noopener noreferrer";
+    providerLink.textContent = "WEATHERHUNTERS";
+    credit.appendChild(providerLink);
+    radarWrap.appendChild(credit);
+
+    content.appendChild(radarWrap);
+
+    const note = document.createElement("p");
+    note.className = "feature-status";
+    note.textContent = "A radar külső szolgáltatásból töltődik be. A megjelenített adatok tájékoztató jellegűek; veszélyes időjárás esetén kövesd a HungaroMet hivatalos riasztásait is.";
+    content.appendChild(note);
   } else if (feature === "events") {
     title.textContent = "Horgászati eseménynaptár";
     const intro = document.createElement("p");
