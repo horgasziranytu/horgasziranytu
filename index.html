@@ -688,12 +688,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 }
 .feature-button-radar-wrap{
   grid-column:1 / -1;
+  position:relative;
   min-width:0;
+  height:76px;
 }
 .feature-button-radar{
   width:100%;
-  min-height:136px;
-  height:136px;
+  min-height:76px;
+  height:76px;
   position:relative;
   overflow:hidden;
   isolation:isolate;
@@ -703,14 +705,16 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 }
 .feature-button-radar iframe{
   position:absolute;
-  inset:0;
+  top:-22%;
+  left:-12%;
   z-index:0;
-  width:100%;
-  height:100%;
+  width:124%;
+  height:150%;
   border:0;
   pointer-events:none;
-  filter:brightness(.72) saturate(.9);
+  filter:brightness(.9) saturate(1.15);
 }
+
 .feature-button-radar-label,
 .feature-button-radar-subtitle{
   position:relative;
@@ -723,12 +727,19 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .feature-button-radar-label{font-size:20px;letter-spacing:.08em}
 .feature-button-radar-subtitle{font-size:12px;font-weight:500}
 .feature-button-radar-credit{
-  margin:4px 2px 0;
-  color:#c3d8c9;
-  font:11px/1.35 system-ui,sans-serif;
+  position:absolute;
+  right:8px;
+  bottom:4px;
+  z-index:2;
+  margin:0;
+  padding:2px 6px;
+  border-radius:4px;
+  color:#e4eee6;
+  background:rgba(10,28,21,.72);
+  font:10px/1.25 system-ui,sans-serif;
   text-align:right;
 }
-.feature-button-radar-credit a{color:#a8d5b5}
+.feature-button-radar-credit a{color:#b9e2c5}
 #featurePage{display:none;margin-top:14px}
 .feature-back{
   width:100%;
@@ -824,9 +835,10 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     line-height:1.25;
   }
   .feature-button-icon{display:none !important}
-  .feature-button-radar{min-height:112px;height:112px;padding:14px 8px}
-  .feature-button-radar-label{font-size:21px}
-  .feature-button-radar-subtitle{font-size:11px}
+  .feature-button-radar-wrap{height:76px}
+  .feature-button-radar{min-height:76px;height:76px;padding:8px}
+  .feature-button-radar-label{font-size:19px}
+  .feature-button-radar-subtitle{font-size:10px}
   .rain-radar-frame{aspect-ratio:auto;height:min(68vh,560px);min-height:400px}
   #featureWaterMap{height:62vh;min-height:340px}
 }
