@@ -715,31 +715,16 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   filter:brightness(.9) saturate(1.15);
 }
 
-.feature-button-radar-label,
-.feature-button-radar-subtitle{
+.feature-button-radar-label{
   position:relative;
   z-index:1;
   padding:3px 9px;
   border-radius:5px;
   background:rgba(10,28,21,.68);
   text-shadow:0 2px 5px #000;
+  font-size:20px;
+  letter-spacing:.08em;
 }
-.feature-button-radar-label{font-size:20px;letter-spacing:.08em}
-.feature-button-radar-subtitle{font-size:12px;font-weight:500}
-.feature-button-radar-credit{
-  position:absolute;
-  right:8px;
-  bottom:4px;
-  z-index:2;
-  margin:0;
-  padding:2px 6px;
-  border-radius:4px;
-  color:#e4eee6;
-  background:rgba(10,28,21,.72);
-  font:10px/1.25 system-ui,sans-serif;
-  text-align:right;
-}
-.feature-button-radar-credit a{color:#b9e2c5}
 #featurePage{display:none;margin-top:14px}
 .feature-back{
   width:100%;
@@ -1049,9 +1034,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
       <iframe src="https://whunters.net/embed/?lat=47.1&amp;lon=19.5&amp;z=6&amp;layers=rain,cells,hail&amp;theme=dark&amp;lang=en&amp;title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g" loading="lazy" title="Élő magyarországi csapadékradar – WEATHERHUNTERS" referrerpolicy="unsafe-url" aria-hidden="true"></iframe>
       <span class="feature-button-radar-label">ESŐRADAR</span>
-      <span class="feature-button-radar-subtitle">Élő csapadéktérkép · Megnyitás</span>
     </button>
-    <p class="feature-button-radar-credit">Élő radar: <a href="https://whunters.net/radar/" target="_blank" rel="noopener noreferrer">WEATHERHUNTERS</a></p>
   </div>
 </div>
 
