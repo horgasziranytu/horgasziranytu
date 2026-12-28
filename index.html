@@ -1032,7 +1032,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   </button>
   <div class="feature-button-radar-wrap">
     <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
-      <iframe src="https://whunters.net/embed/?lat=47.1&amp;lon=19.5&amp;z=6&amp;layers=rain,cells,hail&amp;theme=dark&amp;lang=en&amp;title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g" loading="lazy" title="Élő magyarországi csapadékradar – WEATHERHUNTERS" referrerpolicy="unsafe-url" aria-hidden="true"></iframe>
+      <iframe src="https://whunters.net/embed/?lat=47.1&amp;lon=19.5&amp;z=6&amp;layers=rain,cells,hail&amp;theme=light&amp;lang=en&amp;title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g" loading="lazy" title="Élő magyarországi csapadékradar – WEATHERHUNTERS" referrerpolicy="unsafe-url" aria-hidden="true"></iframe>
       <span class="feature-button-radar-label">ESŐRADAR</span>
     </button>
   </div>
@@ -4555,7 +4555,7 @@ async function openFeaturePage(feature) {
     frame.className = "rain-radar-frame";
 
     const iframe = document.createElement("iframe");
-    iframe.src = "https://whunters.net/embed/?lat=47.1&lon=19.5&z=6&layers=rain,cells,hail&theme=dark&lang=en&title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g";
+    iframe.src = "https://whunters.net/embed/?lat=47.1&lon=19.5&z=6&layers=rain,cells,hail&theme=light&lang=en&title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g";
     iframe.loading = "lazy";
     iframe.title = "Élő időjárási radar – WEATHERHUNTERS";
     iframe.referrerPolicy = "unsafe-url";
