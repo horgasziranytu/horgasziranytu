@@ -17,5 +17,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Remove oversized fish images from preview package
+        run: |
+          rm -f "kepek/Bodorka-no-background.png"
+          rm -f "kepek/Ezüstkárász-no-background.png"
       - name: Deploy isolated temporary preview (no API token)
         run: npx --yes wrangler@4.177.0 deploy --temporary --name horgasziranytu-radar-preview
