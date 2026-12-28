@@ -686,35 +686,49 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   line-height:1;
   flex:0 0 auto;
 }
-.feature-button-radar{
+.feature-button-radar-wrap{
   grid-column:1 / -1;
-  min-height:104px;
-  height:auto;
+  min-width:0;
+}
+.feature-button-radar{
+  width:100%;
+  min-height:136px;
+  height:136px;
   position:relative;
   overflow:hidden;
   isolation:isolate;
   border-color:#659b73;
-  background:
-    radial-gradient(ellipse at 24% 48%,rgba(75,190,115,.78) 0 5%,transparent 17%),
-    radial-gradient(ellipse at 43% 28%,rgba(235,202,75,.72) 0 4%,transparent 15%),
-    radial-gradient(ellipse at 70% 66%,rgba(70,170,112,.7) 0 6%,transparent 19%),
-    radial-gradient(ellipse at 83% 24%,rgba(76,145,190,.48) 0 5%,transparent 17%),
-    repeating-linear-gradient(0deg,transparent 0 24px,rgba(190,220,200,.09) 25px 26px),
-    repeating-linear-gradient(90deg,transparent 0 34px,rgba(190,220,200,.08) 35px 36px),
-    linear-gradient(120deg,#10251d,#173d2d 52%,#10251d);
+  background:#10251d;
   box-shadow:inset 0 0 35px rgba(0,0,0,.32);
 }
-.feature-button-radar::before{
-  content:"";
+.feature-button-radar iframe{
   position:absolute;
   inset:0;
-  z-index:-1;
-  opacity:.45;
-  background:radial-gradient(ellipse at center,transparent 0 28%,rgba(160,220,180,.2) 29% 29.5%,transparent 30% 48%,rgba(160,220,180,.15) 49% 49.5%,transparent 50%);
+  z-index:0;
+  width:100%;
+  height:100%;
+  border:0;
+  pointer-events:none;
+  filter:brightness(.72) saturate(.9);
 }
-.feature-button-radar:hover{background-color:#173d2d;border-color:#9bd5aa}
-.feature-button-radar-label{font-size:20px;letter-spacing:.08em;text-shadow:0 2px 5px #000}
-.feature-button-radar-subtitle{font-size:12px;font-weight:500;opacity:.95;text-shadow:0 1px 4px #000}
+.feature-button-radar-label,
+.feature-button-radar-subtitle{
+  position:relative;
+  z-index:1;
+  padding:3px 9px;
+  border-radius:5px;
+  background:rgba(10,28,21,.68);
+  text-shadow:0 2px 5px #000;
+}
+.feature-button-radar-label{font-size:20px;letter-spacing:.08em}
+.feature-button-radar-subtitle{font-size:12px;font-weight:500}
+.feature-button-radar-credit{
+  margin:4px 2px 0;
+  color:#c3d8c9;
+  font:11px/1.35 system-ui,sans-serif;
+  text-align:right;
+}
+.feature-button-radar-credit a{color:#a8d5b5}
 #featurePage{display:none;margin-top:14px}
 .feature-back{
   width:100%;
@@ -1019,10 +1033,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     <span class="feature-button-icon" aria-hidden="true">🌩️</span>
     <span>Viharjelzések</span>
   </button>
-  <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
-    <span class="feature-button-radar-label">ESŐRADAR</span>
-    <span class="feature-button-radar-subtitle">Magyarországi csapadéktérkép · Megnyitás</span>
-  </button>
+  <div class="feature-button-radar-wrap">
+    <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
+      <iframe src="https://whunters.net/embed/?lat=47.1&amp;lon=19.5&amp;z=6&amp;layers=rain,cells,hail&amp;theme=dark&amp;lang=en&amp;title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g" loading="lazy" title="Élő magyarországi csapadékradar – WEATHERHUNTERS" referrerpolicy="unsafe-url" aria-hidden="true"></iframe>
+      <span class="feature-button-radar-label">ESŐRADAR</span>
+      <span class="feature-button-radar-subtitle">Élő csapadéktérkép · Megnyitás</span>
+    </button>
+    <p class="feature-button-radar-credit">Élő radar: <a href="https://whunters.net/radar/" target="_blank" rel="noopener noreferrer">WEATHERHUNTERS</a></p>
+  </div>
 </div>
 
 <button id="mobileNewsButton" class="mobile-news-button" type="button" onclick="openMobileNewsPage()">
