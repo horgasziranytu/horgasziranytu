@@ -686,6 +686,49 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   line-height:1;
   flex:0 0 auto;
 }
+.feature-button-radar-wrap{
+  grid-column:1 / -1;
+  min-width:0;
+}
+.feature-button-radar{
+  width:100%;
+  min-height:136px;
+  height:136px;
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border-color:#659b73;
+  background:#10251d;
+  box-shadow:inset 0 0 35px rgba(0,0,0,.32);
+}
+.feature-button-radar iframe{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  border:0;
+  pointer-events:none;
+  filter:brightness(.72) saturate(.9);
+}
+.feature-button-radar-label,
+.feature-button-radar-subtitle{
+  position:relative;
+  z-index:1;
+  padding:3px 9px;
+  border-radius:5px;
+  background:rgba(10,28,21,.68);
+  text-shadow:0 2px 5px #000;
+}
+.feature-button-radar-label{font-size:20px;letter-spacing:.08em}
+.feature-button-radar-subtitle{font-size:12px;font-weight:500}
+.feature-button-radar-credit{
+  margin:4px 2px 0;
+  color:#c3d8c9;
+  font:11px/1.35 system-ui,sans-serif;
+  text-align:right;
+}
+.feature-button-radar-credit a{color:#a8d5b5}
 #featurePage{display:none;margin-top:14px}
 .feature-back{
   width:100%;
@@ -699,6 +742,11 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   cursor:pointer;
 }
 .event-list{display:grid;gap:12px;margin-top:16px}
+.rain-radar-wrap{margin:14px 0}
+.rain-radar-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:240px;overflow:hidden;border:1px solid #477456;border-radius:12px;background:#10251d}
+.rain-radar-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px}
+.rain-radar-credit{margin:7px 0 0;color:#c3d8c9;font:13px/1.4 system-ui,sans-serif}
+.rain-radar-credit a{color:#a8d5b5}
 .event-card{background:#1b382a;border:1px solid #477456;border-radius:12px;padding:14px 16px}
 .event-date{color:#a8d5b5;font-size:13px;font-weight:bold;margin-bottom:7px}
 .event-card h3{margin:0 0 7px;color:#fff;font-size:17px;line-height:1.35}
@@ -776,6 +824,10 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     line-height:1.25;
   }
   .feature-button-icon{display:none !important}
+  .feature-button-radar{min-height:112px;height:112px;padding:14px 8px}
+  .feature-button-radar-label{font-size:21px}
+  .feature-button-radar-subtitle{font-size:11px}
+  .rain-radar-frame{aspect-ratio:auto;height:min(68vh,560px);min-height:400px}
   #featureWaterMap{height:62vh;min-height:340px}
 }
  
@@ -981,6 +1033,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     <span class="feature-button-icon" aria-hidden="true">🌩️</span>
     <span>Viharjelzések</span>
   </button>
+  <div class="feature-button-radar-wrap">
+    <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
+      <iframe src="https://whunters.net/embed/?lat=47.1&amp;lon=19.5&amp;z=6&amp;layers=rain,cells,hail&amp;theme=dark&amp;lang=en&amp;title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g" loading="lazy" title="Élő magyarországi csapadékradar – WEATHERHUNTERS" referrerpolicy="unsafe-url" aria-hidden="true"></iframe>
+      <span class="feature-button-radar-label">ESŐRADAR</span>
+      <span class="feature-button-radar-subtitle">Élő csapadéktérkép · Megnyitás</span>
+    </button>
+    <p class="feature-button-radar-credit">Élő radar: <a href="https://whunters.net/radar/" target="_blank" rel="noopener noreferrer">WEATHERHUNTERS</a></p>
+  </div>
 </div>
 
 <button id="mobileNewsButton" class="mobile-news-button" type="button" onclick="openMobileNewsPage()">
@@ -4485,6 +4545,45 @@ async function openFeaturePage(feature) {
     source.className = "feature-intro";
     source.textContent = "Forrás: HungaroMet. A HorgászIránytű a hivatalos jelzéseket ágyazza be, és nem helyettesíti a helyszíni fényjelzőket. Vízre szállás előtt mindig ellenőrizd a hivatalos jelzést.";
     content.appendChild(source);
+  } else if (feature === "radar") {
+    title.textContent = "Esőradar – Magyarország";
+
+    const intro = document.createElement("p");
+    intro.className = "feature-intro";
+    intro.textContent = "Élő, animált csapadékradar Magyarországra központosítva. A térképen a csapadék, a zivatarcellák és a jégesőréteg is megjeleníthető.";
+    content.appendChild(intro);
+
+    const radarWrap = document.createElement("div");
+    radarWrap.className = "rain-radar-wrap";
+
+    const frame = document.createElement("div");
+    frame.className = "rain-radar-frame";
+
+    const iframe = document.createElement("iframe");
+    iframe.src = "https://whunters.net/embed/?lat=47.1&lon=19.5&z=6&layers=rain,cells,hail&theme=dark&lang=en&title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g";
+    iframe.loading = "lazy";
+    iframe.title = "Élő időjárási radar – WEATHERHUNTERS";
+    iframe.referrerPolicy = "unsafe-url";
+    frame.appendChild(iframe);
+    radarWrap.appendChild(frame);
+
+    const credit = document.createElement("p");
+    credit.className = "rain-radar-credit";
+    credit.append("Élő időjárási radar, zivatar- és jégesőkövetés: ");
+    const providerLink = document.createElement("a");
+    providerLink.href = "https://whunters.net/radar/";
+    providerLink.target = "_blank";
+    providerLink.rel = "noopener noreferrer";
+    providerLink.textContent = "WEATHERHUNTERS";
+    credit.appendChild(providerLink);
+    radarWrap.appendChild(credit);
+
+    content.appendChild(radarWrap);
+
+    const note = document.createElement("p");
+    note.className = "feature-status";
+    note.textContent = "A radar külső szolgáltatásból töltődik be. A megjelenített adatok tájékoztató jellegűek; veszélyes időjárás esetén kövesd a HungaroMet hivatalos riasztásait is.";
+    content.appendChild(note);
   } else if (feature === "events") {
     title.textContent = "Horgászati eseménynaptár";
     const intro = document.createElement("p");
