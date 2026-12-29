@@ -741,6 +741,17 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .rain-radar-wrap{margin:14px 0}
 .rain-radar-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:240px;overflow:hidden;border:1px solid #477456;border-radius:12px;background:#10251d}
 .rain-radar-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px}
+.rain-radar-map{position:relative;width:100%;height:min(68vh,680px);min-height:390px;overflow:hidden;border:1px solid #477456;border-radius:12px;background:#dce7dc;touch-action:none;cursor:grab}
+.rain-radar-map.dragging{cursor:grabbing}
+.rain-radar-tile-layer{position:absolute;inset:0;pointer-events:none}
+.rain-radar-tile{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none}
+.rain-radar-tile.rain{opacity:.76}
+.rain-radar-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rain-radar-controls button,.rain-radar-controls select{background:#244a35;color:#edf5ee;border:1px solid #477456;border-radius:8px;padding:8px 11px;font:inherit;cursor:pointer}
+.rain-radar-controls button:disabled{opacity:.5;cursor:default}
+.rain-radar-controls input[type=range]{flex:1;min-width:130px;accent-color:#7fc694}
+.rain-radar-time{font-variant-numeric:tabular-nums;min-width:145px;text-align:right;color:#d4e5d8;font-size:13px}
+@media(max-width:600px){.rain-radar-map{height:62vh;min-height:360px}.rain-radar-controls{gap:6px}.rain-radar-controls button,.rain-radar-controls select{padding:7px 9px}.rain-radar-time{width:100%;text-align:left}}
 .rain-radar-credit{margin:7px 0 0;color:#c3d8c9;font:13px/1.4 system-ui,sans-serif}
 .rain-radar-credit a{color:#a8d5b5}
 .event-card{background:#1b382a;border:1px solid #477456;border-radius:12px;padding:14px 16px}
@@ -4552,32 +4563,182 @@ async function openFeaturePage(feature) {
     radarWrap.className = "rain-radar-wrap";
 
     const frame = document.createElement("div");
-    frame.className = "rain-radar-frame";
-
-    const iframe = document.createElement("iframe");
-    iframe.src = "https://whunters.net/embed/?lat=47.1&lon=19.5&z=6&layers=rain,cells,hail&theme=light&lang=en&title=Es%C5%91radar%20%E2%80%93%20Magyarorsz%C3%A1g";
-    iframe.loading = "lazy";
-    iframe.title = "Élő időjárási radar – WEATHERHUNTERS";
-    iframe.referrerPolicy = "unsafe-url";
-    frame.appendChild(iframe);
+    frame.className = "rain-radar-map";
+    frame.setAttribute("role", "img");
+    frame.setAttribute("aria-label", "Magyarország domborzati csapadékradar térképe");
+    const baseLayer = document.createElement("div");
+    baseLayer.className = "rain-radar-tile-layer";
+    const radarLayer = document.createElement("div");
+    radarLayer.className = "rain-radar-tile-layer";
+    frame.append(baseLayer, radarLayer);
     radarWrap.appendChild(frame);
+
+    const controls = document.createElement("div");
+    controls.className = "rain-radar-controls";
+    const play = document.createElement("button");
+    play.type = "button"; play.textContent = "▶ Indítás"; play.disabled = true;
+    const back = document.createElement("button");
+    back.type = "button"; back.textContent = "−10 perc"; back.disabled = true;
+    const forward = document.createElement("button");
+    forward.type = "button"; forward.textContent = "+10 perc"; forward.disabled = true;
+    const range = document.createElement("select");
+    range.setAttribute("aria-label", "Radartartomány");
+    range.innerHTML = '<option value="all">Múlt + előrejelzés</option><option value="past">Múltbeli radar</option><option value="forecast">Előrejelzés</option>';
+    const slider = document.createElement("input");
+    slider.type = "range"; slider.min = "0"; slider.max = "0"; slider.value = "0"; slider.disabled = true;
+    slider.setAttribute("aria-label", "Radar időpont");
+    const radarTime = document.createElement("span");
+    radarTime.className = "rain-radar-time"; radarTime.textContent = "Betöltés…";
+    controls.append(play, back, forward, range, slider, radarTime);
+    radarWrap.appendChild(controls);
+
+    const status = document.createElement("p");
+    status.className = "rain-radar-credit";
+    status.textContent = "A domborzati térkép betöltése…";
+    radarWrap.appendChild(status);
+
+    const fmt = t => new Date(t * 1000).toLocaleString("hu-HU", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+    let zoom = 6, center = { lat:47.1, lon:19.5 }, frames = [], allFrames = [], current = 0, activeFrame = null, timer = null, drag = null;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const world = (lat, lon, z) => {
+      const n = 2 ** z, x = (lon + 180) / 360 * n, sin = Math.sin(lat * Math.PI / 180);
+      const y = (.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * n;
+      return { x:x * 256, y:y * 256 };
+    };
+    const unworld = (x, y, z) => {
+      const n = 2 ** z, lon = x / (256 * n) * 360 - 180, a = Math.PI - 2 * Math.PI * y / (256 * n);
+      return { lat:180 / Math.PI * Math.atan(Math.sinh(a)), lon };
+    };
+    function addTile(parent, url, left, top, isRain) {
+      const img = document.createElement("img");
+      img.className = "rain-radar-tile" + (isRain ? " rain" : "");
+      img.alt = ""; img.draggable = false;
+      img.style.left = left + "px"; img.style.top = top + "px"; img.src = url;
+      parent.appendChild(img);
+    }
+    function renderRadar() {
+      const w = frame.clientWidth, h = frame.clientHeight, c = world(center.lat, center.lon, zoom);
+      const left = c.x - w / 2, top = c.y - h / 2, n = 2 ** zoom;
+      baseLayer.replaceChildren(); radarLayer.replaceChildren();
+      const x0 = Math.floor(left / 256), x1 = Math.floor((left + w) / 256);
+      const y0 = Math.floor(top / 256), y1 = Math.floor((top + h) / 256);
+      for (let y = y0; y <= y1; y++) {
+        if (y < 0 || y >= n) continue;
+        for (let x = x0; x <= x1; x++) {
+          const xx = ((x % n) + n) % n, px = x * 256 - left, py = y * 256 - top;
+          const sub = ["a","b","c"][((xx + y) % 3 + 3) % 3];
+          addTile(baseLayer, "https://" + sub + ".tile.opentopomap.org/" + zoom + "/" + xx + "/" + y + ".png", px, py, false);
+          if (activeFrame) {
+            const url = activeFrame.url.replace("{z}", zoom).replace("{x}", xx).replace("{y}", y);
+            addTile(radarLayer, url, px, py, true);
+          }
+        }
+      }
+    }
+    function showRadarFrame(i) {
+      if (!frames.length) return;
+      current = clamp(i, 0, frames.length - 1);
+      activeFrame = frames[current]; renderRadar();
+      slider.value = String(current);
+      radarTime.textContent = fmt(activeFrame.time) + (activeFrame.forecast ? " · előrejelzés" : " · mért radar");
+    }
+    function stopRadar() {
+      if (timer) { clearInterval(timer); timer = null; }
+      play.textContent = "▶ Indítás";
+    }
+    function filterRadarFrames() {
+      stopRadar();
+      const mode = range.value;
+      frames = allFrames.filter(f => mode === "all" || (mode === "past" && !f.forecast) || (mode === "forecast" && f.forecast));
+      if (!frames.length) {
+        activeFrame = null; renderRadar();
+        slider.disabled = play.disabled = back.disabled = forward.disabled = true;
+        status.textContent = "Ehhez a választáshoz most nincs elérhető radarkép.";
+        return;
+      }
+      slider.max = String(frames.length - 1);
+      slider.disabled = play.disabled = back.disabled = forward.disabled = false;
+      showRadarFrame(0);
+      status.textContent = frames.length + " radarkép elérhető · a képek 10 perces lépésekben követik egymást.";
+    }
+    play.addEventListener("click", () => {
+      if (timer) { stopRadar(); return; }
+      if (!frames.length) return;
+      if (current >= frames.length - 1) showRadarFrame(0);
+      play.textContent = "Ⅱ Szünet";
+      timer = setInterval(() => {
+        if (current >= frames.length - 1) { stopRadar(); return; }
+        showRadarFrame(current + 1);
+      }, 700);
+    });
+    back.addEventListener("click", () => { stopRadar(); showRadarFrame(current - 1); });
+    forward.addEventListener("click", () => { stopRadar(); showRadarFrame(current + 1); });
+    slider.addEventListener("input", () => { stopRadar(); showRadarFrame(Number(slider.value)); });
+    range.addEventListener("change", filterRadarFrames);
+    frame.addEventListener("pointerdown", e => {
+      drag = { x:e.clientX, y:e.clientY, cx:world(center.lat, center.lon, zoom).x, cy:world(center.lat, center.lon, zoom).y };
+      frame.classList.add("dragging"); frame.setPointerCapture(e.pointerId);
+    });
+    frame.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const p = unworld(drag.cx - (e.clientX - drag.x), drag.cy - (e.clientY - drag.y), zoom);
+      center = p;
+      baseLayer.style.transform = "translate(" + (e.clientX - drag.x) + "px," + (e.clientY - drag.y) + "px)";
+      radarLayer.style.transform = baseLayer.style.transform;
+    });
+    function endRadarDrag() {
+      if (!drag) return;
+      drag = null; frame.classList.remove("dragging");
+      baseLayer.style.transform = radarLayer.style.transform = "";
+      renderRadar();
+    }
+    frame.addEventListener("pointerup", endRadarDrag);
+    frame.addEventListener("pointercancel", endRadarDrag);
+    frame.addEventListener("wheel", e => {
+      e.preventDefault();
+      const next = clamp(zoom + (e.deltaY < 0 ? 1 : -1), 3, 12);
+      if (next === zoom) return;
+      const rect = frame.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;
+      const oldCenter = world(center.lat, center.lon, zoom);
+      const anchor = { x:oldCenter.x + px - frame.clientWidth / 2, y:oldCenter.y + py - frame.clientHeight / 2 };
+      const anchorGeo = unworld(anchor.x, anchor.y, zoom);
+      zoom = next;
+      const newAnchor = world(anchorGeo.lat, anchorGeo.lon, zoom);
+      const newCenter = { x:newAnchor.x - px + frame.clientWidth / 2, y:newAnchor.y - py + frame.clientHeight / 2 };
+      center = unworld(newCenter.x, newCenter.y, zoom);
+      renderRadar();
+    }, { passive:false });
+    window.addEventListener("resize", renderRadar);
+    renderRadar();
+    status.textContent = "A domborzati alaptérkép csempéinek betöltése…";
+    fetch("https://api.pirateweather.net/librewxr/public/weather-maps.json", { cache:"no-store" })
+      .then(response => { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
+      .then(data => {
+        const host = data.host || "https://api.pirateweather.net/librewxr";
+        const past = (data.radar?.past || []).map(f => ({ ...f, forecast:false }));
+        const future = (data.radar?.nowcast || []).map(f => ({ ...f, forecast:true }));
+        allFrames = [...past, ...future].map(f => ({ ...f, url:host + f.path + "/256/{z}/{x}/{y}/2/1_1.png" }));
+        if (!allFrames.length) throw new Error("A szolgáltatás nem adott vissza radarképeket.");
+        filterRadarFrames();
+        status.textContent += " Adatfrissítés: " + fmt(data.generated) + ".";
+      })
+      .catch(error => { status.textContent = "A radaradatok lekérése sikertelen: " + error.message + "."; radarTime.textContent = "Radar nem elérhető"; });
 
     const credit = document.createElement("p");
     credit.className = "rain-radar-credit";
-    credit.append("Élő időjárási radar, zivatar- és jégesőkövetés: ");
+    credit.append("Domborzati alaptérkép: ");
+    const topoLink = document.createElement("a");
+    topoLink.href = "https://opentopomap.org/"; topoLink.target = "_blank"; topoLink.rel = "noopener noreferrer"; topoLink.textContent = "OpenTopoMap";
+    credit.append(topoLink, " · Csapadékadat: ");
     const providerLink = document.createElement("a");
-    providerLink.href = "https://whunters.net/radar/";
-    providerLink.target = "_blank";
-    providerLink.rel = "noopener noreferrer";
-    providerLink.textContent = "WEATHERHUNTERS";
+    providerLink.href = "https://pirateweather.net/"; providerLink.target = "_blank"; providerLink.rel = "noopener noreferrer"; providerLink.textContent = "Pirate Weather / LibreWXR";
     credit.appendChild(providerLink);
     radarWrap.appendChild(credit);
-
     content.appendChild(radarWrap);
 
     const note = document.createElement("p");
     note.className = "feature-status";
-    note.textContent = "A radar külső szolgáltatásból töltődik be. A megjelenített adatok tájékoztató jellegűek; veszélyes időjárás esetén kövesd a HungaroMet hivatalos riasztásait is.";
+    note.textContent = "A radar béta adatforrást használ, ezért az elérhetőség és a frissülés változhat. Veszélyes időjárás esetén kövesd a HungaroMet hivatalos riasztásait is.";
     content.appendChild(note);
   } else if (feature === "events") {
     title.textContent = "Horgászati eseménynaptár";
