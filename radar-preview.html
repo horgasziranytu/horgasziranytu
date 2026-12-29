@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#193b2e">
   <title>HorgászIránytű – Domborzati esőradar előnézet</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root{color-scheme:dark;--bg:#10251d;--panel:#1b382a;--border:#477456;--text:#edf5ee;--muted:#b9cbbd;--accent:#286341}
     *{box-sizing:border-box}
@@ -50,7 +50,7 @@
   </section>
   <p class="credit">Alaptérkép: <a href="https://opentopomap.org/" target="_blank" rel="noopener">OpenTopoMap</a> · Csapadékadat: <a href="https://pirateweather.net/" target="_blank" rel="noopener">Pirate Weather / LibreWXR</a>. A radar béta szolgáltatás; az adatok elérhetősége és frissülése változhat.</p>
 </main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (() => {
   const map = L.map('map', {zoomControl:true}).setView([47.1,19.5],6);
