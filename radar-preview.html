@@ -113,57 +113,5 @@
     .catch(err=>{setStatus('A radaradatok lekérése sikertelen: '+err.message+'.');time.textContent='Radar nem elérhető';});
 })();
 </script>
-<script>
-(() => {
-  const map = L.map('map', {zoomControl:true}).setView([47.1,19.5],6);
-  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-    maxZoom:17, attribution:'Map data: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style: © <a href="https://opentopomap.org">OpenTopoMap</a>'
-  }).addTo(map);
-  const $ = id => document.getElementById(id);
-  const play=$('play'), back=$('back'), forward=$('forward'), range=$('range'), slider=$('frame'), time=$('time'), status=$('status');
-  let frames=[], current=0, layer=null, timer=null;
-  const fmt = t => new Date(t*1000).toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-  function show(i){
-    if(!frames.length)return;
-    current=Math.max(0,Math.min(i,frames.length-1));
-    const f=frames[current];
-    if(layer)map.removeLayer(layer);
-    layer=L.tileLayer(f.url,{tileSize:256,maxNativeZoom:12,maxZoom:18,opacity:.76,attribution:'Radar: <a href="https://pirateweather.net/">Pirate Weather</a> / <a href="https://librewxr.net/">LibreWXR</a>'}).addTo(map);
-    slider.value=String(current); time.textContent=fmt(f.time)+(f.forecast?' · előrejelzés':' · mért radar');
-  }
-  function stop(){if(timer){clearInterval(timer);timer=null}play.textContent='▶ Indítás'}
-  function playFrames(){if(timer){stop();return}if(current>=frames.length-1)show(0);play.textContent='Ⅱ Szünet';timer=setInterval(()=>{if(current>=frames.length-1){stop();return}show(current+1)},700)}
-  function filterFrames(){
-    stop();
-    const mode=range.value;
-    const selected=allFrames.filter(f=>mode==='all'||(mode==='past'&&!f.forecast)||(mode==='forecast'&&f.forecast));
-    if(!selected.length){status.textContent='Ehhez a választáshoz most nincs elérhető radarkép.';frames=[];slider.disabled=play.disabled=back.disabled=forward.disabled=true;return}
-    frames=selected;current=0;slider.max=String(frames.length-1);slider.disabled=play.disabled=back.disabled=forward.disabled=false;show(0);
-    status.textContent=frames.length+' radarkép elérhető · a képek 10 perces lépésekben követik egymást.';
-  }
-  let allFrames=[];
-  play.addEventListener('click',playFrames);
-  back.addEventListener('click',()=>{stop();show(current-1)});
-  forward.addEventListener('click',()=>{stop();show(current+1)});
-  slider.addEventListener('input',()=>{stop();show(Number(slider.value))});
-  range.addEventListener('change',filterFrames);
-  fetch('https://api.pirateweather.net/librewxr/public/weather-maps.json',{cache:'no-store'})
-    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-    .then(data=>{
-      const host=data.host||'https://api.pirateweather.net/librewxr';
-      const past=(data.radar?.past||[]).map(f=>({...f,forecast:false}));
-      const forecast=(data.radar?.nowcast||[]).map(f=>({...f,forecast:true}));
-      allFrames=[...past,...forecast].map(f=>({...f,url:host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'}));
-      if(!allFrames.length)throw new Error('A szolgáltatás most nem adott vissza radarképeket.');
-      filterFrames();
-      status.textContent+=' A radaradatok utolsó frissítése: '+fmt(data.generated)+'.';
-    })
-    .catch(err=>{
-      status.textContent='A domborzati alaptérkép látható, de a radarképek most nem tölthetők be. '+err.message+' Kérjük, próbáld újra később.';
-      time.textContent='Radar nem elérhető';
-    });
-  setTimeout(()=>map.invalidateSize(),250);
-})();
-</script>
 </body>
 </html>
