@@ -700,20 +700,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   overflow:hidden;
   isolation:isolate;
   border-color:#659b73;
-  background:#10251d;
-  box-shadow:inset 0 0 35px rgba(0,0,0,.32);
+  background:#dce7dc;
+  padding:0;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.22);
 }
-.feature-button-radar iframe{
-  position:absolute;
-  top:-22%;
-  left:-12%;
-  z-index:0;
-  width:124%;
-  height:150%;
-  border:0;
-  pointer-events:none;
-  filter:brightness(.9) saturate(1.15);
-}
+.radar-button-preview{position:absolute;inset:0;display:block;overflow:hidden;background:#dce7dc;pointer-events:none}
+.radar-button-preview img{position:absolute;width:256px;height:256px;max-width:none;object-fit:cover}
+.radar-button-preview .radar-button-rain{opacity:.72;mix-blend-mode:multiply}
+.feature-button-radar-label{box-shadow:0 1px 5px rgba(0,0,0,.35)}
 
 .feature-button-radar-label{
   position:relative;
@@ -1043,6 +1037,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   </button>
   <div class="feature-button-radar-wrap">
     <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
+      <span class="radar-button-preview" id="radarButtonPreview" aria-hidden="true"></span>
       <span class="feature-button-radar-label">ESŐRADAR</span>
     </button>
   </div>
@@ -4998,6 +4993,42 @@ async function loadFishingNews() {
   if (latest) latest.textContent = "A hírek most átmenetileg nem érhetők el.";
   renderMobileFishingNews();
 }
+
+// A főoldali Esőradar gomb domborzati és csapadék-előnézete.
+(function initRadarButtonPreview(){
+  const preview=document.getElementById("radarButtonPreview");
+  if(!preview)return;
+  const zoom=5, lat=47.2, lon=19.2, count=2**zoom;
+  const x=(lon+180)/360*count;
+  const rad=lat*Math.PI/180;
+  const y=(1-Math.asinh(Math.tan(rad))/Math.PI)/2*count;
+  const startX=Math.floor(x)-2, startY=Math.floor(y)-1;
+  for(let row=0;row<3;row++)for(let col=0;col<5;col++){
+    const tx=startX+col, ty=startY+row;
+    if(ty<0||ty>=count)continue;
+    const base=document.createElement("img");
+    base.alt="";base.draggable=false;
+    base.src="https://a.tile.opentopomap.org/"+zoom+"/"+tx+"/"+ty+".png";
+    base.style.left=(col*256-(x-Math.floor(x))*256+512)+"px";
+    base.style.top=(row*256-(y-Math.floor(y))*256+256)+"px";
+    preview.appendChild(base);
+  }
+  fetch("https://api.pirateweather.net/librewxr/public/weather-maps.json",{cache:"no-store"})
+    .then(r=>{if(!r.ok)throw new Error("radar");return r.json();})
+    .then(data=>{
+      const frame=(data.radar?.past||[]).slice(-1)[0]||(data.radar?.nowcast||[])[0];
+      if(!frame)return;
+      const host=data.host||"https://api.pirateweather.net/librewxr";
+      for(let row=0;row<3;row++)for(let col=0;col<5;col++){
+        const tx=startX+col,ty=startY+row;if(ty<0||ty>=count)continue;
+        const rain=document.createElement("img");rain.alt="";rain.draggable=false;rain.className="radar-button-rain";
+        rain.src=host+frame.path+"/256/"+zoom+"/"+tx+"/"+ty+"/2/1_1.png";
+        rain.style.left=(col*256-(x-Math.floor(x))*256+512)+"px";
+        rain.style.top=(row*256-(y-Math.floor(y))*256+256)+"px";
+        preview.appendChild(rain);
+      }
+    }).catch(()=>{});
+})();
 
 // Kezdőképernyőn csak a fejléc és a menügombok jelenjenek meg.
 // A tartalom kizárólag a megfelelő menüpont kiválasztásakor töltődik be.
