@@ -5133,7 +5133,7 @@ async function loadFishingNews() {
     if(ty<0||ty>=count)continue;
     const base=document.createElement("img");
     base.alt="";base.draggable=false;
-    base.src="https://a.tile.opentopomap.org/"+zoom+"/"+tx+"/"+ty+".png";
+    base.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/"+zoom+"/"+ty+"/"+tx;
     base.style.left=(col*256-(x-startX)*256+preview.clientWidth/2)+"px";
     base.style.top=(row*256-(y-startY)*256+preview.clientHeight/2)+"px";
     preview.appendChild(base);
