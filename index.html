@@ -5009,8 +5009,8 @@ async function loadFishingNews() {
     const base=document.createElement("img");
     base.alt="";base.draggable=false;
     base.src="https://a.tile.opentopomap.org/"+zoom+"/"+tx+"/"+ty+".png";
-    base.style.left=(col*256-(x-Math.floor(x))*256+512)+"px";
-    base.style.top=(row*256-(y-Math.floor(y))*256+256)+"px";
+    base.style.left=(col*256-(x-startX)*256+preview.clientWidth/2)+"px";
+    base.style.top=(row*256-(y-startY)*256+preview.clientHeight/2)+"px";
     preview.appendChild(base);
   }
   fetch("https://api.pirateweather.net/librewxr/public/weather-maps.json",{cache:"no-store"})
@@ -5023,8 +5023,8 @@ async function loadFishingNews() {
         const tx=startX+col,ty=startY+row;if(ty<0||ty>=count)continue;
         const rain=document.createElement("img");rain.alt="";rain.draggable=false;rain.className="radar-button-rain";
         rain.src=host+frame.path+"/256/"+zoom+"/"+tx+"/"+ty+"/2/1_1.png";
-        rain.style.left=(col*256-(x-Math.floor(x))*256+512)+"px";
-        rain.style.top=(row*256-(y-Math.floor(y))*256+256)+"px";
+        rain.style.left=(col*256-(x-startX)*256+preview.clientWidth/2)+"px";
+        rain.style.top=(row*256-(y-startY)*256+preview.clientHeight/2)+"px";
         preview.appendChild(rain);
       }
     }).catch(()=>{});
