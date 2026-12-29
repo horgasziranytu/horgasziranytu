@@ -702,7 +702,18 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .radar-button-preview{position:absolute;inset:0;display:block;overflow:hidden;background:#dce7dc;pointer-events:none}
 .radar-button-preview img{position:absolute;width:256px;height:256px;max-width:none;object-fit:cover}
 .radar-button-preview .radar-button-rain{opacity:.72;mix-blend-mode:multiply}
-.feature-button-radar-label{box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.feature-button-radar-label,
+.weather-button-label{
+  position:relative;
+  z-index:1;
+  padding:0;
+  border-radius:0;
+  background:transparent;
+  color:#fff;
+  font:inherit;
+  letter-spacing:normal;
+  text-shadow:0 1px 4px rgba(0,0,0,.9);
+}
 .feature-button-weather{
   position:relative;
   overflow:hidden;
@@ -727,27 +738,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));
 }
 .weather-button-preview span:nth-child(2){font-size:48px;transform:translateY(-5px)}
-.weather-button-label{
-  position:relative;
-  z-index:1;
-  padding:4px 8px;
-  border-radius:5px;
-  background:rgba(10,28,21,.72);
-  text-shadow:0 2px 5px #000;
-  font-size:17px;
-  letter-spacing:.04em;
-}
 
-.feature-button-radar-label{
-  position:relative;
-  z-index:1;
-  padding:3px 9px;
-  border-radius:5px;
-  background:rgba(10,28,21,.68);
-  text-shadow:0 2px 5px #000;
-  font-size:20px;
-  letter-spacing:.08em;
-}
 #featurePage{display:none;margin-top:14px}
 .feature-back{
   width:100%;
@@ -1066,11 +1057,11 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   </button>
   <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
     <span class="radar-button-preview" id="radarButtonPreview" aria-hidden="true"></span>
-    <span class="feature-button-radar-label">ESŐRADAR</span>
+    <span class="feature-button-radar-label">Esőradar</span>
   </button>
   <button class="feature-button feature-button-weather" type="button" onclick="openFeaturePage('weather')">
     <span class="weather-button-preview" aria-hidden="true"><span>☀️</span><span>🌤️</span><span>☁️</span></span>
-    <span class="weather-button-label">HORGÁSZIDŐJÁRÁS</span>
+    <span class="weather-button-label">Horgászidőjárás</span>
   </button>
 </div>
 
