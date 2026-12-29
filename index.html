@@ -686,16 +686,11 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   line-height:1;
   flex:0 0 auto;
 }
-.feature-button-radar-wrap{
-  grid-column:1 / -1;
-  position:relative;
-  min-width:0;
-  height:76px;
-}
 .feature-button-radar{
   width:100%;
-  min-height:76px;
-  height:76px;
+  min-width:0;
+  min-height:90px;
+  height:90px;
   position:relative;
   overflow:hidden;
   isolation:isolate;
@@ -708,6 +703,40 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .radar-button-preview img{position:absolute;width:256px;height:256px;max-width:none;object-fit:cover}
 .radar-button-preview .radar-button-rain{opacity:.72;mix-blend-mode:multiply}
 .feature-button-radar-label{box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.feature-button-weather{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:linear-gradient(135deg,#315b48,#18382b 58%,#244b38);
+  border-color:#659b73;
+}
+.weather-button-preview{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-evenly;
+  overflow:hidden;
+  opacity:.72;
+  background:radial-gradient(ellipse at 50% 110%,rgba(190,220,196,.28),transparent 65%);
+  pointer-events:none;
+}
+.weather-button-preview span{
+  font-size:38px;
+  line-height:1;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));
+}
+.weather-button-preview span:nth-child(2){font-size:48px;transform:translateY(-5px)}
+.weather-button-label{
+  position:relative;
+  z-index:1;
+  padding:4px 8px;
+  border-radius:5px;
+  background:rgba(10,28,21,.72);
+  text-shadow:0 2px 5px #000;
+  font-size:17px;
+  letter-spacing:.04em;
+}
 
 .feature-button-radar-label{
   position:relative;
@@ -1035,12 +1064,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     <span class="feature-button-icon" aria-hidden="true">🌩️</span>
     <span>Viharjelzések</span>
   </button>
-  <div class="feature-button-radar-wrap">
-    <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
-      <span class="radar-button-preview" id="radarButtonPreview" aria-hidden="true"></span>
-      <span class="feature-button-radar-label">ESŐRADAR</span>
-    </button>
-  </div>
+  <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
+    <span class="radar-button-preview" id="radarButtonPreview" aria-hidden="true"></span>
+    <span class="feature-button-radar-label">ESŐRADAR</span>
+  </button>
+  <button class="feature-button feature-button-weather" type="button" onclick="openFeaturePage('weather')">
+    <span class="weather-button-preview" aria-hidden="true"><span>☀️</span><span>🌤️</span><span>☁️</span></span>
+    <span class="weather-button-label">HORGÁSZIDŐJÁRÁS</span>
+  </button>
 </div>
 
 <button id="mobileNewsButton" class="mobile-news-button" type="button" onclick="openMobileNewsPage()">
@@ -4545,6 +4576,71 @@ async function openFeaturePage(feature) {
     source.className = "feature-intro";
     source.textContent = "Forrás: HungaroMet. A HorgászIránytű a hivatalos jelzéseket ágyazza be, és nem helyettesíti a helyszíni fényjelzőket. Vízre szállás előtt mindig ellenőrizd a hivatalos jelzést.";
     content.appendChild(source);
+  } else if (feature === "weather") {
+    title.textContent = "Horgászidőjárás – 7 napos előrejelzés";
+
+    const intro = document.createElement("p");
+    intro.className = "feature-intro";
+    intro.textContent = "Helyi időjárási előrejelzés a következő hétre, a horgászat szempontjából fontos adatokkal és becsült kapási eséllyel.";
+    content.appendChild(intro);
+
+    const status = document.createElement("p");
+    status.className = "feature-status";
+    status.textContent = "Időjárási adatok betöltése...";
+    content.appendChild(status);
+
+    const forecastList = document.createElement("div");
+    forecastList.className = "event-list";
+    content.appendChild(forecastList);
+
+    try {
+      const location = await getFishingLocation();
+      const forecastUrl = new URL(buildFishingWeatherUrl(location, true));
+      forecastUrl.searchParams.set("daily", "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max");
+      forecastUrl.searchParams.set("forecast_days", "7");
+      const response = await fetch(forecastUrl.toString(), { cache:"no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const result = await response.json();
+      const daily = result.daily;
+      if (!daily || !Array.isArray(daily.time) || !daily.time.length) throw new Error("Hiányos előrejelzési adatok");
+
+      const weatherLabel = code => {
+        if (code === 0) return "Derült";
+        if ([1,2].includes(code)) return "Változóan felhős";
+        if (code === 3) return "Borult";
+        if ([45,48].includes(code)) return "Köd";
+        if ([51,53,55,56,57].includes(code)) return "Szitálás";
+        if ([61,63,65,66,67,80,81,82].includes(code)) return "Eső, zápor";
+        if ([71,73,75,77,85,86].includes(code)) return "Hó, havas eső";
+        if ([95,96,99].includes(code)) return "Zivatar";
+        return "Változó idő";
+      };
+
+      status.textContent = "Előrejelzés helye: " + location.label + ". Az adatok tájékoztató jellegűek.";
+      daily.time.forEach((dayValue, i) => {
+        const card = document.createElement("article");
+        card.className = "event-card";
+        const date = new Date(dayValue + "T12:00:00");
+        const heading = document.createElement("h3");
+        heading.textContent = date.toLocaleDateString("hu-HU", { weekday:"long", month:"long", day:"numeric" });
+        card.appendChild(heading);
+
+        const description = document.createElement("p");
+        description.textContent = weatherLabel(Number(daily.weather_code?.[i])) +
+          " · " + Math.round(daily.temperature_2m_min?.[i] ?? 0) + "–" +
+          Math.round(daily.temperature_2m_max?.[i] ?? 0) + " °C";
+        card.appendChild(description);
+
+        const details = document.createElement("p");
+        details.textContent = "Csapadék esélye: " + (daily.precipitation_probability_max?.[i] ?? "—") +
+          "% · Maximális szélerősség: " + (daily.wind_speed_10m_max?.[i] ?? "—") + " km/h";
+        card.appendChild(details);
+        forecastList.appendChild(card);
+      });
+    } catch (error) {
+      console.error("Horgászidőjárás betöltési hiba:", error);
+      status.textContent = "Az időjárási előrejelzés most nem tölthető be. Kérjük, próbáld meg később.";
+    }
   } else if (feature === "radar") {
     title.textContent = "Esőradar – Magyarország";
 
