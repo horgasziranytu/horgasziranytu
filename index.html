@@ -905,18 +905,40 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     align-items:center;
     justify-content:center;
     gap:6px;
+    position:relative;
+    isolation:isolate;
     color:#fff;
-    background:#254735;
-    border:1px solid #659b73;
+    background:
+      linear-gradient(90deg,rgba(7,25,29,.78),rgba(9,32,34,.48) 48%,rgba(5,24,29,.76)),
+      radial-gradient(ellipse at 78% 12%,rgba(222,185,123,.42),transparent 30%),
+      linear-gradient(180deg,#315c68 0%,#1d4650 43%,#173b3b 44%,#102b29 100%);
+    border:1px solid #659b9d;
     border-radius:14px;
     text-align:center;
     cursor:pointer;
+    box-shadow:inset 0 0 28px rgba(0,0,0,.24);
+    text-shadow:0 1px 4px rgba(0,0,0,.95);
+    overflow:hidden;
   }
-  .mobile-news-button strong{font-size:16px}
+  .mobile-news-button::before{
+    content:"";
+    position:absolute;
+    z-index:-1;
+    left:-5%;
+    right:-5%;
+    bottom:10%;
+    height:32%;
+    background:
+      repeating-linear-gradient(178deg,rgba(211,231,218,.18) 0 1px,transparent 1px 7px),
+      linear-gradient(180deg,rgba(11,42,42,.15),rgba(4,22,25,.52));
+    transform:skewY(-2deg);
+    pointer-events:none;
+  }
+  .mobile-news-button strong{font-size:16px;color:#fff}
   .mobile-news-button span{
     display:block;
     max-width:100%;
-    color:#c3d8c9;
+    color:#f0f6f2;
     font-size:12px;
     line-height:1.35;
     font-weight:normal;
