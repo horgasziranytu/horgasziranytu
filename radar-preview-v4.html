@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#193b2e"><title>HorgászIránytű – Domborzati esőradar előnézet</title>
+<style>
+:root{color-scheme:dark;--bg:#10251d;--panel:#1b382a;--border:#477456;--text:#edf5ee;--muted:#b9cbbd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px}h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px}.intro{color:var(--muted);margin:0 0 16px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px}
+#map{height:min(68vh,680px);min-height:390px;border-radius:9px;overflow:hidden;background:#dce7dc;position:relative;touch-action:none;cursor:grab}
+#map.dragging{cursor:grabbing}.tile-layer{position:absolute;inset:0;pointer-events:none}.tile{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none}.radar-tile{opacity:.76}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}button,select{background:#244a35;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}input[type=range]{flex:1;min-width:140px;accent-color:#7fc694}#status{color:var(--muted);font-size:14px;margin:10px 2px 0}#time{font-variant-numeric:tabular-nums;min-width:140px;text-align:right}.credit{font-size:12px;color:var(--muted);margin:10px 2px 0}.credit a{color:#c3e6cb}
+@media(max-width:600px){main{padding:10px}#map{height:62vh;min-height:360px}.panel{padding:8px}.controls{gap:7px}button,select{padding:8px 10px}#time{width:100%;text-align:left}}
+</style></head>
+<body><main><h1>Domborzati esőradar – előnézet</h1>
+<p class="intro">Kísérleti változat: világos, domborzati alaptérkép animált csapadékréteggel. A jelenlegi éles radarhoz és a többi térképhez nem nyúl.</p>
+<section class="panel"><div id="map" aria-label="Domborzati csapadékradar térkép"><div id="base" class="tile-layer"></div><div id="rain" class="tile-layer"></div></div>
+<div class="controls"><button id="play" disabled>▶ Indítás</button><button id="back" disabled>−10 perc</button><button id="forward" disabled>+10 perc</button>
+<select id="range" aria-label="Radartartomány"><option value="all">Múlt + előrejelzés</option><option value="past">Múltbeli radar</option><option value="forecast">Előrejelzés</option></select>
+<input id="frame" type="range" min="0" max="0" value="0" disabled aria-label="Radar időpont"><span id="time">Betöltés…</span></div>
+<p id="status">A domborzati térkép betöltése…</p></section>
+<p class="credit">Alaptérkép: <a href="https://opentopomap.org/" target="_blank" rel="noopener">OpenTopoMap</a> · Csapadékadat: <a href="https://pirateweather.net/" target="_blank" rel="noopener">Pirate Weather / LibreWXR</a>.</p></main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id), map=$('map'), base=$('base'), rain=$('rain');
+const status=$('status'),time=$('time'),play=$('play'),back=$('back'),forward=$('forward'),range=$('range'),slider=$('frame');
+let frames=[],allFrames=[],current=0,timer=null,zoom=6,center={lat:47.1,lon:19.5},activeFrame=null,drag=null;
+const fmt=t=>new Date(t*1000).toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function world(lat,lon,z){const n=2**z, x=(lon+180)/360*n, s=Math.sin(lat*Math.PI/180), y=(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n;return{x:x*256,y:y*256};}
+function unworld(x,y,z){const n=2**z,lon=x/(256*n)*360-180, a=Math.PI-2*Math.PI*y/(256*n),lat=180/Math.PI*Math.atan(Math.sinh(a));return{lat,lon};}
+function addTile(parent,url,left,top,cls){const img=document.createElement('img');img.className='tile '+(cls||'');img.alt='';img.draggable=false;img.style.left=left+'px';img.style.top=top+'px';img.src=url;parent.appendChild(img);}
+function render(){
+ const w=map.clientWidth,h=map.clientHeight,c=world(center.lat,center.lon,zoom),left=c.x-w/2,top=c.y-h/2;
+ base.replaceChildren();rain.replaceChildren();
+ const x0=Math.floor(left/256),x1=Math.floor((left+w)/256),y0=Math.floor(top/256),y1=Math.floor((top+h)/256),n=2**zoom;
+ for(let y=y0;y<=y1;y++){if(y<0||y>=n)continue;for(let x=x0;x<=x1;x++){const xx=((x%n)+n)%n,px=x*256-left,py=y*256-top;
+ const sub=['a','b','c'][((xx+ y)%3+3)%3];
+ addTile(base,'https://'+sub+'.tile.opentopomap.org/'+zoom+'/'+xx+'/'+y+'.png',px,py);
+ if(activeFrame){const u=activeFrame.url.replace('{z}',zoom).replace('{x}',xx).replace('{y}',y);addTile(rain,u,px,py,'radar-tile');}
+ }}
+}
+function show(i){if(!frames.length)return;current=clamp(i,0,frames.length-1);activeFrame=frames[current];render();slider.value=String(current);time.textContent=fmt(activeFrame.time)+(activeFrame.forecast?' · előrejelzés':' · mért radar');}
+function stop(){if(timer){clearInterval(timer);timer=null;}play.textContent='▶ Indítás';}
+function filterFrames(){stop();const mode=range.value,selected=allFrames.filter(f=>mode==='all'||(mode==='past'&&!f.forecast)||(mode==='forecast'&&f.forecast));
+if(!selected.length){frames=[];activeFrame=null;render();slider.disabled=play.disabled=back.disabled=forward.disabled=true;status.textContent='Ehhez a választáshoz most nincs elérhető radarkép.';return;}
+frames=selected;slider.max=String(frames.length-1);slider.disabled=play.disabled=back.disabled=forward.disabled=false;show(0);status.textContent=frames.length+' radarkép elérhető · a képek 10 perces lépésekben követik egymást.';}
+function playFrames(){if(timer){stop();return;}if(!frames.length)return;if(current>=frames.length-1)show(0);play.textContent='Ⅱ Szünet';timer=setInterval(()=>{if(current>=frames.length-1){stop();return;}show(current+1);},700);}
+play.addEventListener('click',playFrames);back.addEventListener('click',()=>{stop();show(current-1)});forward.addEventListener('click',()=>{stop();show(current+1)});slider.addEventListener('input',()=>{stop();show(Number(slider.value))});range.addEventListener('change',filterFrames);
+map.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:world(center.lat,center.lon,zoom).x,cy:world(center.lat,center.lon,zoom).y};map.classList.add('dragging');map.setPointerCapture(e.pointerId)});
+map.addEventListener('pointermove',e=>{if(!drag)return;const p=unworld(drag.cx-(e.clientX-drag.x),drag.cy-(e.clientY-drag.y),zoom);center=p;render()});
+function endDrag(){drag=null;map.classList.remove('dragging')}map.addEventListener('pointerup',endDrag);map.addEventListener('pointercancel',endDrag);
+map.addEventListener('wheel',e=>{e.preventDefault();const next=clamp(zoom+(e.deltaY<0?1:-1),3,12);if(next===zoom)return;const r=map.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,old=world(center.lat,center.lon,zoom),anchor={x:old.x+px-map.clientWidth/2,y:old.y+py-map.clientHeight/2};zoom=next;const factor=2**(next-(next-(e.deltaY<0?1:-1)));const nc=world(center.lat,center.lon,zoom);const p=unworld(nc.x+(px-map.clientWidth/2),nc.y+(py-map.clientHeight/2),zoom);center=p;render();},{passive:false});
+window.addEventListener('resize',render);
+render();status.textContent='A domborzati alaptérkép csempéinek betöltése…';
+fetch('https://api.pirateweather.net/librewxr/public/weather-maps.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{
+const host=data.host||'https://api.pirateweather.net/librewxr';const past=(data.radar?.past||[]).map(f=>({...f,forecast:false})),future=(data.radar?.nowcast||[]).map(f=>({...f,forecast:true}));
+allFrames=[...past,...future].map(f=>({...f,url:host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'}));if(!allFrames.length)throw Error('A szolgáltatás nem adott vissza radarképeket.');filterFrames();status.textContent+=' Adatfrissítés: '+fmt(data.generated)+'.';
+}).catch(err=>{status.textContent='A radaradatok lekérése sikertelen: '+err.message+'.';time.textContent='Radar nem elérhető';});
+})();
+</script></body></html>

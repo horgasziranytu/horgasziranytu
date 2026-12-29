@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <!-- Preview retry: previous Cloudflare attempt was rate-limited (10429). -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193b2e">
+  <title>HorgászIránytű – Domborzati esőradar előnézet</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{color-scheme:dark;--bg:#10251d;--panel:#1b382a;--border:#477456;--text:#edf5ee;--muted:#b9cbbd;--accent:#286341}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{max-width:1100px;margin:0 auto;padding:18px}
+    h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px}
+    .intro{color:var(--muted);margin:0 0 16px}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px}
+    #map{height:min(68vh,680px);min-height:390px;border-radius:9px;overflow:hidden;background:#dce7dc}
+    .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button,select{background:#244a35;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font:inherit}
+    button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+    input[type=range]{flex:1;min-width:140px;accent-color:#7fc694}
+    #status{color:var(--muted);font-size:14px;margin:10px 2px 0}
+    #time{font-variant-numeric:tabular-nums;min-width:140px;text-align:right}
+    .credit{font-size:12px;color:var(--muted);margin:10px 2px 0}
+    .credit a{color:#c3e6cb}
+    .leaflet-container{font:12px system-ui,sans-serif}
+    @media(max-width:600px){main{padding:10px}#map{height:62vh;min-height:360px}.panel{padding:8px}.controls{gap:7px}button,select{padding:8px 10px}#time{width:100%;text-align:left}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Domborzati esőradar – előnézet</h1>
+  <p class="intro">Kísérleti változat: világos, domborzati alaptérkép animált csapadékréteggel. A jelenlegi éles radarhoz és a többi térképhez nem nyúl.</p>
+  <section class="panel">
+    <div id="map" aria-label="Domborzati csapadékradar térkép"></div>
+    <div class="controls">
+      <button id="play" disabled>▶ Indítás</button>
+      <button id="back" disabled>−10 perc</button>
+      <button id="forward" disabled>+10 perc</button>
+      <select id="range" aria-label="Radartartomány">
+        <option value="all">Múlt + előrejelzés</option>
+        <option value="past">Múltbeli radar</option>
+        <option value="forecast">Előrejelzés</option>
+      </select>
+      <input id="frame" type="range" min="0" max="0" value="0" disabled aria-label="Radar időpont">
+      <span id="time">Betöltés…</span>
+    </div>
+    <p id="status">A domborzati térkép betöltése…</p>
+  </section>
+  <p class="credit">Alaptérkép: <a href="https://opentopomap.org/" target="_blank" rel="noopener">OpenTopoMap</a> · Csapadékadat: <a href="https://pirateweather.net/" target="_blank" rel="noopener">Pirate Weather / LibreWXR</a>. A radar béta szolgáltatás; az adatok elérhetősége és frissülése változhat.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" onerror="window.leafletLoadError=true;"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const status=$('status'), time=$('time'), play=$('play'), back=$('back'), forward=$('forward'), range=$('range'), slider=$('frame');
+  let map=null, layer=null, frames=[], current=0, timer=null, allFrames=[];
+  const fmt=t=>new Date(t*1000).toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  function setStatus(s){status.textContent=s}
+  function initMap(){
+    if(!window.L){setStatus('A radar működik, de a Leaflet térképkönyvtár nem töltődött be a jsDelivr CDN-ről.');return;}
+    try{
+      map=L.map('map',{zoomControl:true}).setView([47.1,19.5],6);
+      L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · OpenTopoMap'}).addTo(map);
+      setTimeout(()=>map.invalidateSize(),250);
+    }catch(e){setStatus('Az alaptérkép indítási hibája: '+e.message);}
+  }
+  function show(i){
+    if(!frames.length||!map)return;
+    current=Math.max(0,Math.min(i,frames.length-1));
+    const f=frames[current];
+    if(layer)map.removeLayer(layer);
+    layer=L.tileLayer(f.url,{tileSize:256,maxNativeZoom:12,maxZoom:18,opacity:.76,attribution:'Radar: Pirate Weather / LibreWXR'}).addTo(map);
+    slider.value=String(current);time.textContent=fmt(f.time)+(f.forecast?' · előrejelzés':' · mért radar');
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;}play.textContent='▶ Indítás';}
+  function filterFrames(){
+    stop();
+    const mode=range.value;
+    const selected=allFrames.filter(f=>mode==='all'||(mode==='past'&&!f.forecast)||(mode==='forecast'&&f.forecast));
+    if(!selected.length){frames=[];slider.disabled=play.disabled=back.disabled=forward.disabled=true;setStatus('Ehhez a választáshoz most nincs elérhető radarkép.');return;}
+    frames=selected;current=0;slider.max=String(frames.length-1);
+    slider.disabled=play.disabled=back.disabled=forward.disabled=false;
+    if(map)show(0);
+    setStatus(frames.length+' radarkép elérhető · a képek 10 perces lépésekben követik egymást.'+(map?'':' Az alaptérkép nem töltődött be.'));
+  }
+  function playFrames(){
+    if(timer){stop();return;}
+    if(!frames.length)return;
+    if(current>=frames.length-1)show(0);
+    play.textContent='Ⅱ Szünet';
+    timer=setInterval(()=>{if(current>=frames.length-1){stop();return;}show(current+1);},700);
+  }
+  play.addEventListener('click',playFrames);
+  back.addEventListener('click',()=>{stop();show(current-1);});
+  forward.addEventListener('click',()=>{stop();show(current+1);});
+  slider.addEventListener('input',()=>{stop();show(Number(slider.value));});
+  range.addEventListener('change',filterFrames);
+  initMap();
+  setStatus('A térkép és a radar adatainak betöltése külön folyamatban…');
+  fetch('https://api.pirateweather.net/librewxr/public/weather-maps.json',{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(data=>{
+      const host=data.host||'https://api.pirateweather.net/librewxr';
+      const past=(data.radar?.past||[]).map(f=>({...f,forecast:false}));
+      const future=(data.radar?.nowcast||[]).map(f=>({...f,forecast:true}));
+      allFrames=[...past,...future].map(f=>({...f,url:host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'}));
+      if(!allFrames.length)throw new Error('A szolgáltatás nem adott vissza radarképeket.');
+      filterFrames();
+      status.textContent+=' Adatfrissítés: '+fmt(data.generated)+'.';
+    })
+    .catch(err=>{setStatus('A radaradatok lekérése sikertelen: '+err.message+'.');time.textContent='Radar nem elérhető';});
+})();
+</script>
+</body>
+</html>
