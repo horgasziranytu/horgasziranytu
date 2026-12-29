@@ -5123,7 +5123,7 @@ async function loadFishingNews() {
 (function initRadarButtonPreview(){
   const preview=document.getElementById("radarButtonPreview");
   if(!preview)return;
-  const zoom=5, lat=47.2, lon=19.2, count=2**zoom;
+  const zoom=6, lat=47.2, lon=19.2, count=2**zoom;
   const x=(lon+180)/360*count;
   const rad=lat*Math.PI/180;
   const y=(1-Math.asinh(Math.tan(rad))/Math.PI)/2*count;
@@ -5133,7 +5133,7 @@ async function loadFishingNews() {
     if(ty<0||ty>=count)continue;
     const base=document.createElement("img");
     base.alt="";base.draggable=false;
-    base.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/"+zoom+"/"+ty+"/"+tx;
+    base.src="https://"+["a","b","c"][(tx+ty+3)%3]+".tile.opentopomap.org/"+zoom+"/"+tx+"/"+ty+".png";
     base.style.left=(col*256-(x-startX)*256+preview.clientWidth/2)+"px";
     base.style.top=(row*256-(y-startY)*256+preview.clientHeight/2)+"px";
     preview.appendChild(base);
