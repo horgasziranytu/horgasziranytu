@@ -714,6 +714,15 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   letter-spacing:normal;
   text-shadow:0 1px 4px rgba(0,0,0,.9);
 }
+/* A felirat függőleges helye igazodik a többi gomb ikont+feliratot tartalmazó elrendezéséhez. */
+.feature-button-radar-label::before,
+.weather-button-label::before{
+  content:"";
+  display:block;
+  width:1px;
+  height:29px;
+  flex:0 0 29px;
+}
 .feature-button-weather{
   position:relative;
   overflow:hidden;
@@ -847,7 +856,10 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   .feature-button-icon{display:none !important}
   .feature-button-radar-wrap{height:76px}
   .feature-button-radar{min-height:76px;height:76px;padding:8px}
-  .feature-button-radar-label{font-size:19px}
+  .feature-button-radar-label,
+  .weather-button-label{font-size:15px !important}
+  .feature-button-radar-label::before,
+  .weather-button-label::before{display:none}
   .feature-button-radar-subtitle{font-size:10px}
   .rain-radar-frame{aspect-ratio:auto;height:min(68vh,560px);min-height:400px}
   #featureWaterMap{height:62vh;min-height:340px}
