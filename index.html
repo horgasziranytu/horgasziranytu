@@ -998,14 +998,12 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   text-decoration:none;
   overflow:hidden;
 }
-.partner-logos img{
-  display:block;
-  max-width:100%;
-  max-height:36px;
-  width:auto;
-  height:auto;
+.partner-logos img,.partner-logos svg{
+  display:block;max-width:100%;max-height:36px;width:100%;height:100%;
   object-fit:contain;
 }
+.partner-logos .partner-balaton-logo{height:36px}
+.partner-logos .partner-mht-logo{width:40px;height:40px;max-width:40px;max-height:40px;flex:0 0 40px}
 .partner-logos .partner-wordmark{
   color:#f3f7f3;
   font-family:Arial,sans-serif;
@@ -1015,18 +1013,11 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   white-space:nowrap;
   text-align:center;
 }
-.partner-logos .partner-mht{
-  width:40px;
-  height:40px;
-  object-fit:cover;
-  object-position:right top;
-  border-radius:50%;
-}
 @media(max-width:420px){
   .partner-logos{gap:4px;padding:0 1px;margin:5px 0 10px}
   .partner-logos a{height:36px}
   .partner-logos img{max-height:31px}
-  .partner-logos .partner-mht{width:34px;height:34px}
+  .partner-logos .partner-mht-logo{width:34px;height:34px;max-width:34px;max-height:34px;flex-basis:34px}
 }
 
 </style>
@@ -1172,13 +1163,30 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     <img src="https://balatonihal.hu/img/mohosz.png" alt="MOHOSZ" loading="lazy">
   </a>
   <a href="https://balatonihal.hu/" target="_blank" rel="noopener noreferrer" aria-label="Balatoni Halgazdálkodási Nonprofit Zrt. hivatalos weboldal" title="Balatoni Halgazdálkodási Nonprofit Zrt.">
-    <img src="https://balatonihal.hu/img/logo_footer.svg" alt="Balatoni Halgazdálkodási Nonprofit Zrt." loading="lazy">
+    <svg class="partner-balaton-logo" viewBox="0 0 180 62" role="img" aria-label="Balatoni Halgazdálkodási Nonprofit Zrt. emblémája">
+      <ellipse cx="90" cy="31" rx="87" ry="28" fill="#f7f5e9" stroke="#1b382a" stroke-width="2"/>
+      <circle cx="137" cy="18" r="8" fill="#e7b83f"/>
+      <path d="M22 35 C43 24 58 26 75 33 S107 43 128 29" fill="none" stroke="#2478a5" stroke-width="8" stroke-linecap="round"/>
+      <path d="M24 39 C48 30 63 33 78 39 S107 47 128 34" fill="none" stroke="#75b6d2" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#183d59" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">
+        <text x="90" y="13" font-size="7.5">BALATONI HALGAZDÁLKODÁSI</text>
+        <text x="90" y="54" font-size="7.5">NONPROFIT ZRT. · 1899–2009</text>
+      </g>
+      <g fill="#183d59" font-family="Arial,sans-serif" font-size="5.5"><text x="28" y="27">Keszthely</text><text x="112" y="47">Siófok</text></g>
+    </svg>
   </a>
   <a href="https://horgaszjegy.hu/" target="_blank" rel="noopener noreferrer" aria-label="HORINFO horgászjegy hivatalos weboldal" title="HORINFO">
     <span class="partner-wordmark">HORINFO</span>
   </a>
   <a href="https://haltanitarsasag.hu/" target="_blank" rel="noopener noreferrer" aria-label="Magyar Haltani Társaság hivatalos weboldal" title="Magyar Haltani Társaság">
-    <img class="partner-mht" src="https://haltanitarsasag.hu/storage/uploads/mceclip0.jpg" alt="Magyar Haltani Társaság" loading="lazy">
+    <svg class="partner-mht-logo" viewBox="0 0 100 100" role="img" aria-label="Magyar Haltani Társaság kör alakú piros-fehér-zöld emblémája">
+      <circle cx="50" cy="50" r="47" fill="#f7f7f2" stroke="#142d20" stroke-width="3"/>
+      <path d="M8 50 A42 42 0 0 1 92 50 L8 50" fill="#c73535"/>
+      <path d="M8 50 A42 42 0 0 0 92 50 L8 50" fill="#23824c"/>
+      <path d="M11 49 C27 39 38 59 51 49 S75 40 89 50 C76 64 64 59 51 52 S27 62 11 49Z" fill="#fff" stroke="#183d2a" stroke-width="1.4"/>
+      <path d="M45 49 l13 -7 -2 7 8 6 -14 -2Z" fill="#183d2a"/>
+      <g fill="#111" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle"><text x="50" y="25" font-size="10">MAGYAR</text><text x="50" y="80" font-size="8.5">HALTANI TÁRSASÁG</text></g>
+    </svg>
   </a>
 </div>
 
