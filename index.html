@@ -112,7 +112,10 @@ header{
 }
 main{max-width:700px;margin:auto;padding:6px 18px 18px}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.menu button{background:#1b382a;color:white;border:1px solid #477456;border-radius:14px;padding:15px 10px;font-size:13px;font-weight:bold;cursor:pointer;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}.menu button.active{background:#286341;border-color:#9bd5aa;box-shadow:inset 0 0 0 2px rgba(155,213,170,.45),0 0 10px rgba(155,213,170,.2)}
+.menu button{background:#1b382a;color:white;border:1px solid #477456;border-radius:14px;padding:15px 10px;font-size:13px;font-weight:bold;cursor:pointer;transform:translateY(0);transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}.menu button.active{background:#286341;border-color:#9bd5aa;box-shadow:inset 0 0 0 2px rgba(155,213,170,.45),0 0 10px rgba(155,213,170,.2)}
+@media (hover:hover) and (pointer:fine){.menu button:not(.active):hover{background:#244a35;border-color:#78a987;box-shadow:0 5px 14px rgba(0,0,0,.2),0 0 9px rgba(101,155,115,.16);transform:translateY(-2px)}.menu button.active:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px rgba(155,213,170,.45),0 5px 15px rgba(0,0,0,.2),0 0 12px rgba(155,213,170,.22)}}
+.menu button:active{transform:translateY(0) scale(.985)}
+.menu button:focus-visible,.feature-button:focus-visible{outline:2px solid #9bd5aa;outline-offset:3px}
   .shop-menu-group{
   width:100%;
   min-width:0;
@@ -643,6 +646,8 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .catch-calendar-day small{font-size:10px;line-height:1.1}
 .catch-calendar-hint{margin:10px 0 0;color:#c3d8c9;font-size:12px;text-align:center}
 @media(max-width:420px){.catch-calendar{padding:9px}.catch-calendar-grid{gap:3px}.catch-calendar-day,.catch-calendar-blank{min-height:42px}.catch-calendar-day{padding:3px 1px}.catch-calendar-day small{font-size:9px}}
+@media (prefers-reduced-motion:reduce){.menu button,.feature-button{transition:none!important;transform:none!important}}
+
 /* Új főoldali funkciók: térkép és eseménynaptár */
 .feature-buttons{
   display:grid;
@@ -670,15 +675,21 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   line-height:1.15;
   text-align:center;
   cursor:pointer;
-  transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;
+  transform:translateY(0);
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
 }
-.feature-button:hover{
-  background:#1b382a;
-  border-color:#477456;
+@media (hover:hover) and (pointer:fine){
+  .feature-button:hover{
+    background:#244a35;
+    border-color:#78a987;
+    box-shadow:0 5px 14px rgba(0,0,0,.2),0 0 9px rgba(101,155,115,.16);
+    transform:translateY(-2px);
+  }
 }
 .feature-button:active{
   background:#286341;
   border-color:#9bd5aa;
+  transform:translateY(0) scale(.985);
 }
 .feature-button-icon{
   display:block;
