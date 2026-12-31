@@ -978,6 +978,57 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     line-height:1.5;
   }
 }
+
+/* Hivatalos horgászati szervezetek logói – alacsony, egysoros sáv */
+.partner-logos{
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:center;
+  gap:10px;
+  margin:7px 0 12px;
+  padding:0 4px;
+}
+.partner-logos a{
+  min-width:0;
+  height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  overflow:hidden;
+}
+.partner-logos img{
+  display:block;
+  max-width:100%;
+  max-height:36px;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+}
+.partner-logos .partner-wordmark{
+  color:#f3f7f3;
+  font-family:Arial,sans-serif;
+  font-size:clamp(10px,2.4vw,17px);
+  font-weight:800;
+  letter-spacing:-.5px;
+  white-space:nowrap;
+  text-align:center;
+}
+.partner-logos .partner-mht{
+  width:40px;
+  height:40px;
+  object-fit:cover;
+  object-position:right top;
+  border-radius:50%;
+}
+@media(max-width:420px){
+  .partner-logos{gap:4px;padding:0 1px;margin:5px 0 10px}
+  .partner-logos a{height:36px}
+  .partner-logos img{max-height:31px}
+  .partner-logos .partner-mht{width:34px;height:34px}
+}
+
 </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
@@ -1115,6 +1166,21 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <strong>Friss horgászati hírek</strong>
   <span id="mobileNewsLatest">A legfrissebb hírek betöltése...</span>
 </button>
+
+<div class="partner-logos" aria-label="Hivatalos horgászati szervezetek">
+  <a href="https://nyito.mohosz.hu/" target="_blank" rel="noopener noreferrer" aria-label="MOHOSZ hivatalos weboldal" title="MOHOSZ">
+    <img src="https://balatonihal.hu/img/mohosz.png" alt="MOHOSZ" loading="lazy">
+  </a>
+  <a href="https://balatonihal.hu/" target="_blank" rel="noopener noreferrer" aria-label="Balatoni Halgazdálkodási Nonprofit Zrt. hivatalos weboldal" title="Balatoni Halgazdálkodási Nonprofit Zrt.">
+    <img src="https://balatonihal.hu/img/logo_footer.svg" alt="Balatoni Halgazdálkodási Nonprofit Zrt." loading="lazy">
+  </a>
+  <a href="https://horgaszjegy.hu/" target="_blank" rel="noopener noreferrer" aria-label="HORINFO horgászjegy hivatalos weboldal" title="HORINFO">
+    <span class="partner-wordmark">HORINFO</span>
+  </a>
+  <a href="https://haltanitarsasag.hu/" target="_blank" rel="noopener noreferrer" aria-label="Magyar Haltani Társaság hivatalos weboldal" title="Magyar Haltani Társaság">
+    <img class="partner-mht" src="https://haltanitarsasag.hu/storage/uploads/mceclip0.jpg" alt="Magyar Haltani Társaság" loading="lazy">
+  </a>
+</div>
 
 <section id="mobileNewsPage" aria-label="Aktuális horgászati hírek">
   <button class="mobile-news-back" type="button" onclick="closeMobileNewsPage()">← Vissza a főmenühöz</button>
