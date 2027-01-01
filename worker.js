@@ -191,56 +191,7 @@ async function serveSitemap(request, siteUrl) {
 }
 
 async function serveHomeWithWaterLinks(request, env) {
-  const assetResponse = await env.ASSETS.fetch(request);
-  if (!assetResponse.ok) return assetResponse;
-
-  const contentType = assetResponse.headers.get("content-type") || "";
-  if (!contentType.includes("text/html")) return assetResponse;
-
-  let html = await assetResponse.text();
-  const helper = `\nfunction getWaterPageSlug(item) {\n` +
-    `  const slugify = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");\n` +
-    `  const base = slugify(item.nev) || slugify(item.vizId) || "vizterulet";\n` +
-    `  const matches = (data.Vizteruletek || []).filter(w => (slugify(w.nev) || slugify(w.vizId) || "vizterulet") === base);\n` +
-    `  return matches.length > 1 ? base + "-" + (slugify(item.vizId) || "azonosito") : base;\n` +
-    `}\n`;
-
-  const functionMarker = "function renderWaterCard(item) {";
-  if (!html.includes("function getWaterPageSlug(item) {") && html.includes(functionMarker)) {
-    html = html.replace(functionMarker, helper + "\n" + functionMarker);
-  }
-
-  const waterFunctionStart = html.indexOf(functionMarker);
-  const renderFunctionStart = html.indexOf("function render(items)", waterFunctionStart);
-  if (waterFunctionStart !== -1 && renderFunctionStart !== -1) {
-    const before = html.slice(0, waterFunctionStart);
-    let waterFunction = html.slice(waterFunctionStart, renderFunctionStart);
-    const oldName = /const name = document\.createElement\("strong"\);\s*name\.textContent = item\.nev;\s*card\.appendChild\(name\);/;
-    if (oldName.test(waterFunction)) {
-      waterFunction = waterFunction.replace(oldName,
-        `const name = document.createElement("a");\n` +
-        `  name.href = "/vizteruletek/" + getWaterPageSlug(item);\n` +
-        `  name.textContent = item.nev;\n` +
-        `  name.style.color = "#a8d5b5";\n` +
-        `  name.style.textDecoration = "underline";\n` +
-        `  name.style.fontWeight = "bold";\n` +
-        `  card.appendChild(name);`
-      );
-      html = before + waterFunction + html.slice(renderFunctionStart);
-    }
-  }
-
-  const headers = new Headers(assetResponse.headers);
-  headers.delete("content-length");
-  headers.delete("etag");
-  headers.delete("last-modified");
-  headers.set("cache-control", "public, max-age=60, s-maxage=60");
-  headers.set("x-horgasziranytu-water-links", "enabled");
-  return new Response(html, {
-    status: assetResponse.status,
-    statusText: assetResponse.statusText,
-    headers
-  });
+  return env.ASSETS.fetch(request);
 }
 
 async function getWaterConnection(waterId) {
