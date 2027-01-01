@@ -1392,9 +1392,11 @@ ${relatedHtml}
   const isGyorRaba=isRaba&&key.includes("gyor");
   const file=verifiedFiles[key]
    || ((key.includes("orfu")||key.includes("pecsi"))?"File:Orfűi tó a magasból.jpg":null)
-   || (key.includes("drava")&&key.includes("somogy")?"File:Barcs, Dráva-part 2021 02.jpg":null)
-   || (key.includes("drava")&&key.includes("baranya")?"File:Drávasztára, Dráva-kikötő 2023 01.jpg":null)
+   || (key.includes("drava")&&key.includes("barcs")?"File:Barcs, Dráva-part 2021 02.jpg":null)
+   || (key.includes("drava")&&key.includes("dravasztara")?"File:Drávasztára, Dráva-kikötő 2023 01.jpg":null)
    || (key.includes("mosoniduna")?"File:Halászi, Mosoni-Duna hídja 2022 01.jpg":null)
+   || (key.includes("ipoly")&&key.includes("balassagyarmat")?"File:Ipe\u013e von Internationale Br\u00fccke, 2024 Balassagyarmat - Slovensk\u00e9 \u010earmoty.jpg":null)
+   || (key.includes("ipoly")&&key.includes("orhalom")?"File:Szent-Iv\u00e1nyi h\u00edd Ipolyvarb\u00f3.jpg":null)
    || (key.includes("ipoly")&&key.includes("szobi")?"File:Ipoy River from Szob railway bridge.JPG":null)
    || (isGyorRaba?"File:Raba river in Gyor (1).jpg":null)
    || (isRaba?"File:Rum hídv.jpg":null);
