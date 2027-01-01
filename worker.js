@@ -1377,7 +1377,12 @@ ${relatedHtml}
    harmaskoros:"File:M44 Harmas-Koros foto.jpg",
    siocsatorna:"File:Sió csatorna, Széchenyi hídról nézve, 2019 Siófok.jpg"
   };
-  const file=verifiedFiles[key] || (key.includes("ipoly")&&key.includes("szobi")?"File:Ipoy River from Szob railway bridge.JPG":null);
+  const isRaba=key.includes("raba");
+  const isGyorRaba=isRaba&&key.includes("gyor");
+  const file=verifiedFiles[key]
+   || (key.includes("ipoly")&&key.includes("szobi")?"File:Ipoy River from Szob railway bridge.JPG":null)
+   || (isGyorRaba?"File:Raba river in Gyor (1).jpg":null)
+   || (isRaba?"File:Rum hídv.jpg":null);
   if(!file){
    container.innerHTML="";
    const note=document.createElement("p");note.className="water-page-photo-status";
