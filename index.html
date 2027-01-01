@@ -4706,7 +4706,8 @@ async function openFeaturePage(feature) {
             name: item.nev,
             lat: pair ? parseCoordinate(pair[1]) : NaN,
             lon: pair ? parseCoordinate(pair[2]) : NaN,
-            detail: [item.cim, item.dijazas].filter(Boolean).join(" • ")
+            detail: [item.cim, item.dijazas].filter(Boolean).join(" • "),
+            links: item.cim ? [["Útvonaltervezés", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.cim)]] : []
           };
         })
       },
@@ -4720,7 +4721,10 @@ async function openFeaturePage(feature) {
           lon: parseCoordinate(item.hosszusag),
           detail: [item.cim].filter(Boolean).join(" • "),
           phone: item.telefon,
-          links: item.weboldal ? [["Weboldal", item.weboldal]] : []
+          links: [
+            ...(item.weboldal ? [["Weboldal", item.weboldal]] : []),
+            ...(item.cim ? [["Útvonaltervezés", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.cim)]] : [])
+          ]
         }))
       },
       {
