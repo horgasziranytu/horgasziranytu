@@ -4718,7 +4718,8 @@ async function openFeaturePage(feature) {
           name: item.nev,
           lat: parseCoordinate(item.szelesseg),
           lon: parseCoordinate(item.hosszusag),
-          detail: [item.cim, item.telefon].filter(Boolean).join(" • "),
+          detail: [item.cim].filter(Boolean).join(" • "),
+          phone: item.telefon,
           links: item.weboldal ? [["Weboldal", item.weboldal]] : []
         }))
       },
@@ -4811,6 +4812,18 @@ async function openFeaturePage(feature) {
           const manager = document.createElement("p");
           manager.textContent = "Kezelő: " + item.manager;
           popup.appendChild(manager);
+        }
+        if (item.phone) {
+          const phoneRow = document.createElement("p");
+          const phoneLink = document.createElement("a");
+          const phoneNumber = String(item.phone).trim();
+          const dialNumber = phoneNumber.replace(/(?!^)\+/g, "").replace(/[^\d+]/g, "");
+          phoneLink.href = "tel:" + dialNumber;
+          phoneLink.textContent = "Telefon: " + phoneNumber;
+          phoneLink.style.color = "#b9e2c5";
+          phoneLink.style.textDecoration = "underline";
+          phoneRow.appendChild(phoneLink);
+          popup.appendChild(phoneRow);
         }
 
         const links = document.createElement("div");
