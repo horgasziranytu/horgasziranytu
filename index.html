@@ -2000,7 +2000,7 @@ function populateCountyFilter() {
     } else {
       url.searchParams.set(
         "current",
-        "temperature_2m,pressure_msl,wind_speed_10m,precipitation,weather_code"
+        "temperature_2m,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation,weather_code"
       );
       url.searchParams.set(
         "hourly",
@@ -2112,6 +2112,9 @@ for (let i = 0; i < hourly.time.length; i++) {
     let score = 3;
     const temperature = current.temperature_2m;
     const wind = current.wind_speed_10m;
+    const windDirection = Number.isFinite(current.wind_direction_10m) ? current.wind_direction_10m : null;
+    const windDirections = ["É","ÉK","K","DK","D","DNy","Ny","ÉNy"];
+    const windDirectionLabel = windDirection === null ? "—" : windDirections[Math.round(windDirection / 45) % 8];
     const rain = current.precipitation;
 
     if (temperature >= 10 && temperature <= 24) score++;
@@ -2160,6 +2163,7 @@ box.innerHTML = `
       <div style="min-width:0;text-align:center;">
         <div style="font-size:14px;line-height:1.1;font-weight:bold;">${Math.round(wind)}</div>
         <div style="font-size:7px;color:#c3d8c9;">Szél km/h</div>
+        <div style="font-size:7px;color:#b9e2c5;margin-top:2px;line-height:1;">${windDirectionLabel} · szélirány</div>
       </div>
     </div>
   </div>
