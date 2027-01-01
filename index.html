@@ -2049,6 +2049,12 @@ async function loadFishingWidget() {
     const result = await response.json();
     const current = result.current;
     const hourly = result.hourly;
+    const sunrise = result.daily?.sunrise?.[0]
+      ? new Date(result.daily.sunrise[0]).toLocaleTimeString("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit" })
+      : "—";
+    const sunset = result.daily?.sunset?.[0]
+      ? new Date(result.daily.sunset[0]).toLocaleTimeString("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit" })
+      : "—";
         
 const hourlyForecast = [];
 
@@ -2195,7 +2201,7 @@ box.innerHTML = `
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;text-align:left;white-space:nowrap;">
       <span style="font-size:9px;font-weight:bold;">Legjobb időszak: ${bestPeriodLabel} óra</span>
-      <span style="font-size:7px;color:#b8cdbd;">Következő 12 óra becsült aktivitása</span>
+      <span style="font-size:8px;color:#b8cdbd;">🌅 ${sunrise} · 🌇 ${sunset}</span>
     </div>
   </div>
 `;;;
