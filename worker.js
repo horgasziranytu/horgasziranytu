@@ -1378,11 +1378,18 @@ ${relatedHtml}
    siocsatorna:"File:Sió csatorna, Széchenyi hídról nézve, 2019 Siófok.jpg",
    maconkaiviztarozo:"File:Maconkai-víztározó.jpg",
    szelidito:"File:Szelidi-tó a levegőből.jpg",
-   tataioregto:"File:A tatai Öreg-tó.jpg"
+   tataioregto:"File:A tatai Öreg-tó.jpg",
+   rakacaviztarozo:"File:Rakaca-víztározó.jpg",
+   patkaiviztarozo:"File:Patkai viztarozo.jpg",
+   gyekenyesikavicsbanyato:"File:Gyékényesi kavicsbányató.jpg",
+   pecsito:"File:Orfűi tó a magasból.jpg",
+   lazberciviztarozo:"File:Magyarország, Lázbérci víztároló.jpg",
+   fehervarcsurgoviztarozo:"File:Fehérvárcsurgó, Erdei-tó a magasból.jpg"
   };
   const isRaba=key.includes("raba");
   const isGyorRaba=isRaba&&key.includes("gyor");
   const file=verifiedFiles[key]
+   || ((key.includes("orfu")||key.includes("pecsi"))?"File:Orfűi tó a magasból.jpg":null)
    || (key.includes("ipoly")&&key.includes("szobi")?"File:Ipoy River from Szob railway bridge.JPG":null)
    || (isGyorRaba?"File:Raba river in Gyor (1).jpg":null)
    || (isRaba?"File:Rum hídv.jpg":null);
