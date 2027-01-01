@@ -1180,7 +1180,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <span id="mobileNewsLatest">A legfrissebb hírek betöltése...</span>
 </button>
 
-<div class="partner-logos" aria-label="Hivatalos horgászati szervezetek">
+<div id="partnerLogos" class="partner-logos" aria-label="Hivatalos horgászati szervezetek">
   <a href="https://nyito.mohosz.hu/" target="_blank" rel="noopener noreferrer" aria-label="MOHOSZ hivatalos weboldal" title="MOHOSZ">
     <img src="https://balatonihal.hu/img/mohosz.png" alt="MOHOSZ" loading="lazy">
   </a>
@@ -1217,6 +1217,8 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <h2>Aktuális horgászati hírek</h2>
   <div id="mobileNewsList"><p class="mobile-news-empty">Hírek betöltése...</p></div>
 </section>
+
+<button id="mainPageBack" class="feature-back" type="button" onclick="closeMainContentPage()" style="display:none;">← Vissza a főmenühöz</button>
 
 <section id="featurePage" aria-label="Horgászvíz-térkép és eseménynaptár">
   <button class="feature-back" type="button" onclick="closeFeaturePage()">← Vissza a főmenühöz</button>
@@ -2723,6 +2725,20 @@ window.toggleShopMenu = function(button) {
 };
 function showPage(page, button) {
   current = page;
+  const widget = document.querySelector(".menu-widget");
+  const menu = document.querySelector(".menu");
+  const features = document.getElementById("featureButtons");
+  const partnerLogos = document.getElementById("partnerLogos");
+  const featurePage = document.getElementById("featurePage");
+  const newsPage = document.getElementById("mobileNewsPage");
+  const mainPageBack = document.getElementById("mainPageBack");
+  if (widget) widget.style.display = "none";
+  if (menu) menu.style.display = "none";
+  if (features) features.style.display = "none";
+  if (partnerLogos) partnerLogos.style.display = "none";
+  if (featurePage) featurePage.style.display = "none";
+  if (newsPage) newsPage.style.display = "none";
+  if (mainPageBack) mainPageBack.style.display = "block";
   const mobileNewsButton = document.getElementById("mobileNewsButton");
   if (mobileNewsButton) mobileNewsButton.style.display = "none";
     const forecastPanel = document.getElementById("fishingForecast");
@@ -4431,7 +4447,7 @@ function renderFishIdentifier(content) {
 }
 
 async function openFeaturePage(feature) {
-  const hideIds = ["title","search","countyFilter","waterFilter","status","shopMap","results","mobileNewsButton","mobileNewsPage","featureButtons"];
+  const hideIds = ["title","search","countyFilter","waterFilter","status","shopMap","results","mobileNewsButton","mobileNewsPage","featureButtons","mainPageBack"];
   hideIds.forEach(id => {
     const element = document.getElementById(id);
     if (element) element.style.display = "none";
@@ -4441,6 +4457,8 @@ async function openFeaturePage(feature) {
   const menu = document.querySelector(".menu");
   if (widget) widget.style.display = "none";
   if (menu) menu.style.display = "none";
+  const partnerLogos = document.getElementById("partnerLogos");
+  if (partnerLogos) partnerLogos.style.display = "none";
 
   const page = document.getElementById("featurePage");
   const title = document.getElementById("featurePageTitle");
@@ -5027,13 +5045,38 @@ function closeFeaturePage() {
   if (menu) menu.style.display = "";
   if (features) features.style.display = "";
   if (newsButton) newsButton.style.display = "";
+  const partnerLogos = document.getElementById("partnerLogos");
+  if (partnerLogos) partnerLogos.style.display = "";
+  const mainPageBack = document.getElementById("mainPageBack");
+  if (mainPageBack) mainPageBack.style.display = "none";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function closeMainContentPage() {
+  ["title","search","countyFilter","waterFilter","status","shopMap","results"].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.style.display = "none";
+  });
+  const back = document.getElementById("mainPageBack");
+  if (back) back.style.display = "none";
+  const widget = document.querySelector(".menu-widget");
+  const menu = document.querySelector(".menu");
+  const features = document.getElementById("featureButtons");
+  const newsButton = document.getElementById("mobileNewsButton");
+  const partnerLogos = document.getElementById("partnerLogos");
+  if (widget) widget.style.display = "";
+  if (menu) menu.style.display = "";
+  if (features) features.style.display = "";
+  if (newsButton) newsButton.style.display = "";
+  if (partnerLogos) partnerLogos.style.display = "";
+  document.querySelectorAll(".menu button").forEach(item => item.classList.remove("active"));
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
 let allFishingNews = [];
 
 function openMobileNewsPage() {
-  const hideIds = ["mobileNewsButton", "featureButtons", "title", "search", "countyFilter", "waterFilter", "status", "shopMap", "results"];
+  const hideIds = ["mobileNewsButton", "featureButtons", "title", "search", "countyFilter", "waterFilter", "status", "shopMap", "results", "mainPageBack"];
   hideIds.forEach(id => {
     const element = document.getElementById(id);
     if (element) element.style.display = "none";
@@ -5042,6 +5085,8 @@ function openMobileNewsPage() {
   const menu = document.querySelector(".menu");
   if (widget) widget.style.display = "none";
   if (menu) menu.style.display = "none";
+  const partnerLogos = document.getElementById("partnerLogos");
+  if (partnerLogos) partnerLogos.style.display = "none";
   const page = document.getElementById("mobileNewsPage");
   if (page) page.style.display = "block";
   renderMobileFishingNews();
@@ -5059,6 +5104,10 @@ function closeMobileNewsPage() {
   if (featureButtons) featureButtons.style.display = "";
   const button = document.getElementById("mobileNewsButton");
   if (button) button.style.display = "";
+  const partnerLogos = document.getElementById("partnerLogos");
+  if (partnerLogos) partnerLogos.style.display = "";
+  const mainPageBack = document.getElementById("mainPageBack");
+  if (mainPageBack) mainPageBack.style.display = "none";
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
