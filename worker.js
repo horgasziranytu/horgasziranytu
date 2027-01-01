@@ -1387,6 +1387,7 @@ ${relatedHtml}
    pecsito:"File:Orfűi tó a magasból.jpg",
    lazberciviztarozo:"File:Magyarország, Lázbérci víztároló.jpg",
    fehervarcsurgoviztarozo:"File:Fehérvárcsurgó, Erdei-tó a magasból.jpg",
+   palotasiviztarozo:"File:Palotás légi fotó2.jpg",
    ipolyorhalom:"File:Szent-Iványi híd Ipolyvarbó.jpg",
    kettoskoros:"File:Kettos-Koros-Bekes-1.jpg"
   };
