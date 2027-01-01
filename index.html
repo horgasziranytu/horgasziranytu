@@ -4579,108 +4579,196 @@ async function openFeaturePage(feature) {
     renderFishIdentifier(content);
   } else if (feature === "map") {
     title.textContent = "Horgászvíz-térkép";
+
+    const intro = document.createElement("p");
+    intro.className = "feature-intro";
+    intro.textContent = "Kapcsold be a megjeleníteni kívánt helyszíneket. A jelölők csak ellenőrzött GPS-koordinátával kerülnek a térképre.";
+    content.appendChild(intro);
+
+    const filterPanel = document.createElement("div");
+    filterPanel.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;";
+    content.appendChild(filterPanel);
+
     const mapElement = document.createElement("div");
     mapElement.id = "featureWaterMap";
     content.appendChild(mapElement);
 
-    if (!data.Vizteruletek.length) await loadWaterData();
+    const status = document.createElement("p");
+    status.className = "feature-intro";
+    status.style.marginTop = "8px";
+    content.appendChild(status);
 
-    const mappedWaters = data.Vizteruletek.filter(item => {
-      const lat = Number(String(item.gpsLat || "").replace(",", "."));
-      const lon = Number(String(item.gpsLon || "").replace(",", "."));
-      return Number.isFinite(lat) && Number.isFinite(lon) &&
-        lat >= 45 && lat <= 49 && lon >= 16 && lon <= 23;
-    });
+    await Promise.all([
+      data.Vizteruletek.length ? Promise.resolve() : loadWaterData(),
+      data.Solyazohelyek.length ? Promise.resolve() : loadSolyazohelyek(),
+      data.Horgaszboltok.length ? Promise.resolve() : loadHorgaszboltok(),
+      data.Horgaszszallasok.length ? Promise.resolve() : loadHorgaszszallasok()
+    ]);
 
     if (typeof L === "undefined") {
+      status.textContent = "A térkép jelenleg nem tölthető be. Kérjük, próbáld újra később.";
       mapElement.style.display = "none";
       return;
     }
 
-    if (!featureMap) {
-      featureMap = L.map("featureWaterMap").setView([47.1, 19.4], 7);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      }).addTo(featureMap);
-    } else {
-      featureMap.remove();
-      featureMap = L.map("featureWaterMap").setView([47.1, 19.4], 7);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      }).addTo(featureMap);
-    }
+    if (featureMap) featureMap.remove();
+    featureMap = L.map("featureWaterMap").setView([47.1, 19.4], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(featureMap);
 
-    featureMapMarkers = [];
-    const markerCluster = L.markerClusterGroup({
-      showCoverageOnHover: false,
-      spiderfyOnMaxZoom: true,
-      zoomToBoundsOnClick: true,
-      maxClusterRadius: 55,
-      disableClusteringAtZoom: 12
-    });
-    mappedWaters.forEach(item => {
-      const lat = Number(String(item.gpsLat).replace(",", "."));
-      const lon = Number(String(item.gpsLon).replace(",", "."));
-      const marker = L.marker([lat, lon]);
-      const popup = document.createElement("div");
-      popup.className = "water-map-popup";
+    const parseCoordinate = value => {
+      const number = Number(String(value || "").trim().replace(",", "."));
+      return Number.isFinite(number) ? number : NaN;
+    };
+    const validPoint = (lat, lon) =>
+      Number.isFinite(lat) && Number.isFinite(lon) &&
+      lat >= 45 && lat <= 49 && lon >= 16 && lon <= 23;
 
-      const name = document.createElement("strong");
-      name.textContent = item.nev || "Horgászvíz";
-      popup.appendChild(name);
-
-      const details = [item.tipus, item.megye].filter(Boolean).join(" • ");
-      if (details) {
-        const info = document.createElement("p");
-        info.textContent = details;
-        popup.appendChild(info);
+    const categories = [
+      {
+        id: "waters",
+        label: "Horgászvizek",
+        color: "#2878c7",
+        items: data.Vizteruletek.map(item => ({
+          name: item.nev,
+          lat: parseCoordinate(item.gpsLat),
+          lon: parseCoordinate(item.gpsLon),
+          detail: [item.tipus, item.megye].filter(Boolean).join(" • "),
+          manager: item.kezelo,
+          links: [["Horgászrend", item.horgaszrendLink], ["Napijegy / jegyvásárlás", item.napijegyLink]]
+        }))
+      },
+      {
+        id: "launches",
+        label: "Sólyázóhelyek",
+        color: "#168b83",
+        items: data.Solyazohelyek.map(item => {
+          const pair = String(item.gps || "").match(/(-?\d{1,2}(?:[.,]\d+)?)\s*[,; ]+\s*(-?\d{1,3}(?:[.,]\d+)?)/);
+          return {
+            name: item.nev,
+            lat: pair ? parseCoordinate(pair[1]) : NaN,
+            lon: pair ? parseCoordinate(pair[2]) : NaN,
+            detail: [item.telepules, item.cim, item.dijazas].filter(Boolean).join(" • ")
+          };
+        })
+      },
+      {
+        id: "shops",
+        label: "Horgászboltok",
+        color: "#d18a28",
+        items: data.Horgaszboltok.map(item => ({
+          name: item.nev,
+          lat: parseCoordinate(item.szelesseg),
+          lon: parseCoordinate(item.hosszusag),
+          detail: [item.varos, item.cim, item.telefon].filter(Boolean).join(" • "),
+          links: item.weboldal ? [["Weboldal", item.weboldal]] : []
+        }))
+      },
+      {
+        id: "stays",
+        label: "Horgászszállások",
+        color: "#8b63bd",
+        items: data.Horgaszszallasok.map(item => ({
+          name: item.nev,
+          lat: parseCoordinate(item.latitude),
+          lon: parseCoordinate(item.longitude),
+          detail: [item.telepules, item.kozeliViz, item.megye].filter(Boolean).join(" • "),
+          links: item.foglalasiLink ? [["Foglalás / részletek", item.foglalasiLink]] : []
+        }))
       }
+    ];
 
-      if (item.kezelo) {
-        const manager = document.createElement("p");
-        manager.textContent = "Kezelő: " + item.kezelo;
-        popup.appendChild(manager);
-      }
+    const layerGroups = {};
+    let totalMapped = 0;
+    const allBounds = [];
 
-      if (item.vizId || item.vizteruletKod) {
-        const identifier = document.createElement("p");
-        identifier.textContent = [item.vizId, item.vizteruletKod].filter(Boolean).join(" • ");
-        popup.appendChild(identifier);
-      }
-
-      const links = document.createElement("div");
-      links.className = "water-map-popup-links";
-      [
-        ["Horgászrend", item.horgaszrendLink],
-        ["Napijegy / jegyvásárlás", item.napijegyLink]
-      ].forEach(([label, url]) => {
-        if (!url || !/^https?:\/\//i.test(url)) return;
-        const link = document.createElement("a");
-        link.href = url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = label;
-        links.appendChild(link);
+    categories.forEach(category => {
+      const group = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        zoomToBoundsOnClick: true,
+        maxClusterRadius: 55,
+        disableClusteringAtZoom: 12
       });
-      if (links.children.length) popup.appendChild(links);
 
-      marker.bindPopup(popup);
-      markerCluster.addLayer(marker);
-      featureMapMarkers.push(marker);
+      const validItems = category.items.filter(item => validPoint(item.lat, item.lon));
+      validItems.forEach(item => {
+        const marker = L.marker([item.lat, item.lon], {
+          icon: L.divIcon({
+            className: "",
+            html: '<span style="display:block;width:13px;height:13px;border:2px solid #fff;border-radius:50%;background:' + category.color + ';box-shadow:0 1px 5px #0008;"></span>',
+            iconSize: [17, 17],
+            iconAnchor: [8, 8]
+          })
+        });
+
+        const popup = document.createElement("div");
+        popup.className = "water-map-popup";
+        const name = document.createElement("strong");
+        name.textContent = item.name || category.label;
+        popup.appendChild(name);
+
+        if (item.detail) {
+          const details = document.createElement("p");
+          details.textContent = item.detail;
+          popup.appendChild(details);
+        }
+        if (item.manager) {
+          const manager = document.createElement("p");
+          manager.textContent = "Kezelő: " + item.manager;
+          popup.appendChild(manager);
+        }
+
+        const links = document.createElement("div");
+        links.className = "water-map-popup-links";
+        (item.links || []).forEach(([label, url]) => {
+          if (!url || !/^https?:\/\//i.test(url)) return;
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = label;
+          links.appendChild(link);
+        });
+        if (links.children.length) popup.appendChild(links);
+
+        marker.bindPopup(popup);
+        group.addLayer(marker);
+        allBounds.push([item.lat, item.lon]);
+      });
+
+      layerGroups[category.id] = group;
+      totalMapped += validItems.length;
+
+      const label = document.createElement("label");
+      label.style.cssText = "display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #477456;border-radius:9px;background:#1b382a;color:#e2eee5;font-size:13px;cursor:pointer;";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = true;
+      checkbox.style.accentColor = category.color;
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) featureMap.addLayer(group);
+        else featureMap.removeLayer(group);
+      });
+      const swatch = document.createElement("span");
+      swatch.style.cssText = "display:inline-block;width:9px;height:9px;border-radius:50%;background:" + category.color;
+      const text = document.createElement("span");
+      text.textContent = category.label + " (" + validItems.length + ")";
+      label.append(checkbox, swatch, text);
+      filterPanel.appendChild(label);
+
+      featureMap.addLayer(group);
     });
-    featureMap.addLayer(markerCluster);
 
-    if (mappedWaters.length > 1) {
-      featureMap.fitBounds(L.latLngBounds(mappedWaters.map(item => [
-        Number(String(item.gpsLat).replace(",", ".")),
-        Number(String(item.gpsLon).replace(",", "."))
-      ])), {padding:[25,25],maxZoom:11});
-    } else if (mappedWaters.length === 1) {
-      featureMap.setView([
-        Number(String(mappedWaters[0].gpsLat).replace(",", ".")),
-        Number(String(mappedWaters[0].gpsLon).replace(",", "."))
-      ], 11);
+    if (allBounds.length > 1) {
+      featureMap.fitBounds(L.latLngBounds(allBounds), {padding:[25,25],maxZoom:11});
+    } else if (allBounds.length === 1) {
+      featureMap.setView(allBounds[0], 11);
     }
+    status.textContent = totalMapped
+      ? totalMapped + " térképen megjeleníthető helyszín. A koordináta nélküli rekordok nem jelennek meg."
+      : "Jelenleg nincs megjeleníthető, érvényes GPS-koordinátával rendelkező helyszín.";
     setTimeout(() => featureMap && featureMap.invalidateSize(), 150);
   } else if (feature === "storm") {
     title.textContent = "Tavi viharjelzések";
