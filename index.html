@@ -4680,6 +4680,32 @@ async function openFeaturePage(feature) {
     ];
 
     const layerGroups = {};
+    const layerCheckboxes = {};
+    const bulkControls = document.createElement("div");
+    bulkControls.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;";
+    const makeLayerControl = (label, onClick) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.style.cssText = "padding:7px 11px;border:1px solid #477456;border-radius:8px;background:#1b382a;color:#e2eee5;font-size:12px;cursor:pointer;";
+      button.addEventListener("click", onClick);
+      bulkControls.appendChild(button);
+    };
+    makeLayerControl("Összes bekapcsolása", () => {
+      categories.forEach(category => {
+        const group = layerGroups[category.id];
+        if (group && !featureMap.hasLayer(group)) featureMap.addLayer(group);
+        if (layerCheckboxes[category.id]) layerCheckboxes[category.id].checked = true;
+      });
+    });
+    makeLayerControl("Összes kikapcsolása", () => {
+      categories.forEach(category => {
+        const group = layerGroups[category.id];
+        if (group && featureMap.hasLayer(group)) featureMap.removeLayer(group);
+        if (layerCheckboxes[category.id]) layerCheckboxes[category.id].checked = false;
+      });
+    });
+    filterPanel.parentNode.insertBefore(bulkControls, filterPanel);
     let totalMapped = 0;
     const allBounds = [];
 
@@ -4746,6 +4772,7 @@ async function openFeaturePage(feature) {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = true;
+      layerCheckboxes[category.id] = checkbox;
       checkbox.style.accentColor = category.color;
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) featureMap.addLayer(group);
