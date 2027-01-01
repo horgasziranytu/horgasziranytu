@@ -1392,6 +1392,10 @@ ${relatedHtml}
   const isGyorRaba=isRaba&&key.includes("gyor");
   const file=verifiedFiles[key]
    || ((key.includes("orfu")||key.includes("pecsi"))?"File:Orfűi tó a magasból.jpg":null)
+   || (key.includes("martely")?"File:Mártélyi Holt-Tisza.jpg":null)
+   || (key.includes("alcsi")?"File:Alcsi Holt-Tisza Szandaszőlős.JPG":null)
+   || (key.includes("bujtosi")?"File:Bujtosi-tó, Városliget, 2017 Nyíregyháza.jpg":null)
+   || (key.includes("bokodi")?"File:Bokodi-tó, lebegő falu 2021 01.jpg":null)
    || (key.includes("drava")&&key.includes("barcs")?"File:Barcs, Dráva-part 2021 02.jpg":null)
    || (key.includes("drava")&&key.includes("dravasztara")?"File:Drávasztára, Dráva-kikötő 2023 01.jpg":null)
    || (key.includes("mosoniduna")?"File:Halászi, Mosoni-Duna hídja 2022 01.jpg":null)
