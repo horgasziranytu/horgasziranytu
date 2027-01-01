@@ -228,11 +228,21 @@ main{max-width:700px;margin:auto;padding:6px 18px 18px}
 
 .menu-widget .moon-phase-icon{
   position:absolute;
-  top:7px;
+  top:10px;
   right:12px;
   font-size:21px;
   line-height:1;
   cursor:help;
+  text-align:center;
+}
+.menu-widget .moon-phase-icon::before{
+  content:"Holdfázis";
+  display:block;
+  margin-bottom:3px;
+  color:#c3d8c9;
+  font-size:8px;
+  font-weight:normal;
+  line-height:1;
 }
 h2{margin-top:28px}
 input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:12px 0}
