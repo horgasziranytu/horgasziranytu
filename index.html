@@ -2750,10 +2750,33 @@ window.toggleShopMenu = function(button) {
     button.textContent = "Horgászboltok és csaliautomaták ▼";
   }
 };
-function runGlobalSearch() {
+let globalSearchLoadPromise = null;
+
+async function runGlobalSearch() {
   const input = document.getElementById("globalSearchInput");
   const results = document.getElementById("globalSearchResults");
   if (!input || !results) return;
+  results.replaceChildren();
+  if (input.value.trim().length < 2) return;
+
+  if (!globalSearchLoadPromise) {
+    const loading = document.createElement("p");
+    loading.className = "global-search-empty";
+    loading.textContent = "Adatok betöltése...";
+    results.appendChild(loading);
+    globalSearchLoadPromise = Promise.all([
+      loadWaterData(),
+      loadFishData(),
+      loadHalorData(),
+      loadSolyazohelyek(),
+      loadCsaliautomatak(),
+      loadHorgaszboltok(),
+      loadHorgaszszallasok()
+    ]);
+  }
+
+  await globalSearchLoadPromise;
+  if (!document.getElementById("globalSearchInput")) return;
   const query = input.value.trim().toLocaleLowerCase("hu");
   results.replaceChildren();
   if (query.length < 2) return;
