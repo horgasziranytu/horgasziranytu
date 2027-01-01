@@ -4693,6 +4693,7 @@ async function openFeaturePage(feature) {
           lon: parseCoordinate(item.gpsLon),
           detail: [item.tipus, item.megye].filter(Boolean).join(" • "),
           manager: item.kezelo,
+          contacts: data.Halorok.filter(contact => contact.vizId === String(item.vizId || "").trim().toUpperCase()),
           links: [["Horgászrend", item.horgaszrendLink], ["Napijegy / jegyvásárlás", item.napijegyLink]]
         }))
       },
@@ -4817,6 +4818,25 @@ async function openFeaturePage(feature) {
           manager.textContent = "Kezelő: " + item.manager;
           popup.appendChild(manager);
         }
+        (item.contacts || []).forEach(contact => {
+          const contactLine = document.createElement("p");
+          contactLine.textContent = "Halőr: " + contact.nev;
+          popup.appendChild(contactLine);
+          const phoneNumber = String(contact.telefon || "").trim();
+          const dialNumber = phoneNumber.replace(/(?!^)\+/g, "").replace(/[^\d+]/g, "");
+          if (dialNumber) {
+            const phoneLink = document.createElement("a");
+            phoneLink.href = "tel:" + dialNumber;
+            phoneLink.textContent = "Halőr hívása: " + phoneNumber;
+            phoneLink.setAttribute("aria-label", "Halőr hívása: " + phoneNumber);
+            phoneLink.addEventListener("click", event => event.stopPropagation());
+            phoneLink.addEventListener("touchend", event => event.stopPropagation(), {passive:true});
+            const contactLinks = document.createElement("div");
+            contactLinks.className = "water-map-popup-links";
+            contactLinks.appendChild(phoneLink);
+            popup.appendChild(contactLinks);
+          }
+        });
         const links = document.createElement("div");
         links.className = "water-map-popup-links";
         if (item.phone) {
