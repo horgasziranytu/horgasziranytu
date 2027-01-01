@@ -1375,10 +1375,9 @@ ${relatedHtml}
    bankito:"File:A Bánki-tó felülnézetből.jpg",
    bodrogfolyo:"File:Bodrog.jpg",
    harmaskoros:"File:M44 Harmas-Koros foto.jpg",
-   ipolyfolyoalso szobiszakasz:"File:Ipoy River from Szob railway bridge.JPG",
    siocsatorna:"File:Sió csatorna, Széchenyi hídról nézve, 2019 Siófok.jpg"
   };
-  const file=verifiedFiles[key] || (key.includes("ipoly")&&key.includes("szobi")?verifiedFiles["ipolyfolyoalso szobiszakasz"]:null);
+  const file=verifiedFiles[key] || (key.includes("ipoly")&&key.includes("szobi")?"File:Ipoy River from Szob railway bridge.JPG":null);
   if(!file){
    container.innerHTML="";
    const note=document.createElement("p");note.className="water-page-photo-status";
