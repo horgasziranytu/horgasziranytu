@@ -1390,6 +1390,7 @@ ${relatedHtml}
    palotasiviztarozo:"File:Palotás légi fotó2.jpg",
    tapolcaimalomto:"File:Tapolca, Malom-tó 2020 01.jpg",
    ajkaicsonakazoto:"File:Az ajkai Városliget Csónakázó-tava.jpg",
+   szombathelyicsonakazoeshorgaszto:"File:Szombathely csónakázó tó Csónakázósee 10.jpg",
    ipolyorhalom:"File:Szent-Iványi híd Ipolyvarbó.jpg",
    kettoskoros:"File:Kettos-Koros-Bekes-1.jpg"
   };
