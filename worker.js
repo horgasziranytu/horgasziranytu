@@ -1392,6 +1392,9 @@ ${relatedHtml}
   const isGyorRaba=isRaba&&key.includes("gyor");
   const file=verifiedFiles[key]
    || ((key.includes("orfu")||key.includes("pecsi"))?"File:Orfűi tó a magasból.jpg":null)
+   || (key.includes("drava")&&key.includes("somogy")?"File:Barcs, Dráva-part 2021 02.jpg":null)
+   || (key.includes("drava")&&key.includes("baranya")?"File:Drávasztára, Dráva-kikötő 2023 01.jpg":null)
+   || (key.includes("mosoniduna")?"File:Halászi, Mosoni-Duna hídja 2022 01.jpg":null)
    || (key.includes("ipoly")&&key.includes("szobi")?"File:Ipoy River from Szob railway bridge.JPG":null)
    || (isGyorRaba?"File:Raba river in Gyor (1).jpg":null)
    || (isRaba?"File:Rum hídv.jpg":null);
