@@ -1370,6 +1370,8 @@ ${relatedHtml}
   const key=normalize(waterName);
   const verifiedFiles={
    balaton:"File:Lake Balaton (32911549411).jpg",
+   velenceito:"File:Velence, Velencei-tó, 65.jpg",
+   kisbalaton:"File:View of the Kis-Balaton.jpg",
    tiszato:"File:Tisza-tó (2).JPG",
    desedato:"File:Deseda-tó.jpg",
    bankito:"File:A Bánki-tó felülnézetből.jpg",
