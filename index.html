@@ -4625,7 +4625,7 @@ async function openFeaturePage(feature) {
     content.appendChild(filterPanel);
 
     const filterPanelStyle = document.createElement("style");
-    filterPanelStyle.textContent = "@media (min-width: 761px){.feature-map-filter-panel{flex-wrap:nowrap!important}.feature-map-filter-panel>label{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}}";
+    filterPanelStyle.textContent = "@media (min-width: 761px){.feature-map-filter-panel{flex-wrap:nowrap!important}.feature-map-filter-panel>label{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}}@media (max-width:760px){.feature-map-filter-panel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.feature-map-filter-panel>label{min-width:0;justify-content:flex-start;padding:8px 7px!important;font-size:12px!important}.feature-map-filter-panel>label:nth-child(1){grid-column:1;grid-row:1}.feature-map-filter-panel>label:nth-child(2){grid-column:1;grid-row:2}.feature-map-filter-panel>label:nth-child(3){grid-column:2;grid-row:1}.feature-map-filter-panel>label:nth-child(4){grid-column:2;grid-row:2}}";
     content.appendChild(filterPanelStyle);
 
     const mapSearchPanel = document.createElement("div");
@@ -4813,21 +4813,21 @@ async function openFeaturePage(feature) {
           manager.textContent = "Kezelő: " + item.manager;
           popup.appendChild(manager);
         }
-        if (item.phone) {
-          const phoneRow = document.createElement("p");
-          const phoneLink = document.createElement("a");
-          const phoneNumber = String(item.phone).trim();
-          const dialNumber = phoneNumber.replace(/(?!^)\+/g, "").replace(/[^\d+]/g, "");
-          phoneLink.href = "tel:" + dialNumber;
-          phoneLink.textContent = "Telefon: " + phoneNumber;
-          phoneLink.style.color = "#b9e2c5";
-          phoneLink.style.textDecoration = "underline";
-          phoneRow.appendChild(phoneLink);
-          popup.appendChild(phoneRow);
-        }
-
         const links = document.createElement("div");
         links.className = "water-map-popup-links";
+        if (item.phone) {
+          const phoneNumber = String(item.phone).trim();
+          const dialNumber = phoneNumber.replace(/(?!^)\+/g, "").replace(/[^\d+]/g, "");
+          if (dialNumber) {
+            const phoneLink = document.createElement("a");
+            phoneLink.href = "tel:" + dialNumber;
+            phoneLink.textContent = "Telefon: " + phoneNumber;
+            phoneLink.setAttribute("aria-label", "Telefonhívás: " + phoneNumber);
+            phoneLink.addEventListener("click", event => event.stopPropagation());
+            phoneLink.addEventListener("touchend", event => event.stopPropagation(), {passive:true});
+            links.appendChild(phoneLink);
+          }
+        }
         (item.links || []).forEach(([label, url]) => {
           if (!url || !/^https?:\/\//i.test(url)) return;
           const link = document.createElement("a");
