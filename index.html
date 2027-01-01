@@ -2124,53 +2124,47 @@ for (let i = 0; i < hourly.time.length; i++) {
 
    
 box.innerHTML = `
-  <div style="font-size:9px;color:#c3d8c9;margin-bottom:5px;text-align:left;">
+  <div style="font-size:9px;color:#c3d8c9;margin-bottom:3px;text-align:left;line-height:1.1;">
     Kapási esélyek · ${location.label}
   </div>
-
-  <div style="display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.6fr);gap:10px;align-items:center;width:100%;">
-
-    <div style="display:flex;align-items:center;gap:8px;min-width:0;text-align:left;">
-      <div style="width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#79bd86 ${score * 20}%,rgba(190,205,192,.2) 0);">
-        <div style="width:43px;height:43px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#254735;font-size:15px;font-weight:bold;color:#f3f7f3;">
-          ${score}/5
-        </div>
+  <div style="display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.6fr);gap:7px;align-items:center;width:100%;">
+    <div style="display:flex;align-items:center;gap:6px;min-width:0;text-align:left;">
+      <div style="width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#79bd86 ${score * 20}%,rgba(190,205,192,.2) 0);">
+        <div style="width:37px;height:37px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#254735;font-size:14px;font-weight:bold;color:#f3f7f3;">${score}/5</div>
       </div>
       <div style="min-width:0;">
-        <div style="font-size:11px;font-weight:bold;line-height:1.25;color:#d9f0df;">${labels[score]}</div>
-        <div style="font-size:9px;color:#c3d8c9;margin-top:4px;line-height:1.25;">${trend}</div>
+        <div style="font-size:10px;font-weight:bold;line-height:1.15;color:#d9f0df;">${labels[score]}</div>
+        <div style="font-size:8px;color:#c3d8c9;margin-top:2px;line-height:1.15;">${trend}</div>
       </div>
     </div>
-
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:center;">
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-items:center;">
       <div style="min-width:0;text-align:center;">
-        <div style="font-size:15px;line-height:1.2;font-weight:bold;">${Math.round(temperature)}°</div>
-        <div style="font-size:8px;color:#c3d8c9;">Hőmérséklet</div>
+        <div style="font-size:14px;line-height:1.1;font-weight:bold;">${Math.round(temperature)}°</div>
+        <div style="font-size:7px;color:#c3d8c9;">Hőmérséklet</div>
       </div>
       <div style="min-width:0;text-align:center;">
-        <div style="font-size:13px;line-height:1.2;font-weight:bold;">${Math.round(pressureNow)}</div>
-        <div style="font-size:8px;color:#c3d8c9;">Légnyomás</div>
+        <div style="font-size:12px;line-height:1.1;font-weight:bold;">${Math.round(pressureNow)}</div>
+        <div style="font-size:7px;color:#c3d8c9;">Légnyomás</div>
       </div>
       <div style="min-width:0;text-align:center;">
-        <div style="font-size:15px;line-height:1.2;font-weight:bold;">${Math.round(wind)}</div>
-        <div style="font-size:8px;color:#c3d8c9;">Szél km/h</div>
+        <div style="font-size:14px;line-height:1.1;font-weight:bold;">${Math.round(wind)}</div>
+        <div style="font-size:7px;color:#c3d8c9;">Szél km/h</div>
       </div>
     </div>
   </div>
-
-  <div style="margin-top:7px;width:100%;">
-    <div style="font-size:10px;font-weight:bold;text-align:left;margin-bottom:3px;">Óránkénti kapási esély</div>
-    <div style="display:flex;align-items:flex-end;gap:3px;height:43px;width:100%;">
+  <div style="margin-top:5px;width:100%;">
+    <div style="font-size:9px;font-weight:bold;text-align:left;margin-bottom:2px;">Óránkénti kapási esély</div>
+    <div style="display:flex;align-items:flex-end;gap:3px;height:30px;width:100%;">
       ${hourlyForecast.slice(0,12).map(item => `
         <div style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;">
-          <div style="width:100%;height:${item.activity * 6}px;min-height:6px;background:${item.activity >= 4 ? '#75b879' : item.activity >= 3 ? '#9da978' : '#a9aaa0'};border-radius:3px 3px 0 0;"></div>
-          <div style="font-size:7px;line-height:1;margin-top:2px;color:#d4e5d8;">${String(item.hour).padStart(2,"0")}</div>
+          <div style="width:100%;height:${item.activity * 4}px;min-height:4px;background:${item.activity >= 4 ? '#75b879' : item.activity >= 3 ? '#9da978' : '#a9aaa0'};border-radius:2px 2px 0 0;"></div>
+          <div style="font-size:6px;line-height:1;margin-top:2px;color:#d4e5d8;">${String(item.hour).padStart(2,"0")}</div>
         </div>
       `).join("")}
     </div>
-    <div style="font-size:8px;color:#b8cdbd;text-align:left;margin-top:3px;">A következő 12 óra becsült aktivitása</div>
+    <div style="font-size:7px;color:#b8cdbd;text-align:left;margin-top:1px;">Következő 12 óra becsült aktivitása</div>
   </div>
-`;;
+`;;;
 
 
   } catch (error) {
