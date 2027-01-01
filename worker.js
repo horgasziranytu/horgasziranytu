@@ -1292,7 +1292,7 @@ function waterPageHtml(item, waters, pageUrl, contacts = [], connection = null) 
 <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, "\\u003c")}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(rgba(16,37,29,.82),rgba(16,37,29,.88)),url('/fejlec.jpg') center center/cover fixed no-repeat;color:#f3f7f3;font-family:Arial,sans-serif}.site-header{padding:24px 16px 14px;text-align:center}.brand{display:inline-flex;align-items:center;justify-content:center;gap:12px;color:#fff;text-decoration:none;font-size:30px;font-weight:bold}.brand img{width:50px;height:50px;object-fit:contain}.tagline{margin:5px 0 0;color:#c3d8c9;font-size:14px}.container{width:calc(100% - 28px);max-width:760px;margin:12px auto 36px}.breadcrumb{font-size:13px;color:#c3d8c9;margin:12px 0 14px}.breadcrumb a,.detail-row a,.related a{color:#a8d5b5}.card{background:#1b382a;border:1px solid #477456;border-radius:14px;padding:20px;margin:12px 0;box-shadow:0 6px 20px rgba(0,0,0,.18)}h1{font-size:28px;line-height:1.25;margin:0 0 8px;color:#fff}.intro{color:#c3d8c9;line-height:1.6;margin:0 0 18px;text-align:justify;text-justify:inter-word}
-.water-page-photo-wrap{margin:0 0 18px}.water-page-photo{display:block;width:100%;height:280px;object-fit:cover;border:1px solid #477456;border-radius:11px;background:#254735}.water-page-photo-credit{display:block;margin-top:6px;color:#9eb9a7;font-size:10px;line-height:1.4}.water-page-photo-credit a{color:#b9d8c2;text-decoration:underline}.water-page-photo-status{margin:0;padding:12px;border:1px solid #477456;border-radius:9px;color:#b9d1c0;background:#173528;font-size:12px}@media(max-width:600px){.water-page-photo{height:185px}}.details{display:grid;gap:0}.detail-row{padding:10px 0;border-top:1px solid #315640;line-height:1.55;overflow-wrap:anywhere}.detail-row:first-child{border-top:0}.detail-row strong{color:#a8d5b5}.live-panel{background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin:14px 0}.live-panel h2{margin:0 0 10px;color:#b9e2c5;font-size:17px}.live-panel p{margin:6px 0;color:#e0eee4;line-height:1.5}.live-panel a{color:#a8d5b5}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.action-link,.home-link{display:inline-block;background:#286341;color:#fff;text-decoration:none;border:1px solid #659b73;border-radius:9px;padding:11px 15px;font-weight:bold}.note,.missing{color:#c3d8c9;line-height:1.6;background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin-top:16px}.related{margin-top:22px}.related h2{font-size:18px;color:#b9e2c5}.related li{margin:7px 0}.bottom-links{text-align:center;margin:24px 0}.mail{position:fixed;right:18px;bottom:18px;width:50px;height:50px;border-radius:50%;background:#286341;border:1px solid #659b73;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:23px;box-shadow:0 3px 12px rgba(0,0,0,.4)}footer{text-align:center;color:#a8c8b5;padding:20px;font-size:12px}@media(max-width:600px){.brand{font-size:24px}.brand img{width:42px;height:42px}h1{font-size:23px}.card{padding:16px}.mail{right:13px;bottom:13px;width:46px;height:46px}}
+.water-page-photo-wrap{margin:0 0 18px}.water-page-photo{display:block;width:100%;height:280px;object-fit:cover;border:1px solid #477456;border-radius:11px;background:#254735}.water-page-map{display:block;width:100%;height:280px;border:1px solid #477456;border-radius:11px;background:#254735}.water-page-photo-credit{display:block;margin-top:6px;color:#9eb9a7;font-size:10px;line-height:1.4}.water-page-photo-credit a{color:#b9d8c2;text-decoration:underline}.water-page-photo-status{margin:0;padding:12px;border:1px solid #477456;border-radius:9px;color:#b9d1c0;background:#173528;font-size:12px}@media(max-width:600px){.water-page-photo,.water-page-map{height:185px}}.details{display:grid;gap:0}.detail-row{padding:10px 0;border-top:1px solid #315640;line-height:1.55;overflow-wrap:anywhere}.detail-row:first-child{border-top:0}.detail-row strong{color:#a8d5b5}.live-panel{background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin:14px 0}.live-panel h2{margin:0 0 10px;color:#b9e2c5;font-size:17px}.live-panel p{margin:6px 0;color:#e0eee4;line-height:1.5}.live-panel a{color:#a8d5b5}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.action-link,.home-link{display:inline-block;background:#286341;color:#fff;text-decoration:none;border:1px solid #659b73;border-radius:9px;padding:11px 15px;font-weight:bold}.note,.missing{color:#c3d8c9;line-height:1.6;background:#254735;border:1px solid #477456;border-radius:10px;padding:12px;margin-top:16px}.related{margin-top:22px}.related h2{font-size:18px;color:#b9e2c5}.related li{margin:7px 0}.bottom-links{text-align:center;margin:24px 0}.mail{position:fixed;right:18px;bottom:18px;width:50px;height:50px;border-radius:50%;background:#286341;border:1px solid #659b73;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:23px;box-shadow:0 3px 12px rgba(0,0,0,.4)}footer{text-align:center;color:#a8c8b5;padding:20px;font-size:12px}@media(max-width:600px){.brand{font-size:24px}.brand img{width:42px;height:42px}h1{font-size:23px}.card{padding:16px}.mail{right:13px;bottom:13px;width:46px;height:46px}}
 </style>
 </head>
 <body>
@@ -1368,6 +1368,33 @@ ${relatedHtml}
   const waterName=${JSON.stringify(item.name)};
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const key=normalize(waterName);
+  const rawMapLat=String(${JSON.stringify(item.lat || "")}).trim();
+  const rawMapLon=String(${JSON.stringify(item.lon || "")}).trim();
+  const mapLat=Number(rawMapLat),mapLon=Number(rawMapLon);
+  function showOpenStreetMap(){
+   container.innerHTML="";
+   if(!rawMapLat||!rawMapLon||!Number.isFinite(mapLat)||!Number.isFinite(mapLon)||Math.abs(mapLat)>90||Math.abs(mapLon)>180){
+    const note=document.createElement("p");note.className="water-page-photo-status";
+    note.textContent="Ehhez a vízterülethez még nincs megfelelő koordináta a térképes megjelenítéshez.";
+    container.appendChild(note);return;
+   }
+   const frame=document.createElement("iframe");
+   const bbox=[mapLon-0.02,mapLat-0.012,mapLon+0.02,mapLat+0.012].join(",");
+   frame.className="water-page-map";
+   frame.src="https://www.openstreetmap.org/export/embed.html?bbox="+encodeURIComponent(bbox)+"&layer=mapnik&marker="+encodeURIComponent(mapLat+","+mapLon);
+   frame.title=waterName+" térképe – OpenStreetMap";
+   frame.loading="lazy";
+   frame.referrerPolicy="strict-origin-when-cross-origin";
+   frame.setAttribute("allowfullscreen","");
+   container.appendChild(frame);
+   const credit=document.createElement("small");credit.className="water-page-photo-credit";
+   const link=document.createElement("a");link.href="https://www.openstreetmap.org/?mlat="+encodeURIComponent(mapLat)+"&mlon="+encodeURIComponent(mapLon)+"#map=15/"+encodeURIComponent(mapLat)+"/"+encodeURIComponent(mapLon);
+   link.target="_blank";link.rel="noopener noreferrer";link.textContent="Térkép megnyitása";
+   credit.appendChild(link);
+   credit.appendChild(document.createTextNode(" · Térképadatok © "));
+   const copyright=document.createElement("a");copyright.href="https://www.openstreetmap.org/copyright";copyright.target="_blank";copyright.rel="noopener noreferrer";copyright.textContent="OpenStreetMap közreműködők";
+   credit.appendChild(copyright);container.appendChild(credit);
+  }
   const verifiedFiles={
    balaton:"File:Lake Balaton (32911549411).jpg",
    velenceito:"File:Velence, Velencei-tó, 65.jpg",
@@ -1411,12 +1438,7 @@ ${relatedHtml}
    || (key.includes("ipoly")&&key.includes("szobi")?"File:Ipoy River from Szob railway bridge.JPG":null)
    || (isGyorRaba?"File:Raba river in Gyor (1).jpg":null)
    || (isRaba?"File:Rum hídv.jpg":null);
-  if(!file){
-   container.innerHTML="";
-   const note=document.createElement("p");note.className="water-page-photo-status";
-   note.textContent="Ehhez a vízterülethez még nem találtunk egyértelműen azonosítható, ellenőrizhető fotót.";
-   container.appendChild(note);return;
-  }
+  if(!file){showOpenStreetMap();return;}
   try{
    const apiUrl="https://commons.wikimedia.org/w/api.php?action=query&titles="+encodeURIComponent(file)+"&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1200&format=json&origin=*";
    const response=await fetch(apiUrl);if(!response.ok)throw Error("Wikimedia Commons képbetöltési hiba");
@@ -1426,7 +1448,7 @@ ${relatedHtml}
    if(!info)throw Error("A kiválasztott Commons-fájl nem érhető el");
    const metadata=info.extmetadata||{};
    const image=document.createElement("img");image.className="water-page-photo";image.src=info.thumburl||info.url;image.alt="A "+waterName+" horgászvíz fotója";image.loading="lazy";
-   image.onerror=()=>{container.innerHTML="";const note=document.createElement("p");note.className="water-page-photo-status";note.textContent="Ehhez a vízterülethez jelenleg nem érhető el ellenőrizhető fotó.";container.appendChild(note);};
+   image.onerror=()=>showOpenStreetMap();
    const credit=document.createElement("small");credit.className="water-page-photo-credit";
    const author=metadata.Artist&&metadata.Artist.value?metadata.Artist.value.replace(/<[^>]*>/g,"").trim():"Wikimedia Commons-közreműködő";
    credit.appendChild(document.createTextNode("Fotó: "+author+" · "));
@@ -1434,7 +1456,7 @@ ${relatedHtml}
    const license=metadata.LicenseShortName&&metadata.LicenseShortName.value?metadata.LicenseShortName.value:"";
    if(license){credit.appendChild(document.createTextNode(" · "));const licenseLink=document.createElement("a");licenseLink.href=metadata.LicenseUrl&&metadata.LicenseUrl.value?metadata.LicenseUrl.value:source.href;licenseLink.target="_blank";licenseLink.rel="noopener noreferrer";licenseLink.textContent=license;credit.appendChild(licenseLink);}
    container.innerHTML="";container.appendChild(image);container.appendChild(credit);
-  }catch(error){console.warn("A vízterület adatlapfotója nem tölthető be:",waterName,error);container.innerHTML="";const note=document.createElement("p");note.className="water-page-photo-status";note.textContent="Ehhez a vízterülethez jelenleg nem érhető el ellenőrizhető fotó.";container.appendChild(note);}
+  }catch(error){console.warn("A vízterület adatlapfotója nem tölthető be:",waterName,error);showOpenStreetMap();}
  }
  loadWaterPagePhoto();
  if(!connection){
