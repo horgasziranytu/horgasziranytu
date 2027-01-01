@@ -4862,7 +4862,7 @@ async function openFeaturePage(feature) {
       closeMapSearchResults();
       if (query.length < 2) return;
       const matches = mapSearchTargets
-        .filter(target => normalizeMapSearch(target.name).includes(query))
+        .filter(target => normalizeMapSearch([target.name, target.detail, target.category.label].filter(Boolean).join(" ")).includes(query))
         .slice(0, 12);
       if (!matches.length) {
         const empty = document.createElement("div");
