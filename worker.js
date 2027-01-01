@@ -1388,6 +1388,7 @@ ${relatedHtml}
    lazberciviztarozo:"File:Magyarország, Lázbérci víztároló.jpg",
    fehervarcsurgoviztarozo:"File:Fehérvárcsurgó, Erdei-tó a magasból.jpg",
    palotasiviztarozo:"File:Palotás légi fotó2.jpg",
+   tapolcaimalomto:"File:Tapolca, Malom-tó 2020 01.jpg",
    ipolyorhalom:"File:Szent-Iványi híd Ipolyvarbó.jpg",
    kettoskoros:"File:Kettos-Koros-Bekes-1.jpg"
   };
