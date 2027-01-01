@@ -2215,19 +2215,28 @@ box.innerHTML = `
   async function showFishingForecast() {
   let panel = document.getElementById("fishingForecast");
 
+  const menu = document.querySelector(".menu");
+  const featureButtons = document.getElementById("featureButtons");
+  const newsButton = document.getElementById("mobileNewsButton");
+
   if (panel) {
     panel.remove();
+    if (menu) menu.style.display = "";
+    if (featureButtons) featureButtons.style.display = "";
+    if (newsButton) newsButton.style.display = "";
     return;
   }
 
   panel = document.createElement("div");
   panel.id = "fishingForecast";
   panel.className = "item";
-  panel.style.marginTop = "15px";
-  panel.innerHTML = "<strong>7 napos horgászati előrejelzés</strong><p>Adatok betöltése...</p>";
+  panel.style.marginTop = "0";
+  panel.innerHTML = '<button type="button" class="feature-back" onclick="showFishingForecast()">← Vissza a főmenühöz</button><strong>7 napos horgászati előrejelzés</strong><p>Adatok betöltése...</p>';
 
-  const menu = document.querySelector(".menu");
-  menu.insertAdjacentElement("afterend", panel);
+  if (menu) menu.insertAdjacentElement("beforebegin", panel);
+  if (menu) menu.style.display = "none";
+  if (featureButtons) featureButtons.style.display = "none";
+  if (newsButton) newsButton.style.display = "none";
 
   try {
     const location = await getFishingLocation();
@@ -2381,11 +2390,11 @@ box.innerHTML = `
       </p>
     `;
 
-    panel.innerHTML = html;
+    panel.innerHTML = '<button type="button" class="feature-back" onclick="showFishingForecast()">← Vissza a főmenühöz</button>' + html;
 
   } catch (error) {
     console.error("Előrejelzés hiba:", error);
-    panel.textContent = "Az előrejelzés most nem érhető el.";
+    panel.innerHTML = '<button type="button" class="feature-back" onclick="showFishingForecast()">← Vissza a főmenühöz</button><p>Az előrejelzés most nem érhető el.</p>';
   }
 }
   function parseCoordinates(value) {
