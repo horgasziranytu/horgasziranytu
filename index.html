@@ -1114,7 +1114,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   border:1px solid #477456;
   border-radius:13px;
   box-shadow:0 3px 10px rgba(0,0,0,.16);
+  cursor:pointer;
+  transition:border-color .18s ease,box-shadow .18s ease;
 }
+.featured-water-card:hover,.featured-water-card:focus-visible{
+  border-color:#8fbd9a;
+  box-shadow:0 5px 15px rgba(0,0,0,.25);
+}
+.featured-water-card:focus-visible{outline:2px solid #b9d8c2;outline-offset:3px}
 .featured-water-image{display:block;width:100%;height:158px;object-fit:cover;background:#254735}
 .featured-water-content{padding:11px 12px 12px}
 .featured-water-name{display:block;color:#f3f7f3;font-size:16px;font-weight:800;line-height:1.3}
@@ -6007,7 +6014,7 @@ setInterval(loadFishingNews, 60 * 60 * 1000);
         const searchName = escapeFeaturedHtml(water.nev);
         const alt = escapeFeaturedHtml("A " + water.nev + " látképe");
         return `
-          <article class="featured-water-card">
+          <article class="featured-water-card" tabindex="0" role="link" aria-label="${name} adatlapjának megnyitása" data-water-name="${searchName}">
             <img class="featured-water-image" src="${imageUrl}" alt="${alt}" loading="lazy">
             <div class="featured-water-content">
               <strong class="featured-water-name">${name}</strong>
@@ -6018,6 +6025,17 @@ setInterval(loadFishingNews, 60 * 60 * 1000);
           </article>`;
       }).join("");
 
+      track.querySelectorAll(".featured-water-card").forEach(card => {
+        card.addEventListener("click", event => {
+          if (event.target.closest("a, button")) return;
+          openFeaturedWater(card.dataset.waterName);
+        });
+        card.addEventListener("keydown", event => {
+          if (event.target !== card || (event.key !== "Enter" && event.key !== " ")) return;
+          event.preventDefault();
+          openFeaturedWater(card.dataset.waterName);
+        });
+      });
       track.querySelectorAll(".featured-water-open").forEach(button => {
         button.addEventListener("click", () => openFeaturedWater(button.dataset.waterName));
       });
