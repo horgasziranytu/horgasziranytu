@@ -1413,7 +1413,7 @@ ${relatedHtml}
    gyekenyesikavicsbanyato:"File:Gyékényesi kavicsbányató.jpg",
    pecsito:"File:Orfűi tó a magasból.jpg",
    lazberciviztarozo:"File:Magyarország, Lázbérci víztároló.jpg",
-   fehervarcsurgoviztarozo:"File:Fehérvárcsurgó, Erdei-tó a magasból.jpg",
+   fehervarcsurgoviztarozo:"File:Fehérvárcsurgói víztározó.JPG",
    palotasiviztarozo:"File:Palotás légi fotó2.jpg",
    tapolcaimalomto:"File:Tapolca, Malom-tó 2020 01.jpg",
    ajkaicsonakazoto:"File:Az ajkai Városliget Csónakázó-tava.jpg",
