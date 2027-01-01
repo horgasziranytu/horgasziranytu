@@ -4586,8 +4586,13 @@ async function openFeaturePage(feature) {
     content.appendChild(intro);
 
     const filterPanel = document.createElement("div");
+    filterPanel.className = "feature-map-filter-panel";
     filterPanel.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;";
     content.appendChild(filterPanel);
+
+    const filterPanelStyle = document.createElement("style");
+    filterPanelStyle.textContent = "@media (min-width: 761px){.feature-map-filter-panel{flex-wrap:nowrap!important}.feature-map-filter-panel>label{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}}";
+    content.appendChild(filterPanelStyle);
 
     const mapElement = document.createElement("div");
     mapElement.id = "featureWaterMap";
