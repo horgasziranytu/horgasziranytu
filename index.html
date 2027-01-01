@@ -3637,31 +3637,20 @@ let waterLevelPanel = null;
   button.textContent = "Részletek megjelenítése";
 
   button.addEventListener("click", () => {
-    details.hidden = !details.hidden;
-
-    button.textContent = details.hidden
-      ? "Részletek megjelenítése"
-      : "Részletek elrejtése";
-
-    if (!details.hidden) {
-      loadWaterDetailPhoto(item, photoContainer);
-      if (connection && connection.vizallasMerceAzonosito) {
-        if (!waterLevelPanel) {
-          waterLevelPanel = document.createElement("div");
-          waterLevelPanel.className = "weather-panel";
-          details.insertBefore(waterLevelPanel, weatherPanel);
-        }
-
-        loadWaterLevel(
-          waterLevelPanel,
-          connection.vizallasMerceAzonosito,
-          connection.vizallasMerce,
-          connection.vizallasForrasUrl
-        );
-      }
-
-      loadWeatherForWater(item, weatherPanel, connection);
-    }
+    const slugifyWater = value => String(value || "")
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    const baseSlug = slugifyWater(item.nev) || slugifyWater(item.vizId) || "vizterulet";
+    const sameName = (data.Vizteruletek || []).filter(water =>
+      (slugifyWater(water.nev) || slugifyWater(water.vizId) || "vizterulet") === baseSlug
+    );
+    const slug = sameName.length > 1
+      ? baseSlug + "-" + (slugifyWater(item.vizId) || "azonosito")
+      : baseSlug;
+    window.location.href = "/vizteruletek/" + slug;
   });
 
   card.appendChild(button);
