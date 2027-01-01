@@ -4627,6 +4627,24 @@ async function openFeaturePage(feature) {
     filterPanelStyle.textContent = "@media (min-width: 761px){.feature-map-filter-panel{flex-wrap:nowrap!important}.feature-map-filter-panel>label{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}}";
     content.appendChild(filterPanelStyle);
 
+    const mapSearchPanel = document.createElement("div");
+    mapSearchPanel.className = "feature-map-search";
+    mapSearchPanel.style.cssText = "position:relative;margin:10px 0 12px;padding:10px;background:#1b382a;border:1px solid #477456;border-radius:10px;";
+    const mapSearchLabel = document.createElement("label");
+    mapSearchLabel.htmlFor = "featureMapSearchInput";
+    mapSearchLabel.textContent = "Helyszín keresése a térképen";
+    mapSearchLabel.style.cssText = "display:block;margin-bottom:6px;color:#c3d8c9;font-size:12px;font-weight:bold;";
+    const mapSearchInput = document.createElement("input");
+    mapSearchInput.id = "featureMapSearchInput";
+    mapSearchInput.type = "search";
+    mapSearchInput.placeholder = "Pl. Szálkai-víztározó vagy Dombóvár";
+    mapSearchInput.autocomplete = "off";
+    mapSearchInput.style.cssText = "display:block;width:100%;margin:0;padding:10px 12px;background:#10251d;color:#fff;border:1px solid #659b73;border-radius:8px;font-size:14px;";
+    const mapSearchResults = document.createElement("div");
+    mapSearchResults.style.cssText = "display:none;position:absolute;top:calc(100% - 5px);left:10px;right:10px;z-index:1000;max-height:240px;overflow-y:auto;background:#254735;border:1px solid #659b73;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.3);";
+    mapSearchPanel.append(mapSearchLabel, mapSearchInput, mapSearchResults);
+    content.appendChild(mapSearchPanel);
+
     const mapElement = document.createElement("div");
     mapElement.id = "featureWaterMap";
     content.appendChild(mapElement);
@@ -4719,6 +4737,7 @@ async function openFeaturePage(feature) {
 
     const layerGroups = {};
     const layerCheckboxes = {};
+    const mapSearchTargets = [];
     const bulkControls = document.createElement("div");
     bulkControls.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;";
     const makeLayerControl = (label, onClick) => {
@@ -4798,6 +4817,7 @@ async function openFeaturePage(feature) {
         if (links.children.length) popup.appendChild(links);
 
         marker.bindPopup(popup);
+        mapSearchTargets.push({name:String(item.name || ""), category, marker, group});
         group.addLayer(marker);
         allBounds.push([item.lat, item.lon]);
       });
@@ -4831,6 +4851,54 @@ async function openFeaturePage(feature) {
     } else if (allBounds.length === 1) {
       featureMap.setView(allBounds[0], 11);
     }
+    const normalizeMapSearch = value => String(value || "").toLocaleLowerCase("hu-HU")
+      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim();
+    const closeMapSearchResults = () => {
+      mapSearchResults.replaceChildren();
+      mapSearchResults.style.display = "none";
+    };
+    mapSearchInput.addEventListener("input", () => {
+      const query = normalizeMapSearch(mapSearchInput.value);
+      closeMapSearchResults();
+      if (query.length < 2) return;
+      const matches = mapSearchTargets
+        .filter(target => normalizeMapSearch([target.name, target.detail, target.category.label].filter(Boolean).join(" ")).includes(query))
+        .slice(0, 12);
+      if (!matches.length) {
+        const empty = document.createElement("div");
+        empty.textContent = "Nincs találat a térképen.";
+        empty.style.cssText = "padding:10px;color:#c3d8c9;font-size:13px;";
+        mapSearchResults.appendChild(empty);
+      } else {
+        matches.forEach(target => {
+          const option = document.createElement("button");
+          option.type = "button";
+          option.textContent = target.name + " · " + target.category.label;
+          option.style.cssText = "display:block;width:100%;padding:10px;text-align:left;background:transparent;color:#f3f7f3;border:0;border-bottom:1px solid #477456;font-size:13px;cursor:pointer;";
+          option.addEventListener("click", () => {
+            if (!featureMap.hasLayer(target.group)) {
+              featureMap.addLayer(target.group);
+              if (layerCheckboxes[target.category.id]) layerCheckboxes[target.category.id].checked = true;
+            }
+            featureMap.setView(target.marker.getLatLng(), Math.max(featureMap.getZoom(), 13), {animate:true});
+            target.marker.openPopup();
+            mapSearchInput.value = target.name;
+            closeMapSearchResults();
+          });
+          mapSearchResults.appendChild(option);
+        });
+      }
+      mapSearchResults.style.display = "block";
+    });
+    mapSearchInput.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMapSearchResults();
+      if (event.key === "Enter") {
+        const first = mapSearchResults.querySelector("button");
+        if (first) { event.preventDefault(); first.click(); }
+      }
+    });
+    mapSearchInput.addEventListener("blur", () => setTimeout(closeMapSearchResults, 160));
+
     status.textContent = totalMapped
       ? totalMapped + " térképen megjeleníthető helyszín. A koordináta nélküli rekordok nem jelennek meg."
       : "Jelenleg nincs megjeleníthető, érvényes GPS-koordinátával rendelkező helyszín.";
