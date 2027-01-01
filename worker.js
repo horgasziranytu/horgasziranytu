@@ -1384,7 +1384,9 @@ ${relatedHtml}
    gyekenyesikavicsbanyato:"File:Gyékényesi kavicsbányató.jpg",
    pecsito:"File:Orfűi tó a magasból.jpg",
    lazberciviztarozo:"File:Magyarország, Lázbérci víztároló.jpg",
-   fehervarcsurgoviztarozo:"File:Fehérvárcsurgó, Erdei-tó a magasból.jpg"
+   fehervarcsurgoviztarozo:"File:Fehérvárcsurgó, Erdei-tó a magasból.jpg",
+   ipolyorhalom:"File:Szent-Iványi híd Ipolyvarbó.jpg",
+   kettoskoros:"File:Kettos-Koros-Bekes-1.jpg"
   };
   const isRaba=key.includes("raba");
   const isGyorRaba=isRaba&&key.includes("gyor");
