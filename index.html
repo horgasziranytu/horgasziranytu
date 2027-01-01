@@ -3650,7 +3650,7 @@ let waterLevelPanel = null;
     const slug = sameName.length > 1
       ? baseSlug + "-" + (slugifyWater(item.vizId) || "azonosito")
       : baseSlug;
-    window.location.href = "/vizteruletek/" + slug;
+    window.location.href = "/vizteruletek/" + slug + "?id=" + encodeURIComponent(item.vizId || "");
   });
 
   card.appendChild(button);
