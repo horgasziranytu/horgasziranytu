@@ -1091,6 +1091,60 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   .partner-logos .partner-mht-logo{width:40px;height:40px;max-width:40px;max-height:40px;flex-basis:40px}
 }
 
+/* Kiemelt horgászvizek a főoldalon */
+.featured-waters{
+  margin:18px 0 22px;
+  padding:16px;
+  background:linear-gradient(145deg,#173528,#10251d);
+  border:1px solid #477456;
+  border-radius:16px;
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.featured-waters-heading{margin:0 0 5px;color:#f3f7f3;font-size:clamp(19px,2.4vw,25px);font-weight:800}
+.featured-waters-intro{margin:0 0 14px;color:#b9d1c0;font-size:14px;line-height:1.45}
+.featured-waters-track{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+.featured-water-card{
+  min-width:0;
+  overflow:hidden;
+  background:#1b382a;
+  border:1px solid #477456;
+  border-radius:13px;
+  box-shadow:0 3px 10px rgba(0,0,0,.16);
+}
+.featured-water-image{display:block;width:100%;height:158px;object-fit:cover;background:#254735}
+.featured-water-content{padding:11px 12px 12px}
+.featured-water-name{display:block;color:#f3f7f3;font-size:16px;font-weight:800;line-height:1.3}
+.featured-water-location{display:block;margin-top:4px;color:#b9d1c0;font-size:12px}
+.featured-water-open{
+  display:inline-flex;align-items:center;justify-content:center;
+  margin-top:10px;padding:8px 12px;border:1px solid #659b73;border-radius:8px;
+  color:#fff;background:#286341;font-size:13px;font-weight:700;text-decoration:none;
+}
+.featured-water-open:hover{background:#34764e}
+.featured-water-credit{display:block;margin-top:7px;color:#9eb9a7;font-size:10px;line-height:1.35}
+.featured-water-credit a{color:#b9d8c2;text-decoration:underline}
+.featured-waters-dots{display:none}
+@media(max-width:700px){
+  .featured-waters{margin:14px 0 18px;padding:13px 12px;border-radius:14px}
+  .featured-waters-intro{font-size:13px;margin-bottom:11px}
+  .featured-waters-track{
+    display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;padding:1px 1px 7px;
+  }
+  .featured-waters-track::-webkit-scrollbar{display:none}
+  .featured-water-card{flex:0 0 82%;scroll-snap-align:start}
+  .featured-water-image{height:168px}
+  .featured-water-content{padding:10px 11px 11px}
+  .featured-water-name{font-size:16px}
+  .featured-water-open{min-height:38px}
+  .featured-waters-dots{display:block;margin-top:5px;text-align:center;color:#a8c8b5;font-size:11px}
+}
+
 </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
@@ -1269,6 +1323,41 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     </svg>
   </a>
 </div>
+
+<section id="featuredWaters" class="featured-waters" aria-label="Kiemelt horgászvizek">
+  <h2 class="featured-waters-heading">Fedezd fel a horgászvizeket!</h2>
+  <p class="featured-waters-intro">Néhány különleges hazai horgászhely a 103 nyilvántartott vízterület közül.</p>
+  <div class="featured-waters-track" id="featuredWatersTrack">
+    <article class="featured-water-card">
+      <img class="featured-water-image" src="https://commons.wikimedia.org/wiki/Special:FilePath/Sz%C3%A1lkai_t%C3%B3_2.jpg?width=900" alt="A Szálkai-tó vízfelülete és erdős partja" loading="lazy">
+      <div class="featured-water-content">
+        <strong class="featured-water-name">Szálkai-víztározó</strong>
+        <span class="featured-water-location">Szálka · Tolna vármegye</span>
+        <button class="featured-water-open" type="button" onclick="openFeaturedWater('Szálkai-víztározó')">Adatlap megnyitása →</button>
+        <small class="featured-water-credit">Fotó: Csanády · <a href="https://commons.wikimedia.org/wiki/File:Sz%C3%A1lkai_t%C3%B3_2.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · közkincs</a></small>
+      </div>
+    </article>
+    <article class="featured-water-card">
+      <img class="featured-water-image" src="https://commons.wikimedia.org/wiki/Special:FilePath/Deseda-t%C3%B3.jpg?width=900" alt="A Deseda-tó és a Fekete István Látogatóközpont" loading="lazy">
+      <div class="featured-water-content">
+        <strong class="featured-water-name">Deseda</strong>
+        <span class="featured-water-location">Kaposvár · Somogy vármegye</span>
+        <button class="featured-water-open" type="button" onclick="openFeaturedWater('Deseda')">Adatlap megnyitása →</button>
+        <small class="featured-water-credit">Fotó: CivertanS · <a href="https://commons.wikimedia.org/wiki/File:Deseda-t%C3%B3.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · CC BY-SA 4.0</a></small>
+      </div>
+    </article>
+    <article class="featured-water-card">
+      <img class="featured-water-image" src="https://commons.wikimedia.org/wiki/Special:FilePath/Tisza-t%C3%B3.jpg?width=900" alt="A Tisza-tó látképe" loading="lazy">
+      <div class="featured-water-content">
+        <strong class="featured-water-name">Tisza-tó</strong>
+        <span class="featured-water-location">Több települést érintő vízterület</span>
+        <button class="featured-water-open" type="button" onclick="openFeaturedWater('Tisza-tó')">Adatlap megnyitása →</button>
+        <small class="featured-water-credit">Fotó: Németh Dániel · <a href="https://commons.wikimedia.org/wiki/File:Tisza-t%C3%B3.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · GFDL 1.2</a></small>
+      </div>
+    </article>
+  </div>
+  <div class="featured-waters-dots">Lapozz jobbra vagy balra a további helyszínekért</div>
+</section>
 
 <section id="mobileNewsPage" aria-label="Aktuális horgászati hírek">
   <button class="mobile-news-back" type="button" onclick="closeMobileNewsPage()">← Vissza a főmenühöz</button>
@@ -2864,6 +2953,7 @@ function showPage(page, button) {
   const menu = document.querySelector(".menu");
   const features = document.getElementById("featureButtons");
   const partnerLogos = document.getElementById("partnerLogos");
+  const featuredWaters = document.getElementById("featuredWaters");
   const featurePage = document.getElementById("featurePage");
   const newsPage = document.getElementById("mobileNewsPage");
   const mainPageBack = document.getElementById("mainPageBack");
@@ -2871,6 +2961,7 @@ function showPage(page, button) {
   if (menu) menu.style.display = "none";
   if (features) features.style.display = "none";
   if (partnerLogos) partnerLogos.style.display = "none";
+  if (featuredWaters) featuredWaters.style.display = "none";
   if (featurePage) featurePage.style.display = "none";
   if (newsPage) newsPage.style.display = "none";
   if (mainPageBack) mainPageBack.style.display = "block";
@@ -4595,7 +4686,9 @@ async function openFeaturePage(feature) {
   if (widget) widget.style.display = "none";
   if (menu) menu.style.display = "none";
   const partnerLogos = document.getElementById("partnerLogos");
+  const featuredWaters = document.getElementById("featuredWaters");
   if (partnerLogos) partnerLogos.style.display = "none";
+  if (featuredWaters) featuredWaters.style.display = "none";
 
   const page = document.getElementById("featurePage");
   const title = document.getElementById("featurePageTitle");
@@ -5405,6 +5498,22 @@ async function openFeaturePage(feature) {
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
+async function openFeaturedWater(waterName) {
+  showPage("Vizteruletek", document.querySelector('.menu button[onclick*="Vizteruletek"]'));
+  if (!data.Vizteruletek.length) {
+    await loadWaterData();
+  }
+  const search = document.getElementById("search");
+  if (search) search.value = waterName;
+  filterItems();
+  const firstCard = document.querySelector("#results .item");
+  const detailsButton = firstCard && firstCard.querySelector(".details-button");
+  if (detailsButton) {
+    detailsButton.click();
+    firstCard.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+
 function closeFeaturePage() {
   const page = document.getElementById("featurePage");
   if (page) page.style.display = "none";
@@ -5419,7 +5528,9 @@ function closeFeaturePage() {
   if (features) features.style.display = "";
   if (newsButton) newsButton.style.display = "";
   const partnerLogos = document.getElementById("partnerLogos");
+  const featuredWaters = document.getElementById("featuredWaters");
   if (partnerLogos) partnerLogos.style.display = "";
+  if (featuredWaters) featuredWaters.style.display = "";
   const mainPageBack = document.getElementById("mainPageBack");
   if (mainPageBack) mainPageBack.style.display = "none";
   window.scrollTo({top:0,behavior:"smooth"});
@@ -5437,6 +5548,7 @@ function closeMainContentPage() {
   const features = document.getElementById("featureButtons");
   const newsButton = document.getElementById("mobileNewsButton");
   const partnerLogos = document.getElementById("partnerLogos");
+  const featuredWaters = document.getElementById("featuredWaters");
   if (widget) widget.style.display = "";
   if (menu) menu.style.display = "";
   const globalSearchPanel = document.getElementById("globalSearchPanel");
@@ -5444,6 +5556,7 @@ function closeMainContentPage() {
   if (features) features.style.display = "";
   if (newsButton) newsButton.style.display = "";
   if (partnerLogos) partnerLogos.style.display = "";
+  if (featuredWaters) featuredWaters.style.display = "";
   document.querySelectorAll(".menu button").forEach(item => item.classList.remove("active"));
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -5461,7 +5574,9 @@ function openMobileNewsPage() {
   if (widget) widget.style.display = "none";
   if (menu) menu.style.display = "none";
   const partnerLogos = document.getElementById("partnerLogos");
+  const featuredWaters = document.getElementById("featuredWaters");
   if (partnerLogos) partnerLogos.style.display = "none";
+  if (featuredWaters) featuredWaters.style.display = "none";
   const page = document.getElementById("mobileNewsPage");
   if (page) page.style.display = "block";
   renderMobileFishingNews();
@@ -5482,7 +5597,9 @@ function closeMobileNewsPage() {
   const button = document.getElementById("mobileNewsButton");
   if (button) button.style.display = "";
   const partnerLogos = document.getElementById("partnerLogos");
+  const featuredWaters = document.getElementById("featuredWaters");
   if (partnerLogos) partnerLogos.style.display = "";
+  if (featuredWaters) featuredWaters.style.display = "";
   const mainPageBack = document.getElementById("mainPageBack");
   if (mainPageBack) mainPageBack.style.display = "none";
   window.scrollTo({top:0,behavior:"smooth"});
