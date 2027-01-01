@@ -1375,7 +1375,10 @@ ${relatedHtml}
    bankito:"File:A Bánki-tó felülnézetből.jpg",
    bodrogfolyo:"File:Bodrog.jpg",
    harmaskoros:"File:M44 Harmas-Koros foto.jpg",
-   siocsatorna:"File:Sió csatorna, Széchenyi hídról nézve, 2019 Siófok.jpg"
+   siocsatorna:"File:Sió csatorna, Széchenyi hídról nézve, 2019 Siófok.jpg",
+   maconkaiviztarozo:"File:Maconkai-víztározó.jpg",
+   szelidito:"File:Szelidi-tó a levegőből.jpg",
+   tataioregto:"File:A tatai Öreg-tó.jpg"
   };
   const isRaba=key.includes("raba");
   const isGyorRaba=isRaba&&key.includes("gyor");
