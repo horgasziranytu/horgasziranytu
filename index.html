@@ -4823,7 +4823,7 @@ async function openFeaturePage(feature) {
           contactLine.textContent = "Halőr: " + contact.nev;
           popup.appendChild(contactLine);
           const phoneNumber = String(contact.telefon || "").trim();
-          const dialNumber = phoneNumber.replace(/(?!^)\\+/g, "").replace(/[^\\d+]/g, "");
+          const dialNumber = phoneNumber.replace(/(?!^)\+/g, "").replace(/[^\d+]/g, "");
           if (dialNumber) {
             const phoneLink = document.createElement("a");
             phoneLink.href = "tel:" + dialNumber;
