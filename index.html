@@ -4644,7 +4644,7 @@ async function openFeaturePage(feature) {
         label: "Sólyázóhelyek",
         color: "#168b83",
         items: data.Solyazohelyek.map(item => {
-          const pair = String(item.gps || "").match(/(-?\\d{1,2}(?:[.,]\\d+)?)\\s*[,; ]+\\s*(-?\\d{1,3}(?:[.,]\\d+)?)/);
+          const pair = String(item.gps || "").match(/(-?\d{1,2}(?:[.,]\d+)?)\s*[,; ]+\s*(-?\d{1,3}(?:[.,]\d+)?)/);
           return {
             name: item.nev,
             lat: pair ? parseCoordinate(pair[1]) : NaN,
@@ -4694,12 +4694,13 @@ async function openFeaturePage(feature) {
 
       const validItems = category.items.filter(item => validPoint(item.lat, item.lon));
       validItems.forEach(item => {
-        const marker = L.circleMarker([item.lat, item.lon], {
-          radius: 8,
-          color: category.color,
-          weight: 2,
-          fillColor: category.color,
-          fillOpacity: 0.9
+        const marker = L.marker([item.lat, item.lon], {
+          icon: L.divIcon({
+            className: "",
+            html: '<span style="display:block;width:13px;height:13px;border:2px solid #fff;border-radius:50%;background:' + category.color + ';box-shadow:0 1px 5px #0008;"></span>',
+            iconSize: [17, 17],
+            iconAnchor: [8, 8]
+          })
         });
 
         const popup = document.createElement("div");
@@ -4722,7 +4723,7 @@ async function openFeaturePage(feature) {
         const links = document.createElement("div");
         links.className = "water-map-popup-links";
         (item.links || []).forEach(([label, url]) => {
-          if (!url || !/^https?:\\/\\//i.test(url)) return;
+          if (!url || !/^https?:\/\//i.test(url)) return;
           const link = document.createElement("a");
           link.href = url;
           link.target = "_blank";
