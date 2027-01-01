@@ -863,10 +863,43 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   overflow:hidden;
   background:#1b382a;
 }
-.water-map-popup{min-width:190px;color:#183326;line-height:1.45}
-.water-map-popup p{margin:5px 0}
-.water-map-popup-links{display:flex;flex-direction:column;gap:5px;margin-top:8px}
-.water-map-popup-links a{color:#17643b;font-weight:600;text-decoration:underline}
+/* Horgászvíz-térkép: egységes, sötétzöld és mobilbarát jelölő-adatlapok */
+#featureWaterMap .leaflet-popup-content-wrapper{
+  background:#1b382a;
+  color:#f3f7f3;
+  border:1px solid #659b73;
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,.32);
+}
+#featureWaterMap .leaflet-popup-tip{background:#1b382a;border:1px solid #659b73}
+#featureWaterMap .leaflet-popup-content{
+  margin:13px 15px;
+  min-width:190px;
+  max-width:min(290px,calc(100vw - 90px));
+}
+.water-map-popup{min-width:190px;max-width:290px;color:#f3f7f3;line-height:1.5;overflow-wrap:anywhere}
+.water-map-popup>strong{display:block;margin:0 22px 8px 0;color:#b9e2c5;font-size:15px;line-height:1.35}
+.water-map-popup p{margin:6px 0;color:#e0eee4;font-size:13px}
+.water-map-popup-links{display:flex;flex-direction:column;gap:7px;margin-top:11px;padding-top:9px;border-top:1px solid #477456}
+.water-map-popup-links a{
+  display:block;
+  padding:8px 10px;
+  border:1px solid #659b73;
+  border-radius:8px;
+  background:#286341;
+  color:#fff;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.3;
+  text-decoration:none;
+  text-align:center;
+}
+.water-map-popup-links a:hover{background:#34764e;border-color:#9bd5aa}
+#featureWaterMap .leaflet-popup-close-button{color:#dce9df!important;font-size:20px!important}
+@media(max-width:600px){
+  #featureWaterMap .leaflet-popup-content{margin:11px 13px;min-width:170px;max-width:calc(100vw - 105px)}
+  .water-map-popup{min-width:170px;max-width:calc(100vw - 105px)}
+}
 .feature-status{
   padding:13px;
   margin:12px 0;
