@@ -145,13 +145,19 @@ async function serveWaterPage(request, pathname, siteUrl) {
     return Response.redirect(`${siteUrl}/vizteruletek/`, 301);
   }
 
+  const requestUrl = new URL(request.url);
+  const requestedId = String(requestUrl.searchParams.get("id") || "").trim().toUpperCase();
   const requestedSlug = decodeURIComponent(pathname.slice("/vizteruletek/".length));
-  if (!requestedSlug || requestedSlug.includes("/")) {
+  if ((!requestedId && !requestedSlug) || requestedSlug.includes("/")) {
     return htmlResponse(errorPage("Az adatlap nem található", "A megadott vízterületi cím nem érvényes."), 404);
   }
 
   const waters = await getWaterItems(request, siteUrl);
-  const item = waters.find(water => water.slug === requestedSlug);
+  // Az adatlapot elsődlegesen a stabil vízterület-azonosító alapján keressük.
+  // A slug csak tartalék megoldás régi, közvetlenül megosztott URL-ekhez.
+  const item = requestedId
+    ? waters.find(water => String(water.id || "").trim().toUpperCase() === requestedId)
+    : waters.find(water => water.slug === requestedSlug);
   if (!item) {
     return htmlResponse(errorPage(
       "A vízterület nem található",
