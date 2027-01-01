@@ -878,8 +878,9 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   max-width:min(290px,calc(100vw - 90px));
 }
 .water-map-popup{min-width:190px;max-width:290px;color:#f3f7f3;line-height:1.5;overflow-wrap:anywhere}
+.water-map-popup-category{display:inline-block;margin:0 22px 7px 0;padding:3px 8px;border:1px solid currentColor;border-radius:20px;font-size:11px;font-weight:700;line-height:1.35}
 .water-map-popup>strong{display:block;margin:0 22px 8px 0;color:#b9e2c5;font-size:15px;line-height:1.35}
-.water-map-popup p{margin:6px 0;color:#e0eee4;font-size:13px}
+.water-map-popup p{margin:6px 0;padding-left:9px;border-left:2px solid #477456;color:#e0eee4;font-size:13px}
 .water-map-popup-links{display:flex;flex-direction:column;gap:7px;margin-top:11px;padding-top:9px;border-top:1px solid #477456}
 .water-map-popup-links a{
   display:block;
@@ -4788,14 +4789,23 @@ async function openFeaturePage(feature) {
 
         const popup = document.createElement("div");
         popup.className = "water-map-popup";
+
+        const categoryTag = document.createElement("span");
+        categoryTag.className = "water-map-popup-category";
+        categoryTag.textContent = category.label;
+        categoryTag.style.color = category.color;
+        popup.appendChild(categoryTag);
+
         const name = document.createElement("strong");
         name.textContent = item.name || category.label;
         popup.appendChild(name);
 
         if (item.detail) {
-          const details = document.createElement("p");
-          details.textContent = item.detail;
-          popup.appendChild(details);
+          item.detail.split(" • ").filter(Boolean).forEach(value => {
+            const details = document.createElement("p");
+            details.textContent = value;
+            popup.appendChild(details);
+          });
         }
         if (item.manager) {
           const manager = document.createElement("p");
