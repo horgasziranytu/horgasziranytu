@@ -2093,6 +2093,23 @@ for (let i = 0; i < hourly.time.length; i++) {
   if (hourlyForecast.length >= 12) break;
 }
 
+// A következő 12 órából a legjobb, két egymást követő órás időszakot emeljük ki.
+// Az óránkénti aktivitási értékeket használjuk; a kapási pontszámítás nem változik.
+let bestPeriod = null;
+for (let i = 0; i < hourlyForecast.length - 1; i++) {
+  const average = (hourlyForecast[i].activity + hourlyForecast[i + 1].activity) / 2;
+  if (!bestPeriod || average > bestPeriod.average) {
+    bestPeriod = {
+      startHour: hourlyForecast[i].hour,
+      endHour: (hourlyForecast[i].hour + 2) % 24,
+      average
+    };
+  }
+}
+const bestPeriodLabel = bestPeriod
+  ? String(bestPeriod.startHour).padStart(2, "0") + "–" + String(bestPeriod.endHour).padStart(2, "0")
+  : "—";
+
     
     const timeIndex = hourly.time.indexOf(current.time);
     const pastIndex = Math.max(0, timeIndex - 3);
@@ -2177,7 +2194,7 @@ box.innerHTML = `
       `).join("")}
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;text-align:left;white-space:nowrap;">
-      <span style="font-size:9px;font-weight:bold;">Óránkénti kapási esély</span>
+      <span style="font-size:9px;font-weight:bold;">Legjobb időszak: ${bestPeriodLabel} óra</span>
       <span style="font-size:7px;color:#b8cdbd;">Következő 12 óra becsült aktivitása</span>
     </div>
   </div>
