@@ -1327,36 +1327,8 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 <section id="featuredWaters" class="featured-waters" aria-label="Kiemelt horgászvizek">
   <h2 class="featured-waters-heading">Fedezd fel a hazai horgászvizeket!</h2>
   <p class="featured-waters-intro">Tavak, víztározók és folyók – fedezd fel, hol vár a következő nagy fogás!</p>
-  <div class="featured-waters-track" id="featuredWatersTrack">
-    <article class="featured-water-card">
-      <img class="featured-water-image" src="https://commons.wikimedia.org/wiki/Special:FilePath/Sz%C3%A1lkai_t%C3%B3_2.jpg?width=900" alt="A Szálkai-tó vízfelülete és erdős partja" loading="lazy">
-      <div class="featured-water-content">
-        <strong class="featured-water-name">Szálkai-víztározó</strong>
-        <span class="featured-water-location">Szálka · Tolna vármegye</span>
-        <button class="featured-water-open" type="button" onclick="openFeaturedWater('Szálkai-víztározó')">Adatlap megnyitása →</button>
-        <small class="featured-water-credit">Fotó: Csanády · <a href="https://commons.wikimedia.org/wiki/File:Sz%C3%A1lkai_t%C3%B3_2.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · közkincs</a></small>
-      </div>
-    </article>
-    <article class="featured-water-card">
-      <img class="featured-water-image" src="https://commons.wikimedia.org/wiki/Special:FilePath/Deseda-t%C3%B3.jpg?width=900" alt="A Deseda-tó és a Fekete István Látogatóközpont" loading="lazy">
-      <div class="featured-water-content">
-        <strong class="featured-water-name">Deseda</strong>
-        <span class="featured-water-location">Kaposvár · Somogy vármegye</span>
-        <button class="featured-water-open" type="button" onclick="openFeaturedWater('Deseda')">Adatlap megnyitása →</button>
-        <small class="featured-water-credit">Fotó: CivertanS · <a href="https://commons.wikimedia.org/wiki/File:Deseda-t%C3%B3.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · CC BY-SA 4.0</a></small>
-      </div>
-    </article>
-    <article class="featured-water-card">
-      <img class="featured-water-image" src="https://commons.wikimedia.org/wiki/Special:FilePath/Tisza-t%C3%B3.jpg?width=900" alt="A Tisza-tó látképe" loading="lazy">
-      <div class="featured-water-content">
-        <strong class="featured-water-name">Tisza-tó</strong>
-        <span class="featured-water-location">Több települést érintő vízterület</span>
-        <button class="featured-water-open" type="button" onclick="openFeaturedWater('Tisza-tó')">Adatlap megnyitása →</button>
-        <small class="featured-water-credit">Fotó: Németh Dániel · <a href="https://commons.wikimedia.org/wiki/File:Tisza-t%C3%B3.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons · GFDL 1.2</a></small>
-      </div>
-    </article>
-  </div>
-  <div class="featured-waters-dots">Lapozz jobbra vagy balra a további helyszínekért</div>
+  <div class="featured-waters-track" id="featuredWatersTrack" aria-live="polite"></div>
+  <div class="featured-waters-dots">A kiemelt horgászvizek háromnaponta változnak.</div>
 </section>
 
 <section id="mobileNewsPage" aria-label="Aktuális horgászati hírek">
@@ -5949,6 +5921,106 @@ setInterval(loadFishingNews, 60 * 60 * 1000);
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   updateButtonVisibility();
+})();
+</script>
+
+
+<script>
+(function () {
+  const featuredWaterPhotos = [
+    { match: "szalkai", file: "Szálkai tó 2.jpg", author: "Csanády", license: "közkincs", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { match: "deseda", file: "Deseda-tó.jpg", author: "CivertanS", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "tiszato", file: "Tisza-tó.jpg", author: "Németh Dániel", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "balaton", file: "Balaton Hungary 2005 028.jpg", author: "Norbert Aepli", license: "CC BY 2.5", licenseUrl: "https://creativecommons.org/licenses/by/2.5/" },
+    { match: "velenceito", file: "Lake Velence 001.JPG", author: "Dindli Ákos", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    { match: "lazberci", file: "Lázbérci víztározó.JPG", author: "Hollófernyiges", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "maconka", file: "Maconkai-víztározó.jpg", author: "Gg. Any", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "fehervarcsurgo", file: "Fehérvárcsurgó, Erdei-tó a magasból.jpg", author: "Civertan", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "bankito", file: "A Bánki-tó felülnézetből.jpg", author: "Jazzfesztivál", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "szelidito", file: "Szelidi-tó a levegőből.jpg", author: "Civertan", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "naplasto", file: "Budapest, Naplás-tó.jpg", author: "Christo", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "orfu", file: "Orfű légifotó.jpg", author: "Civertan", license: "GFDL 1.2", licenseUrl: "https://www.gnu.org/licenses/old-licenses/fdl-1.2.html" },
+    { match: "palotas", file: "Palotás légi fotó2.jpg", author: "CivertanS", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { match: "gersekarat", file: "Sárvíz Lake, aerial, Gersekarát.jpg", author: "Civertan", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/" },
+    { match: "vaskeresztes", file: "Vaskeresztes, horgásztó légi felvételen.jpg", author: "Civertan", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" }
+  ];
+
+  function normalizeFeaturedWater(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  function escapeFeaturedHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+  }
+
+  async function renderFeaturedWaters() {
+    const track = document.getElementById("featuredWatersTrack");
+    if (!track) return;
+
+    try {
+      if (!data.Vizteruletek.length) await loadWaterData();
+
+      const available = featuredWaterPhotos.map(photo => {
+        const exact = data.Vizteruletek.find(water =>
+          normalizeFeaturedWater(water.nev) === photo.match
+        );
+        const partial = exact || data.Vizteruletek.find(water =>
+          normalizeFeaturedWater(water.nev).includes(photo.match)
+        );
+        return partial ? { photo, water: partial } : null;
+      }).filter(Boolean);
+
+      if (available.length < 3) {
+        track.innerHTML = "";
+        console.warn("Nem áll rendelkezésre legalább három ellenőrzött kiemelt horgászvíz.");
+        return;
+      }
+
+      const threeDays = 3 * 24 * 60 * 60 * 1000;
+      const rotation = Math.floor(Date.now() / threeDays);
+      const startIndex = (rotation * 3) % available.length;
+      const selected = Array.from({ length: 3 }, (_, index) =>
+        available[(startIndex + index) % available.length]
+      );
+
+      track.innerHTML = selected.map(({ photo, water }) => {
+        const filePage = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(photo.file).replace(/%20/g, "_");
+        const imageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(photo.file) + "?width=900";
+        const name = escapeFeaturedHtml(water.nev);
+        const county = escapeFeaturedHtml(water.megye || "Magyarország");
+        const searchName = escapeFeaturedHtml(water.nev);
+        const alt = escapeFeaturedHtml("A " + water.nev + " látképe");
+        return `
+          <article class="featured-water-card">
+            <img class="featured-water-image" src="${imageUrl}" alt="${alt}" loading="lazy">
+            <div class="featured-water-content">
+              <strong class="featured-water-name">${name}</strong>
+              <span class="featured-water-location">${county}</span>
+              <button class="featured-water-open" type="button" data-water-name="${searchName}">Adatlap megnyitása →</button>
+              <small class="featured-water-credit">Fotó: ${escapeFeaturedHtml(photo.author)} · <a href="${filePage}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> · <a href="${photo.licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeFeaturedHtml(photo.license)}</a></small>
+            </div>
+          </article>`;
+      }).join("");
+
+      track.querySelectorAll(".featured-water-open").forEach(button => {
+        button.addEventListener("click", () => openFeaturedWater(button.dataset.waterName));
+      });
+    } catch (error) {
+      console.error("A kiemelt horgászvizek betöltése sikertelen:", error);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderFeaturedWaters, { once: true });
+  } else {
+    renderFeaturedWaters();
+  }
 })();
 </script>
 
