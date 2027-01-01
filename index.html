@@ -4706,7 +4706,7 @@ async function openFeaturePage(feature) {
             name: item.nev,
             lat: pair ? parseCoordinate(pair[1]) : NaN,
             lon: pair ? parseCoordinate(pair[2]) : NaN,
-            detail: [item.telepules, item.cim, item.dijazas].filter(Boolean).join(" • ")
+            detail: [item.cim, item.dijazas].filter(Boolean).join(" • ")
           };
         })
       },
@@ -4718,7 +4718,7 @@ async function openFeaturePage(feature) {
           name: item.nev,
           lat: parseCoordinate(item.szelesseg),
           lon: parseCoordinate(item.hosszusag),
-          detail: [item.varos, item.cim, item.telefon].filter(Boolean).join(" • "),
+          detail: [item.cim, item.telefon].filter(Boolean).join(" • "),
           links: item.weboldal ? [["Weboldal", item.weboldal]] : []
         }))
       },
