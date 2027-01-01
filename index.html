@@ -221,6 +221,21 @@ main{max-width:700px;margin:auto;padding:6px 18px 18px}
   font-weight:bold;
 }
 
+.global-search-panel{margin:0 0 12px;padding:8px 10px;background:#1b382a;border:1px solid #477456;border-radius:12px}
+.global-search-panel label{display:block;margin:0 0 5px;color:#c3d8c9;font-size:11px;font-weight:bold}
+.global-search-input-wrap{display:flex;align-items:center;gap:8px;padding:0 10px;background:#10251d;border:1px solid #659b73;border-radius:9px}
+.global-search-input-wrap>span{color:#a8d5b5;font-size:22px;line-height:1}
+.global-search-input-wrap input{min-width:0;margin:0;padding:9px 0;background:transparent;color:#fff;border:0;outline:none;font-size:14px}
+.global-search-input-wrap input::placeholder{color:#a8c8b5}
+.global-search-results{display:grid;gap:6px;margin-top:7px}
+.global-search-results:empty{display:none}
+.global-search-result{width:100%;padding:9px 10px;text-align:left;background:#254735;color:#f3f7f3;border:1px solid #477456;border-radius:8px;cursor:pointer}
+.global-search-result strong{display:block;font-size:13px}
+.global-search-result small{display:block;margin-top:3px;color:#c3d8c9;font-size:11px;line-height:1.35}
+.global-search-empty{margin:3px 1px;color:#c3d8c9;font-size:12px}
+@media(min-width:701px){.global-search-panel{padding:10px 12px}.global-search-input-wrap input{font-size:15px}}
+
+
 .menu-widget .widget-value{
   color:#b9e2c5;
   font-size:13px;
@@ -1129,6 +1144,15 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <div class="widget-value" id="fishingIndex">Adatok betöltése...</div>
   <span id="moonPhaseIcon" class="moon-phase-icon" title="Aktuális holdállás" aria-label="Aktuális holdállás">🌕</span>
 </div>
+
+<section id="globalSearchPanel" class="global-search-panel" aria-label="Központi kereső">
+  <label for="globalSearchInput">Keresés a HorgászIránytű adatbázisában</label>
+  <div class="global-search-input-wrap">
+    <span aria-hidden="true">⌕</span>
+    <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Vízterület, halőr, bolt, szállás..." oninput="runGlobalSearch()">
+  </div>
+  <div id="globalSearchResults" class="global-search-results" aria-live="polite"></div>
+</section>
 
 <div class="menu">
   <button onclick="showPage('Vizteruletek',this)"><span>🌊</span>Vízterületek</button>
@@ -2220,8 +2244,10 @@ box.innerHTML = `
   const menu = document.querySelector(".menu");
   const featureButtons = document.getElementById("featureButtons");
   const newsButton = document.getElementById("mobileNewsButton");
+  const globalSearchPanel = document.getElementById("globalSearchPanel");
 
   if (panel) {
+    if (globalSearchPanel) globalSearchPanel.style.display = "";
     panel.remove();
     if (menu) menu.style.display = "";
     if (featureButtons) featureButtons.style.display = "";
@@ -2237,6 +2263,7 @@ box.innerHTML = `
 
   if (menu) menu.insertAdjacentElement("beforebegin", panel);
   if (menu) menu.style.display = "none";
+  if (globalSearchPanel) globalSearchPanel.style.display = "none";
   if (featureButtons) featureButtons.style.display = "none";
   if (newsButton) newsButton.style.display = "none";
 
@@ -2723,8 +2750,59 @@ window.toggleShopMenu = function(button) {
     button.textContent = "Horgászboltok és csaliautomaták ▼";
   }
 };
+function runGlobalSearch() {
+  const input = document.getElementById("globalSearchInput");
+  const results = document.getElementById("globalSearchResults");
+  if (!input || !results) return;
+  const query = input.value.trim().toLocaleLowerCase("hu");
+  results.replaceChildren();
+  if (query.length < 2) return;
+
+  const sources = [
+    {key:"Vizteruletek",page:"Vizteruletek",label:"Vízterület",title:item=>item.nev,detail:item=>[item.tipus,item.megye,item.kezelo].filter(Boolean).join(" • ")},
+    {key:"Meretkorlatozasok",page:"Meretkorlatozasok",label:"Halfaj és méretkorlátozás",title:item=>item.nev,detail:item=>[item.legkisebbMeret&&("Minimum: "+item.legkisebbMeret+" cm"),item.napiDbLimit&&("Napi limit: "+item.napiDbLimit)].filter(Boolean).join(" • ")},
+    {key:"Solyazohelyek",page:"Solyazohelyek",label:"Sólyázóhely",title:item=>item.nev,detail:item=>[item.vizterulet,item.telepules,item.cim].filter(Boolean).join(" • ")},
+    {key:"Horgaszboltok",page:"Horgaszboltok",label:"Horgászbolt",title:item=>item.nev,detail:item=>[item.varos,item.cim,item.telefon].filter(Boolean).join(" • ")},
+    {key:"Csaliautomatak",page:"Csaliautomatak",label:"Csal iautomata",title:item=>item.nev,detail:item=>[item.telepules,item.cim].filter(Boolean).join(" • ")},
+    {key:"Horgaszszallasok",page:"Horgaszszallasok",label:"Horgászszállás",title:item=>item.nev,detail:item=>[item.telepules,item.kozeliViz,item.megye].filter(Boolean).join(" • ")}
+  ];
+  const found=[];
+  sources.forEach(source=>{
+    (data[source.key]||[]).forEach(item=>{
+      const haystack=Object.values(item).join(" ").toLocaleLowerCase("hu");
+      if(haystack.includes(query)) found.push({page:source.page,label:source.label,title:source.title(item)||source.label,detail:source.detail(item),term:source.title(item)||query});
+    });
+  });
+  (data.Halorok||[]).forEach(item=>{
+    const haystack=Object.values(item).join(" ").toLocaleLowerCase("hu");
+    if(!haystack.includes(query)) return;
+    const water=(data.Vizteruletek||[]).find(w=>String(w.vizId||"").toUpperCase()===String(item.vizId||"").toUpperCase());
+    found.push({page:"Vizteruletek",label:"Halőr",title:item.nev,detail:[water&&water.nev,item.telefon].filter(Boolean).join(" • "),term:water&&water.nev||item.nev});
+  });
+
+  const unique=new Map();
+  found.forEach(item=>{const key=item.label+"|"+item.title;if(!unique.has(key))unique.set(key,item);});
+  const list=[...unique.values()].slice(0,12);
+  if(!list.length){
+    const empty=document.createElement("p");empty.className="global-search-empty";empty.textContent="Nincs találat. Próbálj másik keresőkifejezést.";results.appendChild(empty);return;
+  }
+  list.forEach(item=>{
+    const button=document.createElement("button");button.type="button";button.className="global-search-result";
+    const title=document.createElement("strong");title.textContent=item.title+" · "+item.label;button.appendChild(title);
+    if(item.detail){const detail=document.createElement("small");detail.textContent=item.detail;button.appendChild(detail);}
+    button.addEventListener("click",()=>{
+      const search=document.getElementById("search");
+      showPage(item.page,null);
+      if(search){search.value=item.term;filterItems();}
+    });
+    results.appendChild(button);
+  });
+}
+
 function showPage(page, button) {
   current = page;
+  const globalSearchPanel = document.getElementById("globalSearchPanel");
+  if (globalSearchPanel) globalSearchPanel.style.display = "none";
   const widget = document.querySelector(".menu-widget");
   const menu = document.querySelector(".menu");
   const features = document.getElementById("featureButtons");
@@ -4455,11 +4533,15 @@ async function openFeaturePage(feature) {
 
   const widget = document.querySelector(".menu-widget");
   const menu = document.querySelector(".menu");
+  const globalSearchPanel = document.getElementById("globalSearchPanel");
+  if (globalSearchPanel) globalSearchPanel.style.display = "none";
   if (widget) widget.style.display = "none";
   if (menu) menu.style.display = "none";
   const partnerLogos = document.getElementById("partnerLogos");
   if (partnerLogos) partnerLogos.style.display = "none";
 
+  const globalSearchPanel = document.getElementById("globalSearchPanel");
+  if (globalSearchPanel) globalSearchPanel.style.display = "none";
   const page = document.getElementById("featurePage");
   const title = document.getElementById("featurePageTitle");
   const content = document.getElementById("featurePageContent");
@@ -5043,6 +5125,8 @@ function closeFeaturePage() {
   const newsButton = document.getElementById("mobileNewsButton");
   if (widget) widget.style.display = "";
   if (menu) menu.style.display = "";
+  const globalSearchPanel = document.getElementById("globalSearchPanel");
+  if (globalSearchPanel) globalSearchPanel.style.display = "";
   if (features) features.style.display = "";
   if (newsButton) newsButton.style.display = "";
   const partnerLogos = document.getElementById("partnerLogos");
@@ -5066,6 +5150,8 @@ function closeMainContentPage() {
   const partnerLogos = document.getElementById("partnerLogos");
   if (widget) widget.style.display = "";
   if (menu) menu.style.display = "";
+  const globalSearchPanel = document.getElementById("globalSearchPanel");
+  if (globalSearchPanel) globalSearchPanel.style.display = "";
   if (features) features.style.display = "";
   if (newsButton) newsButton.style.display = "";
   if (partnerLogos) partnerLogos.style.display = "";
@@ -5100,6 +5186,8 @@ function closeMobileNewsPage() {
   const menu = document.querySelector(".menu");
   if (widget) widget.style.display = "";
   if (menu) menu.style.display = "";
+  const globalSearchPanel = document.getElementById("globalSearchPanel");
+  if (globalSearchPanel) globalSearchPanel.style.display = "";
   const featureButtons = document.getElementById("featureButtons");
   if (featureButtons) featureButtons.style.display = "";
   const button = document.getElementById("mobileNewsButton");
