@@ -1366,32 +1366,42 @@ ${relatedHtml}
   const container=document.getElementById("waterPagePhoto");
   if(!container)return;
   const waterName=${JSON.stringify(item.name)};
-  const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const key=normalize(waterName);
+  const verifiedFiles={
+   balaton:"File:Lake Balaton (32911549411).jpg",
+   tiszato:"File:Tisza-tó (2).JPG",
+   desedato:"File:Deseda-tó.jpg",
+   bankito:"File:A Bánki-tó felülnézetből.jpg",
+   bodrogfolyo:"File:Bodrog.jpg",
+   harmaskoros:"File:M44 Harmas-Koros foto.jpg",
+   siocsatorna:"File:Sió csatorna, Széchenyi hídról nézve, 2019 Siófok.jpg"
+  };
+  const file=verifiedFiles[key] || (key.includes("ipoly")&&key.includes("szobi")?"File:Ipoy River from Szob railway bridge.JPG":null);
+  if(!file){
+   container.innerHTML="";
+   const note=document.createElement("p");note.className="water-page-photo-status";
+   note.textContent="Ehhez a vízterülethez még nem találtunk egyértelműen azonosítható, ellenőrizhető fotót.";
+   container.appendChild(note);return;
+  }
   try{
-   const query='"'+waterName+'" Hungary';
-   const apiUrl="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)+"&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1200&format=json&origin=*";
-   const response=await fetch(apiUrl);if(!response.ok)throw Error("Wikimedia Commons keresési hiba");
-   const result=await response.json(),pages=Object.values(result.query&&result.query.pages||{});
-   const normalizedName=normalize(waterName);
-   const significantWords=waterName.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").split(/[^a-z0-9]+/).filter(word=>word.length>=5);
-   const match=pages.find(page=>{
-    const info=page.imageinfo&&page.imageinfo[0];if(!info)return false;
-    const metadata=info.extmetadata||{};
-    const searchable=normalize([page.title,metadata.ImageDescription&&metadata.ImageDescription.value,metadata.ObjectName&&metadata.ObjectName.value].join(" "));
-    return searchable.includes(normalizedName)||(significantWords.length>0&&significantWords.every(word=>searchable.includes(word)));
-   });
-   if(!match)throw Error("Nem található egyértelműen azonosítható fotó");
-   const info=match.imageinfo[0],metadata=info.extmetadata||{};
+   const apiUrl="https://commons.wikimedia.org/w/api.php?action=query&titles="+encodeURIComponent(file)+"&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1200&format=json&origin=*";
+   const response=await fetch(apiUrl);if(!response.ok)throw Error("Wikimedia Commons képbetöltési hiba");
+   const result=await response.json();
+   const page=Object.values(result.query&&result.query.pages||{})[0];
+   const info=page&&page.imageinfo&&page.imageinfo[0];
+   if(!info)throw Error("A kiválasztott Commons-fájl nem érhető el");
+   const metadata=info.extmetadata||{};
    const image=document.createElement("img");image.className="water-page-photo";image.src=info.thumburl||info.url;image.alt="A "+waterName+" horgászvíz fotója";image.loading="lazy";
    image.onerror=()=>{container.innerHTML="";const note=document.createElement("p");note.className="water-page-photo-status";note.textContent="Ehhez a vízterülethez jelenleg nem érhető el ellenőrizhető fotó.";container.appendChild(note);};
    const credit=document.createElement("small");credit.className="water-page-photo-credit";
    const author=metadata.Artist&&metadata.Artist.value?metadata.Artist.value.replace(/<[^>]*>/g,"").trim():"Wikimedia Commons-közreműködő";
    credit.appendChild(document.createTextNode("Fotó: "+author+" · "));
-   const source=document.createElement("a");source.href=info.descriptionurl||"https://commons.wikimedia.org/wiki/"+encodeURIComponent(match.title).replace(/%20/g,"_");source.target="_blank";source.rel="noopener noreferrer";source.textContent="Wikimedia Commons";credit.appendChild(source);
+   const source=document.createElement("a");source.href=info.descriptionurl||"https://commons.wikimedia.org/wiki/"+encodeURIComponent(file.replace(/ /g,"_"));source.target="_blank";source.rel="noopener noreferrer";source.textContent="Wikimedia Commons";credit.appendChild(source);
    const license=metadata.LicenseShortName&&metadata.LicenseShortName.value?metadata.LicenseShortName.value:"";
    if(license){credit.appendChild(document.createTextNode(" · "));const licenseLink=document.createElement("a");licenseLink.href=metadata.LicenseUrl&&metadata.LicenseUrl.value?metadata.LicenseUrl.value:source.href;licenseLink.target="_blank";licenseLink.rel="noopener noreferrer";licenseLink.textContent=license;credit.appendChild(licenseLink);}
    container.innerHTML="";container.appendChild(image);container.appendChild(credit);
-  }catch(error){console.warn("A vízterület adatlapfotója nem tölthető be:",waterName,error);container.innerHTML="";const note=document.createElement("p");note.className="water-page-photo-status";note.textContent="Ehhez a vízterülethez még nem találtunk egyértelműen azonosítható, ellenőrizhető fotót.";container.appendChild(note);}
+  }catch(error){console.warn("A vízterület adatlapfotója nem tölthető be:",waterName,error);container.innerHTML="";const note=document.createElement("p");note.className="water-page-photo-status";note.textContent="Ehhez a vízterülethez jelenleg nem érhető el ellenőrizhető fotó.";container.appendChild(note);}
  }
  loadWaterPagePhoto();
  if(!connection){
