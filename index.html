@@ -1128,7 +1128,14 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 .featured-water-credit{display:block;margin-top:7px;color:#9eb9a7;font-size:10px;line-height:1.35}
 .featured-water-credit a{color:#b9d8c2;text-decoration:underline}
 .featured-waters-dots{display:none}
+.featured-waters-all-wrap{display:flex;justify-content:center;margin-top:15px}
+.featured-waters-all{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 20px;border:1px solid #659b73;border-radius:9px;color:#fff;background:#286341;font-size:14px;font-weight:700;cursor:pointer;transition:background .18s ease}
+.featured-waters-all:hover{background:#34764e}
+.featured-waters-all:focus-visible{outline:2px solid #b9d8c2;outline-offset:3px}
 @media(max-width:700px){
+  .featured-waters-all-wrap{margin-top:12px}
+  .featured-waters-all{width:100%;min-height:44px;padding:11px 14px;font-size:14px}
+
   .featured-waters{margin:14px 0 18px;padding:13px 12px;border-radius:14px}
   .featured-waters-intro{font-size:13px;margin-bottom:11px}
   .featured-waters-track{
@@ -1329,6 +1336,9 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   <p class="featured-waters-intro">Tavak, víztározók és folyók – fedezd fel, hol vár a következő nagy fogás!</p>
   <div class="featured-waters-track" id="featuredWatersTrack" aria-live="polite"></div>
   <div class="featured-waters-dots">A kiemelt horgászvizek háromnaponta változnak.</div>
+  <div class="featured-waters-all-wrap">
+    <button class="featured-waters-all" type="button" onclick="showPage('Vizteruletek', null)">Összes horgászvíz megtekintése</button>
+  </div>
 </section>
 
 <section id="mobileNewsPage" aria-label="Aktuális horgászati hírek">
