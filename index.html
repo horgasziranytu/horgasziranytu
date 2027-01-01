@@ -2134,7 +2134,7 @@ box.innerHTML = `
       </div>
       <div style="min-width:0;">
         <div style="font-size:10px;font-weight:bold;line-height:1.15;color:#d9f0df;">${labels[score]}</div>
-        <div style="font-size:8px;color:#c3d8c9;margin-top:2px;line-height:1.15;">${trend}</div>
+        
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-items:center;">
@@ -2145,6 +2145,7 @@ box.innerHTML = `
       <div style="min-width:0;text-align:center;">
         <div style="font-size:12px;line-height:1.1;font-weight:bold;">${Math.round(pressureNow)}</div>
         <div style="font-size:7px;color:#c3d8c9;">Légnyomás</div>
+        <div style="font-size:7px;color:#c3d8c9;margin-top:2px;line-height:1.1;">${trend}</div>
       </div>
       <div style="min-width:0;text-align:center;">
         <div style="font-size:14px;line-height:1.1;font-weight:bold;">${Math.round(wind)}</div>
@@ -2153,7 +2154,6 @@ box.innerHTML = `
     </div>
   </div>
   <div style="margin-top:5px;width:100%;">
-    <div style="font-size:9px;font-weight:bold;text-align:left;margin-bottom:2px;">Óránkénti kapási esély</div>
     <div style="display:flex;align-items:flex-end;gap:3px;height:30px;width:100%;">
       ${hourlyForecast.slice(0,12).map(item => `
         <div style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;">
@@ -2162,6 +2162,7 @@ box.innerHTML = `
         </div>
       `).join("")}
     </div>
+    <div style="font-size:9px;font-weight:bold;text-align:left;margin-top:3px;">Óránkénti kapási esély</div>
     <div style="font-size:7px;color:#b8cdbd;text-align:left;margin-top:1px;">Következő 12 óra becsült aktivitása</div>
   </div>
 `;;;
