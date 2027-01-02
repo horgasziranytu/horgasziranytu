@@ -1518,7 +1518,7 @@ const STOCKING_NEWS_SOURCES = [
   ["Mátravidéki Erőmű Horgász Egyesület","https://www.mehe.hu/hirek/"],
   ["KEMHESZ","https://kemhesz.hu/"],
   ["Zala Vármegyei Horgászszövetség","https://zalaihorgasz.hu/"],
-  ["HOFESZ","https://www.hofesz.hu/hirek"],
+  ["HOFESZ","https://www.hofesztabor.hu/haltelepitesek"],
   ["HEBMESZ","https://hebmesz.hu/"],
   ["Bács-HOSZ","https://www.bacs-hosz.hu/"],
   ["HECSMSZ","https://www.horgaszcsmszov.hu/"],
@@ -1697,7 +1697,7 @@ function cleanStockingText(value) {
 function cleanStockingExcerpt(value) {
   return cleanStockingText(value)
     .replace(/^(?:(?:Kezd[oő]lap|F[oő]oldal|H[ií]rek|Telep[ií]t[eé]sek|Tudnival[oó]k|Megk[oö]zel[ií]t[eé]s|Horg[aá]szrend|V[ií]zkezel[eé]s|Gal[eé]ria|Rekordok|Versenyek)\s*){1,12}/i,"")
-    .replace(/\s*(?:K[oö]vessen minket Facebookon|Legfrissebb h[ií]rek|Kapcsol[oó]d[oó] cikkek|Kor[aá]bbi bejegyz[eé]sek|K[oö]vetkez[oő] bejegyz[eé]s|Adatkezel[eé]si t[aá]j[eé]koztat[oó]|Impresszum)[\s\S]*$/i,"")
+    .replace(/\s*(?:Facebook\s*,?\s*Twitter\s*,?\s*Pinterest\s*,?\s*WhatsApp|Megoszt[aá]s|Share|K[oö]vessen minket Facebookon|Legfrissebb h[ií]rek|Kapcsol[oó]d[oó] cikkek|Kor[aá]bbi bejegyz[eé]sek|K[oö]vetkez[oő] bejegyz[eé]s|Adatkezel[eé]si t[aá]j[eé]koztat[oó]|Impresszum)[\s\S]*$/i,"")
     .replace(/\s+/g," ")
     .trim();
 }
@@ -1792,10 +1792,11 @@ function parseStockingHtmlPage(html,pageUrl,sourceName) {
     const start=heading.index+heading[0].length;
     const end=i+1<headings.length?headings[i+1].index:source.length;
     const block=source.slice(start,Math.min(end,start+12000));
-    const title=strip(heading[2]);
-    if(!title||title.length>180 || /^(?:h[ií]rek|kezd[oő]lap|f[oő]oldal|telep[ií]t[eé]sek|legfrissebb h[ií]rek|kapcsolat)$/i.test(title)) continue;
+    const rawTitle=strip(heading[2]);
+    const hofeszListing=sourceName==="HOFESZ" && /hofesztabor\.hu\/haltelepitesek/i.test(pageUrl);
+    const title=hofeszListing ? "Haltelepítés – "+rawTitle : rawTitle;
+    if(!rawTitle||rawTitle.length>180 || /^(?:h[ií]rek|kezd[oő]lap|f[oő]oldal|telep[ií]t[eé]sek|legfrissebb h[ií]rek|kapcsolat)$/i.test(rawTitle)) continue;
     const blockText=strip(block);
-    const combined=title+" "+blockText;
     if(!isActualStockingNews(title,blockText)) continue;
     const date=parseDate(blockText)||parseDate(heading[0]);
     if(!date||date.slice(0,10)<STOCKING_NEWS_MIN_DATE) continue;
@@ -1810,7 +1811,7 @@ function parseStockingHtmlPage(html,pageUrl,sourceName) {
     const key=articleUrl.split("?")[0]+"|"+title.toLocaleLowerCase("hu");
     if(seen.has(key)) continue;
     seen.add(key);
-    const excerpt=formatStockingExcerpt(blockText,420);
+    const excerpt=formatStockingExcerpt(hofeszListing ? "Haltelepítési adat: "+blockText : blockText,420);
     if(!excerpt) continue;
     results.push({title,url:articleUrl,pubDate:date,source:sourceName,excerpt});
   }
