@@ -1746,6 +1746,11 @@ function discoverStockingFeed(html, pageUrl) {
   return "";
 }
 
+function isGenericStockingImageUrl(value) {
+  const url=String(value||"").toLowerCase();
+  return /(?:^|[\/_-])(?:logo|logotype|favicon|placeholder|no[-_]?image|default[-_]?image|avatar|site[-_]?icon)(?:[\/_-]|\.|$)/i.test(url);
+}
+
 function safeStockingImageUrl(value,baseUrl="") {
   const raw=decodeNewsEntities(String(value||"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").trim());
   if(!raw || /^(?:data:|blob:|javascript:)/i.test(raw)) return "";
@@ -2043,7 +2048,7 @@ async function collectStockingNews(env) {
   [...previous,...found].forEach(item=>{
     const excerpt=String(item&&item.excerpt||"").trim();
     // Az üres, feltűnően rövid vagy 420 karakternél elvágott kivonatot is újrapróbáljuk.
-    if(item&&item.url&&(!excerpt||excerpt.length<180||excerpt.endsWith("…")||!item.image)) retryCandidates.set(item.url,item);
+    if(item&&item.url&&(!excerpt||excerpt.length<180||excerpt.endsWith("…")||!item.image||isGenericStockingImageUrl(item.image))) retryCandidates.set(item.url,item);
   });
   for(const item of [...retryCandidates.values()].slice(0,50)) {
     try {
@@ -2056,7 +2061,7 @@ async function collectStockingNews(env) {
         const improved=extractStockingArticleExcerpt(articleHtml);
         if(improved && improved.length>String(item.excerpt||"").length) item.excerpt=improved;
         const imageDetails=extractStockingImageDetails(articleHtml,articleResponse.url||item.url);
-        if(imageDetails && !item.image) {item.image=imageDetails.url;item.imageCredit=imageDetails.credit;}
+        if(imageDetails && (!item.image || isGenericStockingImageUrl(item.image))) {item.image=imageDetails.url;item.imageCredit=imageDetails.credit;}
       }
     } catch(error) {
       console.warn("Haltelepítési cikk kivonat nem tölthető be:",item.url,error);
@@ -2070,7 +2075,7 @@ async function collectStockingNews(env) {
     if(retried) item={
       ...item,
       ...(String(retried.excerpt||"").length>String(item.excerpt||"").length?{excerpt:retried.excerpt}:{}),
-      ...(retried.image&&!item.image?{image:retried.image,imageCredit:retried.imageCredit||""}:{})
+      ...(retried.image&&(!item.image||isGenericStockingImageUrl(item.image))?{image:retried.image,imageCredit:retried.imageCredit||""}:{})
     };
     if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
     const key=item.url.split("?")[0],current=unique.get(key);
