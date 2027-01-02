@@ -1801,11 +1801,36 @@ function extractStockingImageDetails(markup,baseUrl) {
     }
   }
   if(!candidate) {
-    const img=source.match(/<img\b([^>]*)>/i);
-    if(img) {
-      const attrs={};
-      for(const attr of img[1].matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
-      candidate=attrs.src||attrs["data-src"]||attrs["data-lazy-src"]||String(attrs.srcset||"").split(",")[0].trim().split(/\s+/)[0];
+    // A cikkoldalak gyakran lusta betöltésű képet használnak: a src lehet
+    // helykitöltő, miközben a valódi kép a data-* vagy srcset attribútumban van.
+    const articleMarkup=(source.match(/<article\b[^>]*>[\s\S]*?<\/article>/i)||source.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)||[])[0]||source;
+    const imageSources=[articleMarkup,source];
+    const pickSrcset=value=>{
+      const choices=String(value||"").split(",").map(part=>{
+        const bits=part.trim().split(/\s+/);
+        const widthMatch=(bits[1]||"").match(/^(\d+)w$/);
+        const densityMatch=(bits[1]||"").match(/^([\d.]+)x$/);
+        return {url:bits[0]||"",rank:widthMatch?Number(widthMatch[1]):densityMatch?Number(densityMatch[1])*1000:0};
+      }).filter(item=>item.url).sort((a,b)=>b.rank-a.rank);
+      return choices[0]?.url||"";
+    };
+    for(const markup of imageSources) {
+      for(const match of markup.matchAll(/<img\b([^>]*)>/gi)) {
+        const attrs={};
+        for(const attr of match[1].matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+        const choices=[
+          attrs["data-orig-file"],attrs["data-large-file"],attrs["data-lazy-src"],
+          attrs["data-src"],attrs["data-original"],attrs["data-flickity-lazyload"],
+          pickSrcset(attrs["data-lazy-srcset"]),pickSrcset(attrs["data-srcset"]),
+          pickSrcset(attrs.srcset),attrs.src
+        ];
+        for(const value of choices) {
+          const imageUrl=safeStockingImageUrl(value,baseUrl);
+          if(imageUrl&&!isGenericStockingImageUrl(imageUrl)) {candidate=imageUrl;break;}
+        }
+        if(candidate) break;
+      }
+      if(candidate) break;
     }
   }
   const url=safeStockingImageUrl(candidate,baseUrl);
