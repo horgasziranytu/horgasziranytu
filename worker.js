@@ -1754,6 +1754,61 @@ function extractStockingArticleExcerpt(html) {
   return value.length>35?formatStockingExcerpt(value,420):"";
 }
 
+const HTML_STOCKING_SOURCE_NAMES = new Set([
+  "HOFESZ",
+  "Kutasi Sporthorgász Egyesület",
+  "Pécsi Horgász Egyesület",
+  "Balatoni Halgazdálkodási Nonprofit Zrt."
+]);
+
+function parseStockingHtmlPage(html,pageUrl,sourceName) {
+  const source=String(html||"");
+  const headingPattern=/<h([1-4])\\b[^>]*>([\\s\\S]*?)<\\/h\\1>/gi;
+  const headings=[...source.matchAll(headingPattern)];
+  const results=[];
+  const seen=new Set();
+  const strip=value=>cleanStockingText(String(value||"")
+    .replace(/<(script|style|nav|header|footer|form|svg)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi," ")
+    .replace(/<[^>]*>/g," "));
+  const parseDate=value=>{
+    const text=String(value||"");
+    let match=text.match(/(20\\d{2})[.\\-/]\\s*(\\d{1,2})[.\\-/]\\s*(\\d{1,2})/);
+    if(match) return new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]))).toISOString();
+    const months={"január":1,"február":2,"március":3,"április":4,"május":5,"június":6,"július":7,"augusztus":8,"szeptember":9,"október":10,"november":11,"december":12};
+    match=text.toLocaleLowerCase("hu").match(/(20\\d{2})\\s*([a-záéíóöőúüű]+)\\s*(\\d{1,2})/i);
+    if(match&&months[match[2]]) return new Date(Date.UTC(Number(match[1]),months[match[2]]-1,Number(match[3]))).toISOString();
+    return null;
+  };
+  for(let i=0;i<headings.length;i++) {
+    const heading=headings[i];
+    const start=heading.index+heading[0].length;
+    const end=i+1<headings.length?headings[i+1].index:source.length;
+    const block=source.slice(start,Math.min(end,start+12000));
+    const title=strip(heading[2]);
+    if(!title||title.length>180) continue;
+    const blockText=strip(block);
+    const combined=title+" "+blockText;
+    if(!isActualStockingNews(title,blockText)) continue;
+    const date=parseDate(blockText)||parseDate(heading[0]);
+    if(!date||date.slice(0,10)<STOCKING_NEWS_MIN_DATE) continue;
+    const linkMatch=block.match(/<a\\b[^>]*href\\s*=\\s*(["'])(.*?)\\1[^>]*>/i);
+    let articleUrl=pageUrl;
+    if(linkMatch) {
+      try {
+        const parsed=new URL(decodeNewsEntities(linkMatch[2]),pageUrl);
+        if(parsed.protocol==="https:") articleUrl=parsed.toString();
+      } catch {}
+    }
+    const key=articleUrl.split("?")[0]+"|"+title.toLocaleLowerCase("hu");
+    if(seen.has(key)) continue;
+    seen.add(key);
+    const excerpt=formatStockingExcerpt(blockText,420);
+    if(!excerpt) continue;
+    results.push({title,url:articleUrl,pubDate:date,source:sourceName,excerpt});
+  }
+  return results;
+}
+
 async function collectStockingNews(env) {
   if (!env.HALTELEPITESI_HIREK) throw new Error("Hiányzik a HALTELEPITESI_HIREK KV binding.");
   const oldStored=await env.HALTELEPITESI_HIREK.get(STOCKING_NEWS_KEY);
@@ -1780,7 +1835,16 @@ async function collectStockingNews(env) {
           });
           if(!pageResponse.ok) throw new Error("Forrásoldal HTTP "+pageResponse.status);
           const pageHtml=(await pageResponse.text()).slice(0,500000);
-          feedUrl=discoverStockingFeed(pageHtml,pageResponse.url||sourceUrl);
+          const resolvedPageUrl=pageResponse.url||sourceUrl;
+          if(HTML_STOCKING_SOURCE_NAMES.has(name)) {
+            const htmlItems=parseStockingHtmlPage(pageHtml,resolvedPageUrl,name);
+            return {
+              name,count:htmlItems.length,items:htmlItems,
+              error:htmlItems.length?null:"A HTML híroldal elérhető, de nem találtam feldolgozható, dátummal és telepítési tartalommal rendelkező cikket.",
+              feedUrl:resolvedPageUrl
+            };
+          }
+          feedUrl=discoverStockingFeed(pageHtml,resolvedPageUrl);
         } catch(error) {
           pageError=error;
         }
