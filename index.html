@@ -1266,54 +1266,55 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
 
 <div class="menu">
   <button onclick="showPage('Vizteruletek',this)"><span>🌊</span>Vízterületek</button>
-  <button onclick="showPage('Meretkorlatozasok',this)"><span>🐟</span>Méretkorlátozások és tilalmak</button>
-  <button onclick="showPage('TilalmiNaptar',this)"><span>📅</span>Tilalmi naptár</button>
-  <button onclick="showPage('Solyazohelyek',this)"><span>🚤</span>Sólyázóhelyek</button>
-  <div class="shop-menu-group">
-  <button onclick="toggleShopMenu(this)">
-    <span>🏪</span>Horgászboltok és csaliautomaták ▼
-  </button>
+  <button onclick="showPage('BojlisTavak',this)"><span>🎣</span>Bojlis tavak</button>
 
-  <div id="shopSubmenu" style="display:none;">
-    <button onclick="showPage('Horgaszboltok',this)">Horgászboltok</button>
-    <button onclick="showPage('Csaliautomatak',this)">Csaliautomaták</button>
-  </div>
-</div>
-  <button onclick="showPage('Horgaszszallasok',this)"><span>🏕️</span>Horgászszállások</button>
-  <button onclick="showPage('BojlisTavak',this)">Bojlis tavak</button>
-</div>
-
-<div id="featureButtons" class="feature-buttons" aria-label="További horgászati funkciók">
-  <button class="feature-button" type="button" onclick="openFeaturePage('diary')">
-    <span class="feature-button-icon" aria-hidden="true">📔</span>
-    <span>Fogási napló</span>
-  </button>
   <button class="feature-button" type="button" onclick="openFeaturePage('map')">
     <span class="feature-button-icon" aria-hidden="true">🗺️</span>
     <span>Horgászvíz-térkép</span>
   </button>
+  <button onclick="showPage('Solyazohelyek',this)"><span>🚤</span>Sólyázóhelyek</button>
+
+  <button onclick="showPage('Meretkorlatozasok',this)"><span>🐟</span>Méretkorlátozások</button>
+  <button onclick="showPage('TilalmiNaptar',this)"><span>📅</span>Tilalmi naptár</button>
+
+  <div class="shop-menu-group">
+    <button onclick="toggleShopMenu(this)">
+      <span>🏪</span>Horgászboltok és csaliautomaták ▼
+    </button>
+    <div id="shopSubmenu" style="display:none;">
+      <button onclick="showPage('Horgaszboltok',this)">Horgászboltok</button>
+      <button onclick="showPage('Csaliautomatak',this)">Csaliautomaták</button>
+    </div>
+  </div>
+  <button onclick="showPage('Horgaszszallasok',this)"><span>🏕️</span>Horgászszállások</button>
+
   <button class="feature-button" type="button" onclick="openFeaturePage('events')">
     <span class="feature-button-icon" aria-hidden="true">📅</span>
-    <span>Horgászati eseménynaptár</span>
+    <span>Eseménynaptár</span>
   </button>
   <button class="feature-button" type="button" onclick="openFeaturePage('stocking')">
     <span class="feature-button-icon" aria-hidden="true">🐟</span>
-    <span>Haltelepítések</span>
+    <span>Telepítések</span>
+  </button>
+
+  <button class="feature-button" type="button" onclick="openFeaturePage('diary')">
+    <span class="feature-button-icon" aria-hidden="true">📔</span>
+    <span>Fogási napló</span>
   </button>
   <button class="feature-button" type="button" onclick="openFeaturePage('storm')">
     <span class="feature-button-icon" aria-hidden="true">🌩️</span>
     <span>Viharjelzések</span>
   </button>
+
   <button class="feature-button feature-button-radar" type="button" onclick="openFeaturePage('radar')">
     <span class="radar-button-preview" id="radarButtonPreview" aria-hidden="true"></span>
     <span class="feature-button-radar-label">Esőradar</span>
   </button>
   <button class="feature-button feature-button-weather" type="button" onclick="openFeaturePage('weather')">
     <span class="weather-button-preview" aria-hidden="true"><span>☀️</span><span>🌤️</span><span>☁️</span></span>
-    <span class="weather-button-label">Horgászidőjárás</span>
+    <span class="weather-button-label">Időjárás</span>
   </button>
 </div>
-
 <button id="mobileNewsButton" class="mobile-news-button" type="button" onclick="openMobileNewsPage()">
   <strong>Friss horgászati hírek</strong>
   <span id="mobileNewsLatest">A legfrissebb hírek betöltése...</span>
