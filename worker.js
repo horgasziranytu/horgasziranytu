@@ -1638,6 +1638,66 @@ async function serveStockingNews(request, env) {
   }
 }
 
+function parseStockingFeed(xml, feedUrl, sourceName) {
+  const entries = [
+    ...String(xml).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi),
+    ...String(xml).matchAll(/<(?:[\w.-]+:)?entry\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?entry>/gi)
+  ];
+  return entries.map(match => {
+    const block=match[1];
+    const title=extractNewsXmlValue(block,"title");
+    let url=extractNewsXmlValue(block,"link");
+    if(!url) {
+      const linkTag=block.match(/<(?:[\w.-]+:)?link\b([^>]*)\/?>/i);
+      if(linkTag) {
+        const href=linkTag[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i);
+        if(href) url=decodeNewsEntities(href[2]);
+      }
+    }
+    const rawDate=extractNewsXmlValue(block,"pubDate") ||
+      extractNewsXmlValue(block,"published") ||
+      extractNewsXmlValue(block,"updated") ||
+      extractNewsXmlValue(block,"dc:date");
+    const excerpt=extractNewsXmlValue(block,"description") ||
+      extractNewsXmlValue(block,"summary") ||
+      extractNewsXmlValue(block,"content:encoded") ||
+      extractNewsXmlValue(block,"content");
+    let safeUrl="";
+    try {
+      const parsed=new URL(url,feedUrl);
+      if(parsed.protocol==="https:") safeUrl=parsed.toString();
+    } catch {}
+    const date=new Date(rawDate);
+    if(!title || !safeUrl || !Number.isFinite(date.getTime())) return null;
+    if(date.toISOString().slice(0,10)<STOCKING_NEWS_MIN_DATE) return null;
+    if(!/haltelep[ií]t|telep[ií]tett hal|ivad[eé]k kihelyez/i.test(title+" "+excerpt)) return null;
+    return {
+      title:decodeNewsEntities(title).replace(/\s+/g," ").trim(),
+      url:safeUrl,
+      pubDate:date.toISOString(),
+      source:sourceName,
+      excerpt:decodeNewsEntities(excerpt).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,420)
+    };
+  }).filter(Boolean);
+}
+
+function discoverStockingFeed(html, pageUrl) {
+  const links=[...String(html).matchAll(/<link\b[^>]*>/gi)];
+  for(const match of links) {
+    const tag=match[0];
+    const attrs={};
+    for(const attr of tag.matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+    const rel=String(attrs.rel||"").toLowerCase().split(/\s+/);
+    const type=String(attrs.type||"").toLowerCase();
+    if(!rel.includes("alternate") || !/(rss|atom)\+xml/.test(type) || !attrs.href) continue;
+    try {
+      const feed=new URL(attrs.href,pageUrl);
+      if(feed.protocol==="https:") return feed.toString();
+    } catch {}
+  }
+  return "";
+}
+
 async function collectStockingNews(env) {
   if (!env.HALTELEPITESI_HIREK) throw new Error("Hiányzik a HALTELEPITESI_HIREK KV binding.");
   const oldStored=await env.HALTELEPITESI_HIREK.get(STOCKING_NEWS_KEY);
@@ -1648,36 +1708,41 @@ async function collectStockingNews(env) {
   const cursorKey="haltelepitesek:sourceCursor:v1";
   const cursorValue=Number(await env.HALTELEPITESI_HIREK.get(cursorKey)||0);
   const startIndex=Number.isInteger(cursorValue)&&cursorValue>=0&&cursorValue<STOCKING_NEWS_SOURCES.length?cursorValue:0;
-  const batchSize=40;
+  // Két kérés jut egy forrásra (weboldal + feed), ezért 25 forrás/futás marad az 50-es Worker-limit alatt.
+  const batchSize=25;
   const selected=Array.from({length:Math.min(batchSize,STOCKING_NEWS_SOURCES.length)},(_,i)=>STOCKING_NEWS_SOURCES[(startIndex+i)%STOCKING_NEWS_SOURCES.length]);
   for(let start=0;start<selected.length;start+=2) {
     const group=selected.slice(start,start+2);
     const results=await Promise.all(group.map(async ([name,sourceUrl])=>{
-      const host=new URL(sourceUrl).hostname.replace(/^www\./,"");
-      const query="site:"+host+" (haltelepítés OR haltelepites OR telepített hal)";
       try {
-        const params=new URLSearchParams({q:query,hl:"hu",gl:"HU",ceid:"HU:hu"});
-        const response=await fetch("https://news.google.com/rss/search?"+params.toString(),{
-          headers:{"accept":"application/rss+xml, application/xml;q=0.9, text/xml;q=0.8","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
-          signal:AbortSignal.timeout(12000)
+        const pageResponse=await fetch(sourceUrl,{
+          headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
+          signal:AbortSignal.timeout(10000)
         });
-        if(!response.ok) throw new Error("RSS HTTP "+response.status);
-        const xml=await response.text();
-        const items=[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(match=>{
-          const block=match[1],title=extractNewsXmlValue(block,"title");
-          const url=extractNewsXmlValue(block,"link"),pubDate=extractNewsXmlValue(block,"pubDate");
-          const description=extractNewsXmlValue(block,"description").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
-          let safeUrl="";
-          try {const parsed=new URL(url);if(parsed.protocol==="https:")safeUrl=parsed.toString();}catch{}
-          const date=new Date(pubDate);
-          if(!title||!safeUrl||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)<STOCKING_NEWS_MIN_DATE)return null;
-          if(!/haltelep[ií]t|telep[ií]tett hal/i.test(title+" "+description))return null;
-          return {title,url:safeUrl,pubDate:date.toISOString(),source:name,excerpt:description.slice(0,420)};
-        }).filter(Boolean);
-        return {name,count:items.length,items,error:null};
-      }catch(error){return {name,count:0,items:[],error:String(error&&error.message||error)};}
+        if(!pageResponse.ok) throw new Error("Forrásoldal HTTP "+pageResponse.status);
+        const pageHtml=(await pageResponse.text()).slice(0,500000);
+        let feedUrl=discoverStockingFeed(pageHtml,pageResponse.url||sourceUrl);
+        if(!feedUrl) {
+          const fallback=new URL("feed/",sourceUrl.endsWith("/")?sourceUrl:sourceUrl+"/");
+          feedUrl=fallback.toString();
+        }
+        const feedResponse=await fetch(feedUrl,{
+          headers:{"accept":"application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
+          signal:AbortSignal.timeout(10000)
+        });
+        if(!feedResponse.ok) throw new Error("Saját RSS/Atom HTTP "+feedResponse.status);
+        const xml=await feedResponse.text();
+        if(!/<(?:rss|feed|rdf:RDF)\b/i.test(xml)) throw new Error("A megadott feed-cím nem RSS/Atom XML");
+        const items=parseStockingFeed(xml,feedResponse.url||feedUrl,name);
+        return {name,count:items.length,items,error:null,feedUrl:feedResponse.url||feedUrl};
+      } catch(error) {
+        return {name,count:0,items:[],error:String(error&&error.message||error)};
+      }
     }));
-    for(const result of results){sourceStatus.push({source:result.name,count:result.count,error:result.error});found.push(...result.items);}
+    for(const result of results) {
+      sourceStatus.push({source:result.name,count:result.count,error:result.error,feedUrl:result.feedUrl||null});
+      found.push(...result.items);
+    }
   }
   const nextCursor=(startIndex+selected.length)%STOCKING_NEWS_SOURCES.length;
   await env.HALTELEPITESI_HIREK.put(cursorKey,String(nextCursor));
@@ -1694,9 +1759,15 @@ async function collectStockingNews(env) {
   const previousStatus=Array.isArray(oldPayload.sourceStatus)?oldPayload.sourceStatus:[];
   const statusMap=new Map(previousStatus.map(item=>[item.source,item]));
   for(const item of sourceStatus)statusMap.set(item.source,item);
-  const payload={updatedAt:new Date().toISOString(),items,sourceStatus:[...statusMap.values()],checkedThisRun:sourceStatus.length,nextSourceIndex:nextCursor};
+  const payload={
+    updatedAt:new Date().toISOString(),
+    items,
+    sourceStatus:[...statusMap.values()],
+    checkedThisRun:sourceStatus.length,
+    nextSourceIndex:nextCursor
+  };
   await env.HALTELEPITESI_HIREK.put(STOCKING_NEWS_KEY,JSON.stringify(payload));
-  console.log("Haltelepítési hírek frissítve:",{sources:sourceStatus.length,items:items.length});
+  console.log("Haltelepítési hírek frissítve:",{sources:sourceStatus.length,items:items.length,nextSourceIndex:nextCursor});
   return payload;
 }
 
