@@ -1700,6 +1700,28 @@ function discoverStockingFeed(html, pageUrl) {
   return "";
 }
 
+function extractStockingArticleExcerpt(html) {
+  const source=String(html||"");
+  const metaTags=[...source.matchAll(/<meta\\b[^>]*>/gi)].map(match=>match[0]);
+  for(const tag of metaTags) {
+    const attrs={};
+    for(const attr of tag.matchAll(/([a-z:-]+)\\s*=\\s*(["'])(.*?)\\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+    const key=String(attrs.name||attrs.property||"").toLowerCase();
+    if(["description","og:description","twitter:description"].includes(key) && attrs.content) {
+      const value=attrs.content.replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim();
+      if(value.length>35) return value.slice(0,420);
+    }
+  }
+  const article=(source.match(/<article\\b[^>]*>([\\s\\S]*?)<\\/article>/i)||source.match(/<main\\b[^>]*>([\\s\\S]*?)<\\/main>/i)||[])[1]||"";
+  if(!article) return "";
+  const value=decodeNewsEntities(article
+    .replace(/<(script|style|nav|header|footer|form)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi," ")
+    .replace(/<[^>]*>/g," ")
+    .replace(/\\s+/g," ")
+    .trim());
+  return value.length>35?value.slice(0,420):"";
+}
+
 async function collectStockingNews(env) {
   if (!env.HALTELEPITESI_HIREK) throw new Error("Hiányzik a HALTELEPITESI_HIREK KV binding.");
   const oldStored=await env.HALTELEPITESI_HIREK.get(STOCKING_NEWS_KEY);
@@ -1744,6 +1766,21 @@ async function collectStockingNews(env) {
     for(const result of results) {
       sourceStatus.push({source:result.name,count:result.count,error:result.error,feedUrl:result.feedUrl||null});
       found.push(...result.items);
+    }
+  }
+  // Egyes RSS-feedek nem adnak kivonatot; legfeljebb három ilyen cikkoldalról pótoljuk a rövid részletet futásonként.
+  for(const item of found.filter(entry=>!String(entry.excerpt||"").trim()).slice(0,3)) {
+    try {
+      const articleResponse=await fetch(item.url,{
+        headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
+        signal:AbortSignal.timeout(8000)
+      });
+      if(articleResponse.ok) {
+        const articleHtml=(await articleResponse.text()).slice(0,500000);
+        item.excerpt=extractStockingArticleExcerpt(articleHtml);
+      }
+    } catch(error) {
+      console.warn("Haltelepítési cikk kivonat nem tölthető be:",item.url,error);
     }
   }
   const nextCursor=(startIndex+selected.length)%STOCKING_NEWS_SOURCES.length;
