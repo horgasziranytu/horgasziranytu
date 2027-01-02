@@ -1295,6 +1295,10 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
     <span class="feature-button-icon" aria-hidden="true">📅</span>
     <span>Horgászati eseménynaptár</span>
   </button>
+  <button class="feature-button" type="button" onclick="openFeaturePage('stocking')">
+    <span class="feature-button-icon" aria-hidden="true">🐟</span>
+    <span>Haltelepítések</span>
+  </button>
   <button class="feature-button" type="button" onclick="openFeaturePage('storm')">
     <span class="feature-button-icon" aria-hidden="true">🌩️</span>
     <span>Viharjelzések</span>
@@ -4794,7 +4798,10 @@ async function openFeaturePage(feature) {
   page.style.display = "block";
   content.replaceChildren();
 
-  if (feature === "diary") {
+  if (feature === "stocking") {
+    title.textContent = "Friss haltelepítési hírek";
+    await renderStockingNews(content);
+  } else if (feature === "diary") {
     title.textContent = "Fogási napló";
     await renderCatchDiary(content);
   } else if (feature === "fishid") {
@@ -5699,6 +5706,66 @@ function closeMobileNewsPage() {
   const mainPageBack = document.getElementById("mainPageBack");
   if (mainPageBack) mainPageBack.style.display = "none";
   window.scrollTo({top:0,behavior:"smooth"});
+}
+
+
+async function renderStockingNews(container) {
+  const status=document.createElement("p");
+  status.className="feature-intro";
+  status.textContent="A haltelepítési hírek automatikusan, óránként frissülnek.";
+  container.appendChild(status);
+  const list=document.createElement("div");
+  list.style.cssText="display:flex;flex-direction:column;gap:10px;margin-top:12px;";
+  container.appendChild(list);
+  const loading=document.createElement("p");
+  loading.className="mobile-news-empty";
+  loading.textContent="A friss hírek betöltése...";
+  list.appendChild(loading);
+  try {
+    const response=await fetch("/api/haltelepitesek",{cache:"no-store"});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"A hírek most nem érhetők el.");
+    list.replaceChildren();
+    const items=Array.isArray(payload.items)?payload.items:[];
+    if(!items.length){
+      const empty=document.createElement("p");
+      empty.className="mobile-news-empty";
+      empty.textContent="Még nem érkezett megjeleníthető hír. Az automatikus gyűjtés az ütemezett frissítésekkel indul.";
+      list.appendChild(empty);
+    }
+    items.slice(0,100).forEach(item=>{
+      if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
+      const card=document.createElement("article");
+      card.style.cssText="padding:14px;background:#1b382a;border:1px solid #477456;border-radius:12px;";
+      const link=document.createElement("a");
+      link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;
+      link.style.cssText="display:block;color:#f3f7f3;font-size:15px;font-weight:bold;line-height:1.4;text-decoration:none;";
+      card.appendChild(link);
+      if(item.excerpt){
+        const excerpt=document.createElement("p");
+        excerpt.textContent=item.excerpt;
+        excerpt.style.cssText="margin:8px 0 0;color:#d4e4d9;font-size:13px;line-height:1.5;";
+        card.appendChild(excerpt);
+      }
+      const meta=document.createElement("span");
+      meta.className="mobile-news-meta";
+      const date=item.pubDate?new Date(item.pubDate):null;
+      const dateText=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString("hu-HU"):"";
+      meta.textContent=[dateText,item.source||""].filter(Boolean).join(" • ");
+      card.appendChild(meta);list.appendChild(card);
+    });
+    const updated=document.createElement("p");
+    updated.className="feature-intro";
+    const updatedDate=payload.updatedAt?new Date(payload.updatedAt):null;
+    updated.textContent="Utolsó automatikus frissítés: "+(updatedDate&&!Number.isNaN(updatedDate.getTime())?updatedDate.toLocaleString("hu-HU"):"még nem történt");
+    container.appendChild(updated);
+  }catch(error){
+    list.replaceChildren();
+    const failure=document.createElement("p");
+    failure.className="mobile-news-empty";
+    failure.textContent=error.message||"A haltelepítési hírek most nem érhetők el.";
+    list.appendChild(failure);
+  }
 }
 
 function renderMobileFishingNews() {
