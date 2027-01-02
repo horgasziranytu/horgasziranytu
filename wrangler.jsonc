@@ -10,7 +10,13 @@
   "previews": {
     "vars": {
       "ENVIRONMENT": "test"
-    }
+    },
+    "kv_namespaces": [
+      {
+        "binding": "HALTELEPITESI_HIREK",
+        "id": "e269b9d6372849e387f0498963f26e1a"
+      }
+    ]
   },
   "assets": {
     "directory": ".",
