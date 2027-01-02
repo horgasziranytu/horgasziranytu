@@ -1702,22 +1702,22 @@ function discoverStockingFeed(html, pageUrl) {
 
 function extractStockingArticleExcerpt(html) {
   const source=String(html||"");
-  const metaTags=[...source.matchAll(/<meta\\b[^>]*>/gi)].map(match=>match[0]);
+  const metaTags=[...source.matchAll(/<meta\b[^>]*>/gi)].map(match=>match[0]);
   for(const tag of metaTags) {
     const attrs={};
-    for(const attr of tag.matchAll(/([a-z:-]+)\\s*=\\s*(["'])(.*?)\\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+    for(const attr of tag.matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
     const key=String(attrs.name||attrs.property||"").toLowerCase();
     if(["description","og:description","twitter:description"].includes(key) && attrs.content) {
-      const value=attrs.content.replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim();
+      const value=attrs.content.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
       if(value.length>35) return value.slice(0,420);
     }
   }
-  const article=(source.match(/<article\\b[^>]*>([\\s\\S]*?)<\\/article>/i)||source.match(/<main\\b[^>]*>([\\s\\S]*?)<\\/main>/i)||[])[1]||"";
+  const article=(source.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)||source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)||[])[1]||"";
   if(!article) return "";
   const value=decodeNewsEntities(article
-    .replace(/<(script|style|nav|header|footer|form)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi," ")
+    .replace(/<(script|style|nav|header|footer|form)\b[^>]*>[\s\S]*?<\/\1>/gi," ")
     .replace(/<[^>]*>/g," ")
-    .replace(/\\s+/g," ")
+    .replace(/\s+/g," ")
     .trim());
   return value.length>35?value.slice(0,420):"";
 }
