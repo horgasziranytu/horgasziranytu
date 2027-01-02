@@ -5712,7 +5712,7 @@ function closeMobileNewsPage() {
 async function renderStockingNews(container) {
   const status=document.createElement("p");
   status.className="feature-intro";
-  status.textContent="A haltelepítési hírek automatikusan, óránként frissülnek.";
+  status.textContent="A haltelepítési hírek automatikusan, naponta kétszer frissülnek.";
   container.appendChild(status);
   const list=document.createElement("div");
   list.style.cssText="display:flex;flex-direction:column;gap:10px;margin-top:12px;";
@@ -5733,7 +5733,7 @@ async function renderStockingNews(container) {
       empty.textContent="Még nem érkezett megjeleníthető hír. Az automatikus gyűjtés az ütemezett frissítésekkel indul.";
       list.appendChild(empty);
     }
-    items.slice(0,100).forEach(item=>{
+    items.slice(0,50).forEach(item=>{
       if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
       const card=document.createElement("article");
       card.style.cssText="padding:14px;background:#1b382a;border:1px solid #477456;border-radius:12px;";
