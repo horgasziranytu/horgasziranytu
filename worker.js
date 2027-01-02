@@ -1571,7 +1571,12 @@ const STOCKING_NEWS_SOURCES = [
   ["Kanizsa Médiaház – halgazdálkodási hírek","https://kanizsamediahaz.hu/"],
   ["BAMA – Baranya vármegyei hírek","https://www.bama.hu/"],
   ["Halazin – horgászati hírek","https://halazin.hu/"],
-  ["Kisalföld – Győr-Moson-Sopron hírek","https://www.kisalfold.hu/"]
+  ["Kisalföld – Győr-Moson-Sopron hírek","https://www.kisalfold.hu/"],
+  ["FEOL – Fejér vármegyei hírek","https://www.feol.hu/"],
+  ["HAON – Hajdú-Bihar vármegyei hírek","https://www.haon.hu/"],
+  ["SONLINE – Somogy vármegyei hírek","https://www.sonline.hu/"],
+  ["VAOL – Vas vármegyei hírek","https://www.vaol.hu/"],
+  ["HEOL – Heves vármegyei hírek","https://www.heol.hu/"]
 ];
 
 async function serveStockingNews(request, env) {
