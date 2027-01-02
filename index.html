@@ -1679,7 +1679,7 @@ function openBojliDetails(item) {
     const email=document.createElement("a");email.href="mailto:"+address;email.textContent=address;
     email.style.display="block";content.appendChild(email);
   });}
-  modal.appendChild(content);window.scrollTo({top:0,behavior:"smooth"});
+  modal.appendChild(content);modal.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 async function loadHorgaszszallasok() {
