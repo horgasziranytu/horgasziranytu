@@ -1600,9 +1600,36 @@ async function serveStockingNews(request, env) {
     });
   }
   try {
+    const url=new URL(request.url);
+    // A Preview Cron nem fut, ezért a tesztkörnyezetben külön kérés indíthatja a gyűjtést.
+    if (env.ENVIRONMENT==="test" && url.searchParams.get("refresh")==="1") {
+      const refreshed=await collectStockingNews(env);
+      return new Response(JSON.stringify(refreshed),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+    }
     const stored=await env.HALTELEPITESI_HIREK.get(STOCKING_NEWS_KEY);
-    const payload=stored?JSON.parse(stored):{updatedAt:null,items:[],sourceStatus:[]};
-    return new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60, s-maxage=300"}});
+    const raw=stored?JSON.parse(stored):null;
+    const legacyItems=Array.isArray(raw)?raw:(Array.isArray(raw?.items)?raw.items:[]);
+    const items=legacyItems.map(item=>{
+      const rawDate=item.pubDate||item.date||"";
+      let parsedDate=new Date(rawDate);
+      if(!Number.isFinite(parsedDate.getTime())) {
+        const match=String(rawDate).match(/^(\\d{4})[.\\-/](\\d{1,2})[.\\-/](\\d{1,2})/);
+        if(match) parsedDate=new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3])));
+      }
+      return {
+        title:String(item.title||"").trim(),
+        url:String(item.url||item.link||"").trim(),
+        pubDate:Number.isFinite(parsedDate.getTime())?parsedDate.toISOString():null,
+        source:String(item.source||item.searchSource||"").trim(),
+        excerpt:String(item.excerpt||item.description||"").replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim().slice(0,420)
+      };
+    }).filter(item=>item.title && /^https:\\/\\//i.test(item.url));
+    const payload={
+      updatedAt:raw?.updatedAt||null,
+      items,
+      sourceStatus:Array.isArray(raw?.sourceStatus)?raw.sourceStatus:[]
+    };
+    return new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   } catch(error) {
     console.error("Haltelepítési hírek olvasási hiba:",error);
     return new Response(JSON.stringify({error:"A haltelepítési hírek most nem olvashatók.",items:[]}), {
