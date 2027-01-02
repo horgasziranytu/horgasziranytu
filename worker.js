@@ -1658,10 +1658,12 @@ function parseStockingFeed(xml, feedUrl, sourceName) {
       extractNewsXmlValue(block,"published") ||
       extractNewsXmlValue(block,"updated") ||
       extractNewsXmlValue(block,"dc:date");
-    const excerpt=extractNewsXmlValue(block,"description") ||
-      extractNewsXmlValue(block,"summary") ||
-      extractNewsXmlValue(block,"content:encoded") ||
-      extractNewsXmlValue(block,"content");
+    const excerpt=[
+      extractNewsXmlValue(block,"content:encoded"),
+      extractNewsXmlValue(block,"content"),
+      extractNewsXmlValue(block,"summary"),
+      extractNewsXmlValue(block,"description")
+    ].map(value=>String(value||"").trim()).find(Boolean)||"";
     let safeUrl="";
     try {
       const parsed=new URL(url,feedUrl);
@@ -1708,8 +1710,8 @@ async function collectStockingNews(env) {
   const cursorKey="haltelepitesek:sourceCursor:v1";
   const cursorValue=Number(await env.HALTELEPITESI_HIREK.get(cursorKey)||0);
   const startIndex=Number.isInteger(cursorValue)&&cursorValue>=0&&cursorValue<STOCKING_NEWS_SOURCES.length?cursorValue:0;
-  // Két kérés jut egy forrásra (weboldal + feed), ezért 25 forrás/futás marad az 50-es Worker-limit alatt.
-  const batchSize=25;
+  // A forrásonkénti oldal + feed lekérés mellett 18 forrásos adag biztonsági tartalékot hagy a Worker subrequest-limit alatt.
+  const batchSize=18;
   const selected=Array.from({length:Math.min(batchSize,STOCKING_NEWS_SOURCES.length)},(_,i)=>STOCKING_NEWS_SOURCES[(startIndex+i)%STOCKING_NEWS_SOURCES.length]);
   for(let start=0;start<selected.length;start+=2) {
     const group=selected.slice(start,start+2);
