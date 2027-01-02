@@ -1763,19 +1763,19 @@ const HTML_STOCKING_SOURCE_NAMES = new Set([
 
 function parseStockingHtmlPage(html,pageUrl,sourceName) {
   const source=String(html||"");
-  const headingPattern=/<h([1-4])\\b[^>]*>([\\s\\S]*?)<\\/h\\1>/gi;
+  const headingPattern=/<h([1-4])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
   const headings=[...source.matchAll(headingPattern)];
   const results=[];
   const seen=new Set();
   const strip=value=>cleanStockingText(String(value||"")
-    .replace(/<(script|style|nav|header|footer|form|svg)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi," ")
+    .replace(/<(script|style|nav|header|footer|form|svg)\b[^>]*>[\s\S]*?<\/\1>/gi," ")
     .replace(/<[^>]*>/g," "));
   const parseDate=value=>{
     const text=String(value||"");
-    let match=text.match(/(20\\d{2})[.\\-/]\\s*(\\d{1,2})[.\\-/]\\s*(\\d{1,2})/);
+    let match=text.match(/(20\d{2})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
     if(match) return new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]))).toISOString();
     const months={"január":1,"február":2,"március":3,"április":4,"május":5,"június":6,"július":7,"augusztus":8,"szeptember":9,"október":10,"november":11,"december":12};
-    match=text.toLocaleLowerCase("hu").match(/(20\\d{2})\\s*([a-záéíóöőúüű]+)\\s*(\\d{1,2})/i);
+    match=text.toLocaleLowerCase("hu").match(/(20\d{2})\s*([a-záéíóöőúüű]+)\s*(\d{1,2})/i);
     if(match&&months[match[2]]) return new Date(Date.UTC(Number(match[1]),months[match[2]]-1,Number(match[3]))).toISOString();
     return null;
   };
@@ -1791,7 +1791,7 @@ function parseStockingHtmlPage(html,pageUrl,sourceName) {
     if(!isActualStockingNews(title,blockText)) continue;
     const date=parseDate(blockText)||parseDate(heading[0]);
     if(!date||date.slice(0,10)<STOCKING_NEWS_MIN_DATE) continue;
-    const linkMatch=block.match(/<a\\b[^>]*href\\s*=\\s*(["'])(.*?)\\1[^>]*>/i);
+    const linkMatch=block.match(/<a\b[^>]*href\s*=\s*(["'])(.*?)\1[^>]*>/i);
     let articleUrl=pageUrl;
     if(linkMatch) {
       try {
