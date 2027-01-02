@@ -1697,7 +1697,7 @@ function cleanStockingText(value) {
 function cleanStockingExcerpt(value) {
   return cleanStockingText(value)
     .replace(/^(?:(?:Kezd[oő]lap|F[oő]oldal|H[ií]rek|Telep[ií]t[eé]sek|Tudnival[oó]k|Megk[oö]zel[ií]t[eé]s|Horg[aá]szrend|V[ií]zkezel[eé]s|Gal[eé]ria|Rekordok|Versenyek)\s*){1,12}/i,"")
-    .replace(/\s*(?:Facebook\s*,?\s*Twitter\s*,?\s*Pinterest\s*,?\s*WhatsApp|Megoszt[aá]s|Share|K[oö]vessen minket Facebookon|Legfrissebb h[ií]rek|Kapcsol[oó]d[oó] cikkek|Kor[aá]bbi bejegyz[eé]sek|K[oö]vetkez[oő] bejegyz[eé]s|Adatkezel[eé]si t[aá]j[eé]koztat[oó]|Impresszum)[\s\S]*$/i,"")
+    .replace(/\s*(?:Facebook\s*,?\s*Twitter\s*,?\s*Pinterest\s*,?\s*WhatsApp|\b(?:Facebook|Twitter|Pinterest|WhatsApp|LinkedIn)\b|Megoszt[aá]s|Share|K[oö]vessen minket Facebookon|Legfrissebb h[ií]rek|Kapcsol[oó]d[oó] cikkek|Kor[aá]bbi bejegyz[eé]sek|K[oö]vetkez[oő] bejegyz[eé]s|Adatkezel[eé]si t[aá]j[eé]koztat[oó]|Impresszum)[\s\S]*$/i,"")
     .replace(/\s+/g," ")
     .trim();
 }
