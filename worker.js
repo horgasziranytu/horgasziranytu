@@ -1853,7 +1853,7 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
   }
   const results=[];
   // Egy híroldalról legfeljebb négy kapcsolt cikket kérünk le, hogy a források friss telepítései se maradjanak ki.
-  for(const link of links.slice(0,4)) {
+  for(const link of links.slice(0,2)) {
     try {
       const response=await fetch(link.url,{
         headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
