@@ -1562,7 +1562,16 @@ const STOCKING_NEWS_SOURCES = [
   ["Kapos.hu – Somogy vármegyei hírek","https://kapos.hu/"],
   ["DunaOnline – Dunaújváros és térsége","https://dunaonline.hu/"],
   ["BEOL – Békés vármegyei hírek","https://www.beol.hu/"],
-  ["SZOLJON – Jász-Nagykun-Szolnok hírek","https://www.szoljon.hu/"]
+  ["SZOLJON – Jász-Nagykun-Szolnok hírek","https://www.szoljon.hu/"],
+  ["Mosonmagyaróvár.ma – térségi hírek","https://mosonmagyarovarma.hu/"],
+  ["Dunapataji Horgászegyesület","https://dunapatajishe.hu/"],
+  ["BCM Kovácshidai Horgásztavak","https://www.kovacshidaitavak.hu/telepitesek"],
+  ["Lázbérci-víztározó – haltelepítési hírek","https://lazberc.hu/"],
+  ["Budakalász – Omszk-tó hírek","https://www.budakalasz.hu/"],
+  ["Kanizsa Médiaház – halgazdálkodási hírek","https://kanizsamediahaz.hu/"],
+  ["BAMA – Baranya vármegyei hírek","https://www.bama.hu/"],
+  ["Halazin – horgászati hírek","https://halazin.hu/"],
+  ["Kisalföld – Győr-Moson-Sopron hírek","https://www.kisalfold.hu/"]
 ];
 
 async function serveStockingNews(request, env) {
