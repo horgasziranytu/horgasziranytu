@@ -1508,7 +1508,7 @@ const FISHING_EVENTS_PAGE_URL = "https://horgaszversenyek.eu/versenyfigyelo";
 
 const STOCKING_NEWS_KEY = "haltelepitesek:v1";
 const STOCKING_NEWS_MIN_DATE = "2026-01-01";
-const STOCKING_NEWS_LIMIT = 500;
+const STOCKING_NEWS_LIMIT = 150;
 const STOCKING_NEWS_SOURCES = [
   ["KHESZ","https://www.khesz.hu/cimkek/haltelepites/"],
   ["HEBOSZ","https://hebosz.hu/"],
