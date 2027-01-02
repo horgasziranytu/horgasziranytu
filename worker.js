@@ -2045,7 +2045,7 @@ async function collectStockingNews(env) {
     // Az üres, feltűnően rövid vagy 420 karakternél elvágott kivonatot is újrapróbáljuk.
     if(item&&item.url&&(!excerpt||excerpt.length<180||excerpt.endsWith("…")||!item.image)) retryCandidates.set(item.url,item);
   });
-  for(const item of [...retryCandidates.values()].slice(0,3)) {
+  for(const item of [...retryCandidates.values()].slice(0,50)) {
     try {
       const articleResponse=await fetch(item.url,{
         headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
