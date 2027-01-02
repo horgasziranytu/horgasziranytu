@@ -1200,6 +1200,41 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   }
   </script>
 
+
+<style>
+/* Egységes főmenü-feliratok minden gombtípuson */
+.menu > button,
+.menu > .shop-menu-group > button,
+.menu > button.feature-button {
+  font-size:16px !important;
+  line-height:1.15 !important;
+}
+.menu > button.feature-button > span:not(.feature-button-icon):not(.radar-button-preview):not(.weather-button-preview),
+.menu > button.feature-button .feature-button-radar-label,
+.menu > button.feature-button .weather-button-label {
+  font-size:inherit !important;
+  line-height:inherit !important;
+}
+@media (max-width:700px) {
+  .menu > button,
+  .menu > .shop-menu-group > button,
+  .menu > button.feature-button {
+    font-size:15px !important;
+    line-height:1.2 !important;
+  }
+  .menu > button.feature-button > span:not(.feature-button-icon):not(.radar-button-preview):not(.weather-button-preview) {
+    display:block !important;
+    font-size:inherit !important;
+  }
+  .menu > button.feature-button .feature-button-radar-label,
+  .menu > button.feature-button .weather-button-label {
+    display:block !important;
+    font-size:inherit !important;
+    line-height:inherit !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header>
