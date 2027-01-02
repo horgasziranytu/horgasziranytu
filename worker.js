@@ -2070,12 +2070,14 @@ async function collectStockingNews(env) {
   );
   // A kivonatpótlás a korábban eltárolt hírekre is kiterjed, nem csak az aktuális adag találataira.
   const retryCandidates=new Map();
-  [...previous,...found].forEach(item=>{
-    const excerpt=String(item&&item.excerpt||"").trim();
-    // Az üres, feltűnően rövid vagy 420 karakternél elvágott kivonatot is újrapróbáljuk.
-    if(item&&item.url&&(!excerpt||excerpt.length<180||excerpt.endsWith("…")||!item.image||isGenericStockingImageUrl(item.image))) retryCandidates.set(item.url,item);
-  });
-  for(const item of [...retryCandidates.values()].slice(0,50)) {
+  // A legfrissebb cikkeknél közvetlenül a cikkoldalról ellenőrizzük a képet is:
+  // az RSS-be átemelt, esetenként másik cikkhez tartozó kép nem írhatja felül az OG-képet.
+  [...previous,...found]
+    .filter(item=>item&&item.url)
+    .sort((a,b)=>String(b.pubDate||"").localeCompare(String(a.pubDate||"")))
+    .slice(0,12)
+    .forEach(item=>retryCandidates.set(item.url,item));
+  for(const item of retryCandidates.values()) {
     try {
       const articleResponse=await fetch(item.url,{
         headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
@@ -2086,7 +2088,10 @@ async function collectStockingNews(env) {
         const improved=extractStockingArticleExcerpt(articleHtml);
         if(improved && improved.length>String(item.excerpt||"").length) item.excerpt=improved;
         const imageDetails=extractStockingImageDetails(articleHtml,articleResponse.url||item.url);
-        if(imageDetails && (!item.image || isGenericStockingImageUrl(item.image))) {item.image=imageDetails.url;item.imageCredit=imageDetails.credit;}
+        if(imageDetails?.url) {
+          item.image=imageDetails.url;
+          item.imageCredit=imageDetails.credit||"";
+        }
       }
     } catch(error) {
       console.warn("Haltelepítési cikk kivonat nem tölthető be:",item.url,error);
@@ -2100,7 +2105,7 @@ async function collectStockingNews(env) {
     if(retried) item={
       ...item,
       ...(String(retried.excerpt||"").length>String(item.excerpt||"").length?{excerpt:retried.excerpt}:{}),
-      ...(retried.image&&(!item.image||isGenericStockingImageUrl(item.image))?{image:retried.image,imageCredit:retried.imageCredit||""}:{})
+      ...(retried.image&&retried.image!==item.image?{image:retried.image,imageCredit:retried.imageCredit||""}:{})
     };
     if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
     const key=item.url.split("?")[0],current=unique.get(key);
