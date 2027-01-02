@@ -1621,7 +1621,9 @@ async function serveStockingNews(request, env) {
         url:String(item.url||item.link||"").trim(),
         pubDate:Number.isFinite(parsedDate.getTime())?parsedDate.toISOString():null,
         source:cleanStockingText(item.source||item.searchSource||""),
-        excerpt:cleanStockingText(item.excerpt||item.description||"").slice(0,420)
+        excerpt:cleanStockingText(item.excerpt||item.description||"").slice(0,420),
+        image:safeStockingImageUrl(item.image||item.imageUrl||""),
+        imageCredit:cleanStockingText(item.imageCredit||"")
       };
     }).filter(item=>item.title && /^https:\/\//i.test(item.url));
     const payload={
@@ -1664,6 +1666,8 @@ function parseStockingFeed(xml, feedUrl, sourceName) {
       extractNewsXmlValue(block,"summary"),
       extractNewsXmlValue(block,"description")
     ].map(value=>String(value||"").trim()).find(Boolean)||"";
+    const imageDetails=extractStockingImageDetails(block,feedUrl);
+    const image=imageDetails?.url||"";
     let safeUrl="";
     try {
       const parsed=new URL(url,feedUrl);
@@ -1678,7 +1682,9 @@ function parseStockingFeed(xml, feedUrl, sourceName) {
       url:safeUrl,
       pubDate:date.toISOString(),
       source:sourceName,
-      excerpt:formatStockingExcerpt(excerpt,420)
+      excerpt:formatStockingExcerpt(excerpt,420),
+      image,
+      imageCredit:imageDetails?.credit||""
     };
   }).filter(Boolean);
 }
@@ -1738,6 +1744,70 @@ function discoverStockingFeed(html, pageUrl) {
     } catch {}
   }
   return "";
+}
+
+function safeStockingImageUrl(value,baseUrl="") {
+  const raw=decodeNewsEntities(String(value||"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").trim());
+  if(!raw || /^(?:data:|blob:|javascript:)/i.test(raw)) return "";
+  try {
+    const url=new URL(raw,baseUrl||undefined);
+    if(url.protocol!=="https:" || !url.hostname || /\.(?:svg|gif)$/i.test(url.pathname)) return "";
+    return url.toString();
+  } catch { return ""; }
+}
+
+function extractStockingImageDetails(markup,baseUrl) {
+  const source=String(markup||"");
+  let license="";
+  let credit="";
+  const metaTags=[...source.matchAll(/<meta\b[^>]*>/gi)].map(match=>match[0]);
+  for(const tag of metaTags) {
+    const attrs={};
+    for(const attr of tag.matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+    const key=String(attrs.property||attrs.name||"").toLowerCase();
+    if(["og:image:credit","media:credit","image:credit"].includes(key) && attrs.content) credit=cleanStockingText(attrs.content);
+    if(["license","dcterms.license","cc:license"].includes(key) && attrs.content) license=attrs.content;
+  }
+  for(const match of source.matchAll(/<link\b[^>]*>/gi)) {
+    const attrs={};
+    for(const attr of match[0].matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+    if(String(attrs.rel||"").toLowerCase().split(/\s+/).includes("license")) license=attrs.href||license;
+  }
+  for(const match of source.matchAll(/<(?:[\w.-]+:)?(?:credit|license)\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?(?:credit|license)>/gi)) {
+    const tag=match[0].match(/^<([^\s>]+)/)?.[1]?.toLowerCase()||"";
+    const value=cleanStockingText(match[1]);
+    if(tag.endsWith("credit") && value) credit=value;
+    if(tag.endsWith("license") && value) license=value;
+  }
+  if(!credit || !/creativecommons\.org\/(?:licenses|publicdomain)\//i.test(license)) return null;
+  let candidate="";
+  for(const match of metaTags) {
+    const attrs={};
+    for(const attr of match.matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+    const key=String(attrs.property||attrs.name||"").toLowerCase();
+    if(["og:image","og:image:url","twitter:image","twitter:image:src"].includes(key) && attrs.content) {candidate=attrs.content;break;}
+  }
+  if(!candidate) {
+    for(const match of source.matchAll(/<(?:[\w.-]+:)?(?:content|thumbnail|enclosure)\b([^>]*)\/?\s*>/gi)) {
+      const attrs={};
+      for(const attr of match[1].matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+      if(attrs.url && (!attrs.type || /^image\//i.test(attrs.type))) {candidate=attrs.url;break;}
+    }
+  }
+  if(!candidate) {
+    const img=source.match(/<img\b([^>]*)>/i);
+    if(img) {
+      const attrs={};
+      for(const attr of img[1].matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+      candidate=attrs.src||attrs["data-src"]||attrs["data-lazy-src"]||String(attrs.srcset||"").split(",")[0].trim().split(/\s+/)[0];
+    }
+  }
+  const url=safeStockingImageUrl(candidate,baseUrl);
+  return url?{url,credit,license}:null;
+}
+
+function extractStockingImage(markup,baseUrl) {
+  return extractStockingImageDetails(markup,baseUrl)?.url||"";
 }
 
 function extractStockingArticleExcerpt(html) {
@@ -1814,7 +1884,8 @@ function parseStockingHtmlPage(html,pageUrl,sourceName) {
     seen.add(key);
     const excerpt=formatStockingExcerpt(hofeszListing ? "Haltelepítés történt: "+blockText : blockText,420);
     if(!excerpt) continue;
-    results.push({title,url:articleUrl,pubDate:date,source:sourceName,excerpt});
+    const imageDetails=extractStockingImageDetails(block,pageUrl);
+    results.push({title,url:articleUrl,pubDate:date,source:sourceName,excerpt,image:imageDetails?.url||"",imageCredit:imageDetails?.credit||""});
   }
   return results;
 }
@@ -1863,14 +1934,16 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
       });
       if(!response.ok) continue;
       const articleHtml=(await response.text()).slice(0,350000);
-      let parsed=parseStockingHtmlPage(articleHtml,response.url||link.url,sourceName);
+      const articleImage=extractStockingImageDetails(articleHtml,response.url||link.url);
+      let parsed=parseStockingHtmlPage(articleHtml,response.url||link.url,sourceName)
+        .map(item=>({...item,image:item.image||articleImage?.url||"",imageCredit:item.imageCredit||articleImage?.credit||""}));
       if(!parsed.length) {
         const heading=(articleHtml.match(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/i)||[])[1]||link.anchorText;
         const title=cleanStockingText(heading);
         const body=extractStockingArticleExcerpt(articleHtml);
         const dateMatch=articleHtml.match(/(20\d{2})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
         if(title && body && dateMatch && isActualStockingNews(title,body)) {
-          parsed=[{title,url:response.url||link.url,pubDate:new Date(Date.UTC(+dateMatch[1],+dateMatch[2]-1,+dateMatch[3])).toISOString(),source:sourceName,excerpt:formatStockingExcerpt(body,420)}];
+          parsed=[{title,url:response.url||link.url,pubDate:new Date(Date.UTC(+dateMatch[1],+dateMatch[2]-1,+dateMatch[3])).toISOString(),source:sourceName,excerpt:formatStockingExcerpt(body,420),image:articleImage?.url||"",imageCredit:articleImage?.credit||""}];
         }
       }
       results.push(...parsed);
@@ -1969,7 +2042,7 @@ async function collectStockingNews(env) {
   [...previous,...found].forEach(item=>{
     const excerpt=String(item&&item.excerpt||"").trim();
     // Az üres, feltűnően rövid vagy 420 karakternél elvágott kivonatot is újrapróbáljuk.
-    if(item&&item.url&&(!excerpt||excerpt.length<180||excerpt.endsWith("…"))) retryCandidates.set(item.url,item);
+    if(item&&item.url&&(!excerpt||excerpt.length<180||excerpt.endsWith("…")||!item.image)) retryCandidates.set(item.url,item);
   });
   for(const item of [...retryCandidates.values()].slice(0,3)) {
     try {
@@ -1981,6 +2054,8 @@ async function collectStockingNews(env) {
         const articleHtml=(await articleResponse.text()).slice(0,500000);
         const improved=extractStockingArticleExcerpt(articleHtml);
         if(improved && improved.length>String(item.excerpt||"").length) item.excerpt=improved;
+        const imageDetails=extractStockingImageDetails(articleHtml,articleResponse.url||item.url);
+        if(imageDetails && !item.image) {item.image=imageDetails.url;item.imageCredit=imageDetails.credit;}
       }
     } catch(error) {
       console.warn("Haltelepítési cikk kivonat nem tölthető be:",item.url,error);
@@ -1991,7 +2066,11 @@ async function collectStockingNews(env) {
   const unique=new Map();
   [...previous,...found].forEach(item=>{
     const retried=retryCandidates.get(item.url);
-    if(retried&&String(retried.excerpt||"").length>String(item.excerpt||"").length) item={...item,excerpt:retried.excerpt};
+    if(retried) item={
+      ...item,
+      ...(String(retried.excerpt||"").length>String(item.excerpt||"").length?{excerpt:retried.excerpt}:{}),
+      ...(retried.image&&!item.image?{image:retried.image,imageCredit:retried.imageCredit||""}:{})
+    };
     if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
     const key=item.url.split("?")[0],current=unique.get(key);
     if(!current||(item.excerpt||"").length>(current.excerpt||"").length)unique.set(key,item);

@@ -5710,12 +5710,8 @@ function closeMobileNewsPage() {
 
 
 async function renderStockingNews(container) {
-  const status=document.createElement("p");
-  status.className="feature-intro";
-  status.textContent="A haltelepítési hírek automatikusan, naponta kétszer frissülnek.";
-  container.appendChild(status);
   const list=document.createElement("div");
-  list.style.cssText="display:flex;flex-direction:column;gap:10px;margin-top:12px;";
+  list.style.cssText="display:flex;flex-direction:column;gap:14px;margin-top:12px;";
   container.appendChild(list);
   const loading=document.createElement("p");
   loading.className="mobile-news-empty";
@@ -5730,16 +5726,32 @@ async function renderStockingNews(container) {
     if(!items.length){
       const empty=document.createElement("p");
       empty.className="mobile-news-empty";
-      empty.textContent="Még nem érkezett megjeleníthető hír. Az automatikus gyűjtés az ütemezett frissítésekkel indul.";
+      empty.textContent="Jelenleg nincs megjeleníthető haltelepítési hír.";
       list.appendChild(empty);
     }
     items.slice(0,50).forEach(item=>{
       if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
       const card=document.createElement("article");
       card.style.cssText="padding:14px;background:#1b382a;border:1px solid #477456;border-radius:12px;";
+      if(item.image) {
+        const imageLink=document.createElement("a");
+        imageLink.href=item.url;imageLink.target="_blank";imageLink.rel="noopener noreferrer";
+        imageLink.style.cssText="display:block;margin:-2px -2px 12px;overflow:hidden;border-radius:9px;";
+        const image=document.createElement("img");
+        image.src=item.image;image.alt=item.title;image.loading="lazy";image.decoding="async";
+        image.referrerPolicy="no-referrer";
+        image.style.cssText="display:block;width:100%;aspect-ratio:16/9;max-height:260px;object-fit:cover;background:#10251d;";
+        imageLink.appendChild(image);card.appendChild(imageLink);
+        if(item.imageCredit) {
+          const credit=document.createElement("span");
+          credit.textContent="Fotó: "+item.imageCredit;
+          credit.style.cssText="display:block;margin:-6px 0 10px;color:#a9c5b1;font-size:11px;";
+          card.appendChild(credit);
+        }
+      }
       const link=document.createElement("a");
       link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;
-      link.style.cssText="display:block;color:#f3f7f3;font-size:15px;font-weight:bold;line-height:1.4;text-decoration:none;";
+      link.style.cssText="display:block;color:#f3f7f3;font-size:16px;font-weight:bold;line-height:1.4;text-decoration:none;";
       card.appendChild(link);
       if(item.excerpt){
         const excerpt=document.createElement("p");
