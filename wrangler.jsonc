@@ -23,8 +23,18 @@
       "/sitemap.xml",
       "/robots.txt",
       "/api/news",
-      "/api/events"
+      "/api/events",
+      "/api/haltelepitesek"
     ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "HALTELEPITESI_HIREK",
+      "id": "ADD_CLOUDFLARE_KV_NAMESPACE_ID"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 * * * *"]
   },
   "ai": {
     "binding": "AI"
