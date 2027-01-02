@@ -1576,7 +1576,9 @@ const STOCKING_NEWS_SOURCES = [
   ["HAON – Hajdú-Bihar vármegyei hírek","https://www.haon.hu/"],
   ["SONLINE – Somogy vármegyei hírek","https://www.sonline.hu/"],
   ["VAOL – Vas vármegyei hírek","https://www.vaol.hu/"],
-  ["HEOL – Heves vármegyei hírek","https://www.heol.hu/"]
+  ["HEOL – Heves vármegyei hírek","https://www.heol.hu/"],
+  ["Bodrogmenti Sporthorgász Egyesület","https://berekcsepel.hu/category/haltelepites/"],
+  ["Dunaharaszti Online – horgászati hírek","https://dunaharasztionline.hu/helyihirek/sport/"]
 ];
 
 async function serveStockingNews(request, env) {
