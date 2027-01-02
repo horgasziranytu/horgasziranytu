@@ -1518,7 +1518,7 @@ const STOCKING_NEWS_SOURCES = [
   ["Mátravidéki Erőmű Horgász Egyesület","https://www.mehe.hu/hirek/"],
   ["KEMHESZ","https://kemhesz.hu/"],
   ["Zala Vármegyei Horgászszövetség","https://zalaihorgasz.hu/"],
-  ["HOFESZ","https://hofesz.hu/"],
+  ["HOFESZ","https://www.hofesz.hu/hirek"],
   ["HEBMESZ","https://hebmesz.hu/"],
   ["Bács-HOSZ","https://www.bacs-hosz.hu/"],
   ["HECSMSZ","https://www.horgaszcsmszov.hu/"],
