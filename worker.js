@@ -1578,7 +1578,18 @@ const STOCKING_NEWS_SOURCES = [
   ["VAOL – Vas vármegyei hírek","https://www.vaol.hu/"],
   ["HEOL – Heves vármegyei hírek","https://www.heol.hu/"],
   ["Bodrogmenti Sporthorgász Egyesület","https://berekcsepel.hu/category/haltelepites/"],
-  ["Dunaharaszti Online – horgászati hírek","https://dunaharasztionline.hu/helyihirek/sport/"]
+  ["Dunaharaszti Online – horgászati hírek","https://dunaharasztionline.hu/helyihirek/sport/"],
+  ["Tatabányai „Jószerencsét” Horgász Egyesület","https://eromuto.hu/"],
+  ["Komrai–Hasznosi Horgász Egyesület","https://komra-hasznos.hu/"],
+  ["Hatvani Horgász Egyesület – haltelepítések","https://www.hatvanihe.hu/haltelepitesek/"],
+  ["Mezőlaki Horgászegyesület – Szélmezei Tőzegtavak","https://www.szelmezeitavak.hu/"],
+  ["Kutasi Sporthorgász Egyesület","https://www.kutasito.hu/hirek.php"],
+  ["Öregpotyka Horgász Egyesület","https://www.oregpotyka.hu/"],
+  ["Tavasz Horgászegyesület – Pogányi-tó","https://poganyito.hu/telepitesek/"],
+  ["Bujtosi Horgászegyesület","https://bujtoshe.hu/hirek/"],
+  ["Pécsi Horgász Egyesület","https://www.pecsihe.hu/hirek.php"],
+  ["Balatoni Halgazdálkodási Nonprofit Zrt.","https://balatonihal.hu/hireink/haltelepitesi-hirek/"],
+  ["Park Horgász Egyesület – Isaszeg","https://parkhorgaszegyesulet.eu/"]
 ];
 
 async function serveStockingNews(request, env) {
