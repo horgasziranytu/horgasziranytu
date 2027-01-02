@@ -1546,7 +1546,17 @@ const STOCKING_NEWS_SOURCES = [
   ["Közép-Tisza-Vidéki Horgász Egyesületek Szövetsége","https://kozep-tisza.hu/"],
   ["Szabolcs-Szatmár-Bereg megyei horgászszövetség – Villantó","https://villantomagazin.com/"],
   ["Horgász.hu – országos halhíradó","https://www.horgasz.hu/halhirado/"],
-  ["Fővárosi Horgászegyesületek Szövetsége – FŐHESZ","https://www.fohesz.hu/oldal.php?oldal=haltelepitesek"]
+  ["Fővárosi Horgászegyesületek Szövetsége – FŐHESZ","https://www.fohesz.hu/oldal.php?oldal=haltelepitesek"],
+  ["Komlói Bányász Horgász Egyesület","https://kbhe.hu/"],
+  ["Észak-Magyarországi Horgász Egyesület","https://www.emhe.hu/"],
+  ["Tiszántúli Vízügyi Igazgatóság – Keleti-főcsatorna HE","https://tivizig.hu/"],
+  ["Területi Horgászegyesület – Mezőcsát","https://themezocsat.hupont.hu/"],
+  ["Tógazda Horgász Egyesület – Hársasberki-horgásztó","https://harsasberki.hu/"],
+  ["Bogyiszló Községi Horgász Egyesület","https://bogyiszloihorgasz.hu/"],
+  ["Honvéd Sporthorgász Egyesület","https://honvedshe.hu/"],
+  ["TEOL – Tolna vármegyei hírek","https://www.teol.hu/"],
+  ["ZAOL – Zala vármegyei hírek","https://www.zaol.hu/"],
+  ["Agrárszektor – halgazdálkodási hírek","https://www.agrarszektor.hu/"]
 ];
 
 async function serveStockingNews(request, env) {
