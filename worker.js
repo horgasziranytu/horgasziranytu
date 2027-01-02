@@ -1797,7 +1797,8 @@ function parseStockingHtmlPage(html,pageUrl,sourceName) {
     const title=hofeszListing ? "Haltelepítés – "+rawTitle : rawTitle;
     if(!rawTitle||rawTitle.length>180 || /^(?:h[ií]rek|kezd[oő]lap|f[oő]oldal|telep[ií]t[eé]sek|legfrissebb h[ií]rek|kapcsolat)$/i.test(rawTitle)) continue;
     const blockText=strip(block);
-    if(!isActualStockingNews(title,blockText)) continue;
+    const filterText=hofeszListing ? "Haltelepítés történt: "+blockText : blockText;
+    if(!isActualStockingNews(title,filterText)) continue;
     const date=parseDate(blockText)||parseDate(heading[0]);
     if(!date||date.slice(0,10)<STOCKING_NEWS_MIN_DATE) continue;
     const linkMatch=block.match(/<a\b[^>]*href\s*=\s*(["'])(.*?)\1[^>]*>/i);
