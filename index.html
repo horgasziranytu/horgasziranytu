@@ -5732,15 +5732,16 @@ async function renderStockingNews(container) {
     items.slice(0,50).forEach(item=>{
       if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
       const card=document.createElement("article");
-      card.style.cssText="display:flex;align-items:flex-start;gap:14px;padding:12px;background:#1b382a;border:1px solid #477456;border-radius:12px;";
+      card.style.cssText="display:flex;align-items:stretch;gap:14px;padding:12px;background:#1b382a;border:1px solid #477456;border-radius:12px;";
       if(item.image) {
         const imageLink=document.createElement("a");
         imageLink.href=item.url;imageLink.target="_blank";imageLink.rel="noopener noreferrer";
-        imageLink.style.cssText="display:block;flex:0 0 150px;width:150px;overflow:hidden;border-radius:8px;";
+        imageLink.style.cssText="display:flex;align-self:stretch;flex:0 0 150px;width:150px;min-height:105px;overflow:hidden;border-radius:8px;";
         const image=document.createElement("img");
         image.src=item.image;image.alt=item.title;image.loading="lazy";image.decoding="async";
         // A forrásoldal hotlink-védelme miatt a böngésző alapértelmezett Referer fejlécét használjuk.
-        image.style.cssText="display:block;width:150px;height:105px;object-fit:cover;background:#10251d;";
+        image.style.cssText="display:block;width:150px;height:100%;min-height:105px;object-fit:cover;background:#10251d;";
+        image.onerror=()=>imageLink.remove();
         imageLink.appendChild(image);card.appendChild(imageLink);
       }
       const content=document.createElement("div");
