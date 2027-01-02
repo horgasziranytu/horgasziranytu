@@ -1697,7 +1697,7 @@ function cleanStockingText(value) {
 function cleanStockingExcerpt(value) {
   return cleanStockingText(value)
     .replace(/^(?:(?:Kezd[oő]lap|F[oő]oldal|H[ií]rek|Telep[ií]t[eé]sek|Tudnival[oó]k|Megk[oö]zel[ií]t[eé]s|Horg[aá]szrend|V[ií]zkezel[eé]s|Gal[eé]ria|Rekordok|Versenyek)\\s*){1,12}/i,"")
-    .replace(/\\s*(?:K[oö]vessen minket Facebookon|Legfrissebb h[ií]rek|Kapcsol[oó]d[oó] cikkek|Kor[aá]bbi bejegyz[eé]sek|K[oö]vetkez[oő] bejegyz[eé]s)[\\s\\S]*$/i,"")
+    .replace(/\\s*(?:K[oö]vessen minket Facebookon|Legfrissebb h[ií]rek|Kapcsol[oó]d[oó] cikkek|Kor[aá]bbi bejegyz[eé]sek|K[oö]vetkez[oő] bejegyz[eé]s|Adatkezel[eé]si t[aá]j[eé]koztat[oó]|Impresszum)[\\s\\S]*$/i,"")
     .replace(/\\s+/g," ")
     .trim();
 }
@@ -1821,19 +1821,27 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
   const source=String(html||"");
   const links=[];
   const seen=new Set();
-  for(const match of source.matchAll(/<a\b([^>]*?)href\s*=\s*(["'])(.*?)\2([^>]*)>([\s\S]*?)<\/a>/gi)) {
+  const linkPattern=/<a\\b([^>]*?)href\\s*=\\s*(["'])(.*?)\\2([^>]*)>([\\s\\S]*?)<\\/a>/gi;
+  for(const match of source.matchAll(linkPattern)) {
     const href=decodeNewsEntities(match[3]);
     const anchorText=cleanStockingText(match[5]);
-    const contextStart=Math.max(0,match.index-900);
-    const contextEnd=Math.min(source.length,match.index+1800);
-    const context=cleanStockingText(source.slice(contextStart,contextEnd).replace(/<[^>]*>/g," "));
+    const contextStart=Math.max(0,match.index-1400);
+    const contextEnd=Math.min(source.length,match.index+2400);
+    const context=cleanStockingText(source.slice(contextStart,contextEnd).replace(/<(script|style|nav|header|footer|svg)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi," ").replace(/<[^>]*>/g," "));
+    const haystack=(anchorText+" "+context).toLocaleLowerCase("hu");
     let candidate=false;
     if(sourceName==="HOFESZ") {
-      candidate=/\/hir\//i.test(href) && /telep[ií]t|lehal[aá]sz|feh[eé]rv[aá]rcsurg[oó]|ponty|csuka|s[uü]ll[oő]/i.test(context);
+      candidate=/(?:\\/hir(?:ek)?\\/|\\/hirek\\/)/i.test(href) &&
+        /telep[ií]t|lehal[aá]sz|feh[eé]rv[aá]rcsurg[oó]|ponty|csuka|s[uü]ll[oő]/i.test(haystack);
+    } else if(sourceName==="Kutasi Sporthorgász Egyesület") {
+      candidate=/(?:hirek\\.php|haltelep)/i.test(href) &&
+        /haltelep[ií]t|telep[ií]t[eé]s|ponty|csuka|s[uü]ll[oő]|harcsa/i.test(haystack);
     } else if(sourceName==="Pécsi Horgász Egyesület") {
-      candidate=/hirek\.php\?id=/i.test(href) && /haltelep[ií]t|halbeszerz[eé]s|telep[ií]t[eé]s/i.test(context);
+      candidate=/hirek\\.php\\?[^"' ]*id=/i.test(href) &&
+        /haltelep[ií]t|halbeszerz[eé]s|telep[ií]t[eé]s/i.test(haystack);
     } else if(sourceName==="Balatoni Halgazdálkodási Nonprofit Zrt.") {
-      candidate=/\/hireink\//i.test(href) && /telep[ií]t|halsz[aá]ll[ií]t[oó]/i.test(context);
+      candidate=/\\/hireink\\//i.test(href) &&
+        /telep[ií]t|halsz[aá]ll[ií]t[oó]|ponty|s[uü]ll[oő]/i.test(haystack);
     }
     if(!candidate) continue;
     try {
@@ -1844,7 +1852,8 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
     } catch {}
   }
   const results=[];
-  for(const link of links.slice(0,2)) {
+  // Egy híroldalról legfeljebb négy kapcsolt cikket kérünk le, hogy a források friss telepítései se maradjanak ki.
+  for(const link of links.slice(0,4)) {
     try {
       const response=await fetch(link.url,{
         headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
@@ -1854,10 +1863,10 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
       const articleHtml=(await response.text()).slice(0,350000);
       let parsed=parseStockingHtmlPage(articleHtml,response.url||link.url,sourceName);
       if(!parsed.length) {
-        const heading=(articleHtml.match(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/i)||[])[1]||link.anchorText;
+        const heading=(articleHtml.match(/<h[1-3]\\b[^>]*>([\\s\\S]*?)<\\/h[1-3]>/i)||[])[1]||link.anchorText;
         const title=cleanStockingText(heading);
         const body=extractStockingArticleExcerpt(articleHtml);
-        const dateMatch=articleHtml.match(/(20\d{2})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
+        const dateMatch=articleHtml.match(/(20\\d{2})[.\\-/]\\s*(\\d{1,2})[.\\-/]\\s*(\\d{1,2})/);
         if(title && body && dateMatch && isActualStockingNews(title,body)) {
           parsed=[{title,url:response.url||link.url,pubDate:new Date(Date.UTC(+dateMatch[1],+dateMatch[2]-1,+dateMatch[3])).toISOString(),source:sourceName,excerpt:formatStockingExcerpt(body,420)}];
         }
@@ -1869,7 +1878,6 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
   }
   return results;
 }
-
 async function collectStockingNews(env) {
   if (!env.HALTELEPITESI_HIREK) throw new Error("Hiányzik a HALTELEPITESI_HIREK KV binding.");
   const oldStored=await env.HALTELEPITESI_HIREK.get(STOCKING_NEWS_KEY);
