@@ -1556,7 +1556,13 @@ const STOCKING_NEWS_SOURCES = [
   ["Honvéd Sporthorgász Egyesület","https://honvedshe.hu/"],
   ["TEOL – Tolna vármegyei hírek","https://www.teol.hu/"],
   ["ZAOL – Zala vármegyei hírek","https://www.zaol.hu/"],
-  ["Agrárszektor – halgazdálkodási hírek","https://www.agrarszektor.hu/"]
+  ["Agrárszektor – halgazdálkodási hírek","https://www.agrarszektor.hu/"],
+  ["Dunaújvárosi Sporthorgász Egyesület","https://dshe.hu/"],
+  ["Baross Gábor Horgászegyesület","https://harosihorgaszat.com/"],
+  ["Kapos.hu – Somogy vármegyei hírek","https://kapos.hu/"],
+  ["DunaOnline – Dunaújváros és térsége","https://dunaonline.hu/"],
+  ["BEOL – Békés vármegyei hírek","https://www.beol.hu/"],
+  ["SZOLJON – Jász-Nagykun-Szolnok hírek","https://www.szoljon.hu/"]
 ];
 
 async function serveStockingNews(request, env) {
