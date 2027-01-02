@@ -1821,7 +1821,7 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
   const source=String(html||"");
   const links=[];
   const seen=new Set();
-  for(const match of source.matchAll(/<a\\b([^>]*?)href\\s*=\\s*(["'])(.*?)\\2([^>]*)>([\\s\\S]*?)<\\/a>/gi)) {
+  for(const match of source.matchAll(/<a\b([^>]*?)href\s*=\s*(["'])(.*?)\2([^>]*)>([\s\S]*?)<\/a>/gi)) {
     const href=decodeNewsEntities(match[3]);
     const anchorText=cleanStockingText(match[5]);
     const contextStart=Math.max(0,match.index-900);
@@ -1829,11 +1829,11 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
     const context=cleanStockingText(source.slice(contextStart,contextEnd).replace(/<[^>]*>/g," "));
     let candidate=false;
     if(sourceName==="HOFESZ") {
-      candidate=/\\/hir\\//i.test(href) && /telep[ií]t|lehal[aá]sz|feh[eé]rv[aá]rcsurg[oó]|ponty|csuka|s[uü]ll[oő]/i.test(context);
+      candidate=/\/hir\//i.test(href) && /telep[ií]t|lehal[aá]sz|feh[eé]rv[aá]rcsurg[oó]|ponty|csuka|s[uü]ll[oő]/i.test(context);
     } else if(sourceName==="Pécsi Horgász Egyesület") {
-      candidate=/hirek\\.php\\?id=/i.test(href) && /haltelep[ií]t|halbeszerz[eé]s|telep[ií]t[eé]s/i.test(context);
+      candidate=/hirek\.php\?id=/i.test(href) && /haltelep[ií]t|halbeszerz[eé]s|telep[ií]t[eé]s/i.test(context);
     } else if(sourceName==="Balatoni Halgazdálkodási Nonprofit Zrt.") {
-      candidate=/\\/hireink\\//i.test(href) && /telep[ií]t|halsz[aá]ll[ií]t[oó]/i.test(context);
+      candidate=/\/hireink\//i.test(href) && /telep[ií]t|halsz[aá]ll[ií]t[oó]/i.test(context);
     }
     if(!candidate) continue;
     try {
@@ -1854,10 +1854,10 @@ async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
       const articleHtml=(await response.text()).slice(0,350000);
       let parsed=parseStockingHtmlPage(articleHtml,response.url||link.url,sourceName);
       if(!parsed.length) {
-        const heading=(articleHtml.match(/<h[1-3]\\b[^>]*>([\\s\\S]*?)<\\/h[1-3]>/i)||[])[1]||link.anchorText;
+        const heading=(articleHtml.match(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/i)||[])[1]||link.anchorText;
         const title=cleanStockingText(heading);
         const body=extractStockingArticleExcerpt(articleHtml);
-        const dateMatch=articleHtml.match(/(20\\d{2})[.\\-/]\\s*(\\d{1,2})[.\\-/]\\s*(\\d{1,2})/);
+        const dateMatch=articleHtml.match(/(20\d{2})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
         if(title && body && dateMatch && isActualStockingNews(title,body)) {
           parsed=[{title,url:response.url||link.url,pubDate:new Date(Date.UTC(+dateMatch[1],+dateMatch[2]-1,+dateMatch[3])).toISOString(),source:sourceName,excerpt:formatStockingExcerpt(body,420)}];
         }
