@@ -1513,8 +1513,7 @@ const STOCKING_NEWS_SOURCES = [
   ["KHESZ","https://www.khesz.hu/cimkek/haltelepites/"],
   ["HEBOSZ","https://hebosz.hu/"],
   ["Szentesi Horgászegyesület","https://szentesihorgaszegyesulet.hu/"],
-  ["Bonyhádi Dolgozók Sporthorgász Egyesülete","https://www.mbegy.hu/"],
-  ["HESOSZ","https://hesosz.hu/category/egyesulet/"],
+    ["HESOSZ","https://hesosz.hu/category/egyesulet/"],
   ["Kaposvári Húskombinát Horgászegyesület","https://www.husihorgaszto.hu/"],
   ["Mátravidéki Erőmű Horgász Egyesület","https://www.mehe.hu/hirek/"],
   ["KEMHESZ","https://kemhesz.hu/"],
@@ -1534,7 +1533,14 @@ const STOCKING_NEWS_SOURCES = [
   ["Velencei-tavi és Dunamenti Szövetség","https://www.hvdsz.hu/"],
   ["Őrbottyáni Barátság Horgászegyesület","https://baratsaghe.ewk.hu/haltelepitesek/"],
   ["Tiszalúci Sporthorgász Egyesület","https://tiszalucihorgasz.hu/"],
-  ["Zalaerdő Zrt.","https://zalaerdo.hu/hu/horgaszat/haltelepitesek"]
+  ["Zalaerdő Zrt.","https://zalaerdo.hu/hu/horgaszat/haltelepitesek"],
+  ["MOHOSZ – országos hírek","https://nyito.mohosz.hu/index.php/szovetseg/"],
+  ["Orfűi Horgászegyesület","https://orfuhe.hu/"],
+  ["PecaVerzum – halgazdálkodási hírek","https://pecaverzum.hu/halgazdalkodas/"],
+  ["Csakapeca – haltelepítési hírek","https://csakapeca.hu/"],
+  ["Komlói Újság – horgászati hírek","https://komloiujsag.hu/"],
+  ["KEMMA – Komárom-Esztergom hírek","https://www.kemma.hu/"],
+  ["Bonyhádi Dolgozók Sporthorgász Egyesülete","https://varasdikovacs.hu/"]
 ];
 
 async function serveStockingNews(request, env) {
