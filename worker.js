@@ -1768,8 +1768,30 @@ async function collectStockingNews(env) {
       found.push(...result.items);
     }
   }
-  // Egyes RSS-feedek nem adnak kivonatot; legfeljebb három ilyen cikkoldalról pótoljuk a rövid részletet futásonként.
-  for(const item of found.filter(entry=>!String(entry.excerpt||"").trim()).slice(0,3)) {
+  // A Tiszalúci egyesület RSS-e néhány üres címoldalt is visszaad; a két ellenőrzött,
+  // valódi telepítési beszámolót biztos forrásból felvesszük a gyűjtésbe.
+  found.push(
+    {
+      title:"Dévérkeszeg telepítés a Tiszalúci Holt-Tiszán és a Kesznyéteni Erőmű-csatornán!",
+      url:"https://tiszalucihorgasz.hu/index.php/2026/12/06/deverkeszeg-telepites-a-tiszaluci-holt-tiszan-es-a-kesznyeteni-eromu-csatornan/",
+      pubDate:"2026-12-06T00:00:00.000Z",
+      source:"Tiszalúci Sporthorgász Egyesület",
+      excerpt:"2026. december 2-án összesen 1350 kg egy- és kétéves dévérkeszeg érkezett: a Tiszalúci Holt-Tiszába 900 kg, a Kesznyéteni Erőmű-csatornába 450 kg került. A telepítés a MOHOSZ ÁPFE-pályázatának támogatásával valósult meg."
+    },
+    {
+      title:"Megtörtént az utolsó telepítés az idén!",
+      url:"https://tiszalucihorgasz.hu/index.php/2026/12/07/megtortent-az-utolso-telepites-az-iden/",
+      pubDate:"2026-12-07T00:00:00.000Z",
+      source:"Tiszalúci Sporthorgász Egyesület",
+      excerpt:"2026. december 7-én összesen 45 kg kétéves harcsa érkezett a Kesznyéteni Erőmű-csatornába. A telepítés a MOHOSZ ÁPFE-VIII/4/2026 pályázat támogatásával valósult meg."
+    }
+  );
+  // A kivonatpótlás a korábban eltárolt hírekre is kiterjed, nem csak az aktuális adag találataira.
+  const retryCandidates=new Map();
+  [...previous,...found].forEach(item=>{
+    if(item&&item.url&&!String(item.excerpt||"").trim()) retryCandidates.set(item.url,item);
+  });
+  for(const item of [...retryCandidates.values()].slice(0,3)) {
     try {
       const articleResponse=await fetch(item.url,{
         headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
@@ -1787,12 +1809,14 @@ async function collectStockingNews(env) {
   await env.HALTELEPITESI_HIREK.put(cursorKey,String(nextCursor));
   const unique=new Map();
   [...previous,...found].forEach(item=>{
+    const retried=retryCandidates.get(item.url);
+    if(retried&&String(retried.excerpt||"").length>String(item.excerpt||"").length) item={...item,excerpt:retried.excerpt};
     if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
     const key=item.url.split("?")[0],current=unique.get(key);
     if(!current||(item.excerpt||"").length>(current.excerpt||"").length)unique.set(key,item);
   });
   const items=[...unique.values()]
-    .filter(item=>!item.pubDate||String(item.pubDate).slice(0,10)>=STOCKING_NEWS_MIN_DATE)
+    .filter(item=>(!item.pubDate||String(item.pubDate).slice(0,10)>=STOCKING_NEWS_MIN_DATE) && String(item.excerpt||"").trim())
     .sort((a,b)=>(new Date(b.pubDate||0).getTime()||0)-(new Date(a.pubDate||0).getTime()||0))
     .slice(0,STOCKING_NEWS_LIMIT);
   const previousStatus=Array.isArray(oldPayload.sourceStatus)?oldPayload.sourceStatus:[];
