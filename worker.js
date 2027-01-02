@@ -1613,7 +1613,7 @@ async function serveStockingNews(request, env) {
       const rawDate=item.pubDate||item.date||"";
       let parsedDate=new Date(rawDate);
       if(!Number.isFinite(parsedDate.getTime())) {
-        const match=String(rawDate).match(/^(\\d{4})[.\\-/](\\d{1,2})[.\\-/](\\d{1,2})/);
+        const match=String(rawDate).match(/^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
         if(match) parsedDate=new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3])));
       }
       return {
@@ -1621,9 +1621,9 @@ async function serveStockingNews(request, env) {
         url:String(item.url||item.link||"").trim(),
         pubDate:Number.isFinite(parsedDate.getTime())?parsedDate.toISOString():null,
         source:String(item.source||item.searchSource||"").trim(),
-        excerpt:String(item.excerpt||item.description||"").replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim().slice(0,420)
+        excerpt:String(item.excerpt||item.description||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,420)
       };
-    }).filter(item=>item.title && /^https:\\/\\//i.test(item.url));
+    }).filter(item=>item.title && /^https:\/\//i.test(item.url));
     const payload={
       updatedAt:raw?.updatedAt||null,
       items,
