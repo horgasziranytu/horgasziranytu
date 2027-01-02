@@ -1633,12 +1633,14 @@ function renderBojliCard(item) {
   if(item.horgaszhelyekSzama) facts.push("Horgászhelyek: "+item.horgaszhelyekSzama);
   if(facts.length){const summary=document.createElement("p");summary.className="info";summary.textContent=facts.join(" • ");card.appendChild(summary);}
   const details=document.createElement("button");details.type="button";details.className="details-button";
-  details.textContent="Részletes tóadatlap";details.onclick=()=>openBojliDetails(item);card.appendChild(details);
+  details.textContent="Részletes tóadatlap";details.onclick=()=>openBojliDetails(item,card);card.appendChild(details);
   return card;
 }
 
-function openBojliDetails(item) {
+function openBojliDetails(item,card) {
   const modal=document.getElementById("accommodationModal");modal.innerHTML="";modal.style.display="block";
+  modal.style.margin="0 0 20px";
+  if(card&&card.parentNode) card.after(modal);
   const content=document.createElement("div");content.className="item";content.style.maxWidth="850px";
   content.style.margin="20px auto";content.style.padding="20px";
   const close=document.createElement("button");close.type="button";close.textContent="Bezárás";
@@ -1679,7 +1681,7 @@ function openBojliDetails(item) {
     const email=document.createElement("a");email.href="mailto:"+address;email.textContent=address;
     email.style.display="block";content.appendChild(email);
   });}
-  modal.appendChild(content);modal.scrollIntoView({behavior:"smooth",block:"start"});
+  modal.appendChild(content);modal.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 async function loadHorgaszszallasok() {
