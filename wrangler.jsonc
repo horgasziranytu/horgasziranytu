@@ -30,7 +30,7 @@
   "kv_namespaces": [
     {
       "binding": "HALTELEPITESI_HIREK",
-      "id": "ADD_CLOUDFLARE_KV_NAMESPACE_ID"
+      "id": "e269b9d6372849e387f0498963f26e1a"
     }
   ],
   "triggers": {
