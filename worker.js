@@ -1672,7 +1672,7 @@ function parseStockingFeed(xml, feedUrl, sourceName) {
     const date=new Date(rawDate);
     if(!title || !safeUrl || !Number.isFinite(date.getTime())) return null;
     if(date.toISOString().slice(0,10)<STOCKING_NEWS_MIN_DATE) return null;
-    if(!/haltelep[ií]t|telep[ií]tett hal|ivad[eé]k kihelyez/i.test(title+" "+excerpt)) return null;
+    if(!isActualStockingNews(title,excerpt)) return null;
     return {
       title:decodeNewsEntities(title).replace(/\s+/g," ").trim(),
       url:safeUrl,
@@ -1681,6 +1681,16 @@ function parseStockingFeed(xml, feedUrl, sourceName) {
       excerpt:decodeNewsEntities(excerpt).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,420)
     };
   }).filter(Boolean);
+}
+
+function isActualStockingNews(title, excerpt) {
+  const titleText=String(title||"").toLocaleLowerCase("hu");
+  const bodyText=String(excerpt||"").toLocaleLowerCase("hu");
+  const combined=titleText+" "+bodyText;
+  // Ezek önmagukban nem telepítési beszámolók.
+  if(/\b(?:[aá]ll[aá]sp[aá]ly[aá]zat|hivat[aá]sos hal[oő]r|horg[aá]szati tilalom|ragadoz[oó]hal.?tilalom|eln[oö]ki [eé]v[eé]rt[eé]kel[oő]|[aá]ltal[aá]nos v[eé]lem[eé]ny|[oö]nmag[aá]ban nem el[eé]g)\b/i.test(titleText)) return false;
+  // Valós cselekményt, telepítési eseményt vagy konkrét telepítési bejelentést keresünk.
+  return /(?:telep[ií]tett(?:ek|[uü]nk|[eé]k)?|telep[ií]t[eé]st v[eé]gzett|telep[ií]t[eé]sre ker[uü]lt|telep[ií]t[eé]sre ker[uü]l|telep[ií]t[eé]s[eé]t|telep[ií]t[eé]s[eé]nek|telep[ií]t[eé]s[eé]re|telep[ií]t[eé]s[eé]vel|telep[ií]t[eé]s[eé]t|halak? [eé]rkezett|ivad[eé]k [eé]rkezett|kihelyez[eé]sre ker[uü]lt|kihelyeztek|kihelyez[eé]s[eé]t|telep[ií]t[uü]nk|telep[ií]t[eé]s[eé]t tervez|ker[uü]l sor.*telep[ií]t)/i.test(combined);
 }
 
 function discoverStockingFeed(html, pageUrl) {
