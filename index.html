@@ -1280,6 +1280,7 @@ footer{text-align:center;color:#a8c8b5;padding:25px;font-size:12px}
   </div>
 </div>
   <button onclick="showPage('Horgaszszallasok',this)"><span>🏕️</span>Horgászszállások</button>
+  <button onclick="showPage('BojlisTavak',this)">Bojlis tavak</button>
 </div>
 
 <div id="featureButtons" class="feature-buttons" aria-label="További horgászati funkciók">
@@ -1403,6 +1404,7 @@ const HORGASZBOLTOK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1v
 const VIZTERULET_PARTNEREK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=30395675&single=true&output=csv";
 const CSALIAUTOMATAK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=950450823&single=true&output=csv";
 const HORGASZSZALLASOK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=332550291&single=true&output=csv";
+const BOJLIS_TAVAK_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMcBmzzgHjk685QzD_WTZm9pAdSqVwa6L-rllYMaY7xc8YLOWugs2enmVdHe7bsFqcfmdytgIZMkKM/pub?gid=1124651759&single=true&output=csv";
 const WATER_LEVEL_API_URL = "https://script.google.com/macros/s/AKfycbzWbMJJHzj1-edanxqoY9hGcREa-6bxhBR-SvdhHQKaS34GPBUpR1ySPQbP9dRKS6XOGQ/exec";
 const data = {
   Vizteruletek: [],
@@ -1414,6 +1416,7 @@ const data = {
   VizteruletPartnerek: [],
   Csaliautomatak: [],
   Horgaszszallasok: [],
+  BojlisTavak: [],
   Halorok: []
 };
 let current = null;
@@ -1425,7 +1428,8 @@ const pageTitles = {
   Solyazohelyek:"Sólyázóhelyek",
   Horgaszboltok:"Horgászboltok",
   Csaliautomatak:"Csaliautomaták",
-  Horgaszszallasok:"Horgászszállások"
+  Horgaszszallasok:"Horgászszállások",
+  BojlisTavak:"Bojlis tavak"
 };
 
 const loadingStatus = {
@@ -1434,7 +1438,8 @@ const loadingStatus = {
   Solyazohelyek:"Sólyázóhelyek betöltése...",
   Horgaszboltok:"Horgászboltok betöltése...",
   Csaliautomatak:"Csaliautomaták betöltése...",
-  Horgaszszallasok:"Horgászszállások betöltése..."
+  Horgaszszallasok:"Horgászszállások betöltése...",
+  BojlisTavak:"Bojlis tavak betöltése..."
 };
 
 function setStatus(message, type = "loading") {
@@ -1576,6 +1581,107 @@ async function loadWaterData() {
     }
   }
 }
+
+async function loadBojlisTavak() {
+  try {
+    const response = await fetch(BOJLIS_TAVAK_CSV_URL);
+    if (!response.ok) throw new Error("Bojlis tavak CSV betöltési hiba: " + response.status);
+    const rows = parseCSV(await response.text());
+    data.BojlisTavak = rows.map(item => {
+      const n = normalizeRow(item);
+      const phone = n["telefon"] || "";
+      return {
+        id:n["toid"]||"", nev:n["toneve"]||"", telepules:n["telepules"]||"",
+        megye:n["varmegye"]||"", orszag:n["orszag"]||"", terulet:n["teruletha"]||"",
+        gpsLat:n["gpslat"]||"", gpsLon:n["gpslon"]||"",
+        telefon:phone.startsWith("#")||phone.toLowerCase().includes("error")?"":phone,
+        email:n["email"]||"", weboldal:n["weboldal"]||"",
+        foglalasiLink:n["foglalasilink"]||"", horgaszrendLink:n["horgaszrendlink"]||"",
+        csonakHasznalat:n["csonakhasznalat"]||"", behordas:n["szerlekbehordas"]||n["szerelékbehordas"]||"",
+        satorozas:n["satorozas"]||"", parkolas:n["parkolashorgaszallasnal"]||"",
+        zuhany:n["zuhany"]||"", horgaszhelyek:n["kulonallohorgaszhelyek"]||"",
+        cAndRJegy:n["catchreleasejegy"]||"", szepKartya:n["szepkartya"]||"",
+        adatStatusz:n["adatstatusz"]||"", ellenorzesDatum:n["ellenorzesdatum"]||"",
+        megjegyzes:n["megjegyzes"]||"", horgaszhelyekSzama:n["horgaszhelyekszama"]||"",
+        jegytipus:n["jegytipus"]||"", catchRelease:n["catchrelease"]||""
+      };
+    }).filter(item=>item.nev);
+    console.log("Bojlis tavak betöltve:",data.BojlisTavak.length);
+    if(current==="BojlisTavak"){
+      const county=document.getElementById("countyFilter");
+      county.innerHTML='<option value="">Minden megye</option>';
+      [...new Set(data.BojlisTavak.map(item=>item.megye).filter(Boolean))]
+        .sort((a,b)=>a.localeCompare(b,"hu")).forEach(value=>{
+          const option=document.createElement("option"); option.value=value; option.textContent=value; county.appendChild(option);
+        });
+      setStatus(data.BojlisTavak.length+" bojlis tó betöltve","success");
+      filterItems();
+    }
+  } catch(error) {
+    console.error("Bojlis tavak betöltése sikertelen:",error);
+    if(current==="BojlisTavak") setStatus("Nem sikerült betölteni a bojlis tavakat. Kérjük, próbáld újra később.","error");
+  }
+}
+
+function renderBojliCard(item) {
+  const card=document.createElement("div"); card.className="item";
+  const title=document.createElement("strong"); title.textContent=item.nev; card.appendChild(title);
+  const place=document.createElement("p"); place.className="info";
+  place.textContent=[item.telepules,item.megye].filter(Boolean).join(" • "); card.appendChild(place);
+  const facts=[];
+  if(item.terulet) facts.push("Terület: "+item.terulet+" ha");
+  if(item.horgaszhelyekSzama) facts.push("Horgászhelyek: "+item.horgaszhelyekSzama);
+  if(facts.length){const summary=document.createElement("p");summary.className="info";summary.textContent=facts.join(" • ");card.appendChild(summary);}
+  const details=document.createElement("button");details.type="button";details.className="details-button";
+  details.textContent="Részletes tóadatlap";details.onclick=()=>openBojliDetails(item);card.appendChild(details);
+  return card;
+}
+
+function openBojliDetails(item) {
+  const modal=document.getElementById("accommodationModal");modal.innerHTML="";modal.style.display="block";
+  const content=document.createElement("div");content.className="item";content.style.maxWidth="850px";
+  content.style.margin="20px auto";content.style.padding="20px";
+  const close=document.createElement("button");close.type="button";close.textContent="Bezárás";
+  close.onclick=()=>{modal.style.display="none";};content.appendChild(close);
+  const title=document.createElement("h2");title.textContent=item.nev;content.appendChild(title);
+  addDetail(content,"Település",[item.telepules,item.megye,item.orszag].filter(Boolean).join(", "));
+  addDetail(content,"Vízterület",item.terulet?item.terulet+" ha":"");
+  addDetail(content,"Horgászhelyek száma",item.horgaszhelyekSzama);
+  addDetail(content,"Különálló horgászhelyek",item.horgaszhelyek);
+  addDetail(content,"Jegytípusok",item.jegytipus);
+  addDetail(content,"Csónakhasználat",item.csonakHasznalat);
+  addDetail(content,"Szerelék behordása",item.behordas);
+  addDetail(content,"Sátorozás",item.satorozas);
+  addDetail(content,"Parkolás",item.parkolas);
+  addDetail(content,"Zuhanyzó",item.zuhany);
+  addDetail(content,"Catch & Release jegy",item.cAndRJegy);
+  addDetail(content,"Halelviteli / C&R szabály",item.catchRelease);
+  addDetail(content,"SZÉP-kártya",item.szepKartya);
+  addDetail(content,"Adatellenőrzés",item.adatStatusz);
+  addDetail(content,"Ellenőrzés dátuma",item.ellenorzesDatum);
+  addDetail(content,"További tudnivalók",item.megjegyzes);
+  if(item.gpsLat&&item.gpsLon){
+    const lat=item.gpsLat.replace(",",".");const lon=item.gpsLon.replace(",",".");
+    const map=document.createElement("a");map.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(lat+","+lon);
+    map.target="_blank";map.rel="noopener noreferrer";map.textContent="Helyszín megnyitása térképen";
+    map.style.display="block";map.style.margin="10px 0";content.appendChild(map);
+  }
+  [["Weboldal",item.weboldal],["Foglalás",item.foglalasiLink],["Horgászrend",item.horgaszrendLink]].forEach(([label,value])=>{
+    if(!value)return;try{const url=new URL(value);if(!["https:","http:"].includes(url.protocol))return;
+      const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
+      link.textContent=label+" megnyitása";link.style.display="block";link.style.margin="8px 0";content.appendChild(link);
+    }catch(e){}
+  });
+  if(item.telefon){const phone=document.createElement("a");phone.href="tel:"+item.telefon.replace(/[^\d+]/g,"");
+    phone.textContent="Telefon: "+item.telefon;phone.style.display="block";content.appendChild(phone);}
+  if(item.email){item.email.split(";").map(v=>v.trim()).filter(Boolean).forEach(address=>{
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))return;
+    const email=document.createElement("a");email.href="mailto:"+address;email.textContent=address;
+    email.style.display="block";content.appendChild(email);
+  });}
+  modal.appendChild(content);window.scrollTo({top:0,behavior:"smooth"});
+}
+
 async function loadHorgaszszallasok() {
   try {
     const response = await fetch(HORGASZSZALLASOK_CSV_URL);
@@ -2998,17 +3104,17 @@ const waterFilter = document.getElementById("waterFilter");
 
 if (countyFilter) {
   countyFilter.style.display =
-    (page === "Horgaszboltok" || page === "Horgaszszallasok")
+    (page === "Horgaszboltok" || page === "Horgaszszallasok" || page === "BojlisTavak")
       ? "block"
       : "none";
 
   countyFilter.value = "";
 
-  if (page === "Horgaszszallasok") {
+  if (page === "Horgaszszallasok" || page === "BojlisTavak") {
     countyFilter.innerHTML = '<option value="">Minden megye</option>';
 
     const counties = [...new Set(
-      (data.Horgaszszallasok || [])
+      (page === "BojlisTavak" ? data.BojlisTavak : data.Horgaszszallasok || [])
         .map(item => (item.megye || "").trim())
         .filter(Boolean)
     )].sort((a, b) => a.localeCompare(b, "hu"));
@@ -3078,6 +3184,7 @@ if (waterFilter) {
 } else {
   render(data[current]);
   renderShopMap(data[current]);
+  if (page === "BojlisTavak" && !data.BojlisTavak.length) loadBojlisTavak();
 }
 }
 function addDetail(card, label, value) {
@@ -3792,6 +3899,11 @@ function render(items) {
       return;
     }
 
+    if (current === "BojlisTavak") {
+      box.appendChild(renderBojliCard(item));
+      return;
+    }
+
     const card = document.createElement("div");
     card.className = "item";
 
@@ -3975,6 +4087,10 @@ function filterItems() {
       return itemCounty.toLocaleLowerCase("hu") ===
         county.toLocaleLowerCase("hu");
     });
+  }
+
+  if (current === "BojlisTavak" && county) {
+    items = items.filter(item => (item.megye || "").trim().toLocaleLowerCase("hu") === county.toLocaleLowerCase("hu"));
   }
 
   if (current === "Horgaszszallasok") {
