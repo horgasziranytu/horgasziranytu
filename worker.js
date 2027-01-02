@@ -1541,7 +1541,12 @@ const STOCKING_NEWS_SOURCES = [
   ["Csakapeca – haltelepítési hírek","https://csakapeca.hu/"],
   ["Komlói Újság – horgászati hírek","https://komloiujsag.hu/"],
   ["KEMMA – Komárom-Esztergom hírek","https://www.kemma.hu/"],
-  ["Bonyhádi Dolgozók Sporthorgász Egyesülete","https://varasdikovacs.hu/"]
+  ["Bonyhádi Dolgozók Sporthorgász Egyesülete","https://varasdikovacs.hu/"],
+  ["Tolna Vármegyei Horgászegyesületek Szövetsége – TOHOSZ","https://www.tohosz.hu/"],
+  ["Közép-Tisza-Vidéki Horgász Egyesületek Szövetsége","https://kozep-tisza.hu/"],
+  ["Szabolcs-Szatmár-Bereg megyei horgászszövetség – Villantó","https://villantomagazin.com/"],
+  ["Horgász.hu – országos halhíradó","https://www.horgasz.hu/halhirado/"],
+  ["Fővárosi Horgászegyesületek Szövetsége – FŐHESZ","https://www.fohesz.hu/oldal.php?oldal=haltelepitesek"]
 ];
 
 async function serveStockingNews(request, env) {
