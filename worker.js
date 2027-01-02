@@ -1793,7 +1793,7 @@ function parseStockingHtmlPage(html,pageUrl,sourceName) {
     const end=i+1<headings.length?headings[i+1].index:source.length;
     const block=source.slice(start,Math.min(end,start+12000));
     const title=strip(heading[2]);
-    if(!title||title.length>180) continue;
+    if(!title||title.length>180 || /^(?:h[ií]rek|kezd[oő]lap|f[oő]oldal|telep[ií]t[eé]sek|legfrissebb h[ií]rek|kapcsolat)$/i.test(title)) continue;
     const blockText=strip(block);
     const combined=title+" "+blockText;
     if(!isActualStockingNews(title,blockText)) continue;
