@@ -1779,7 +1779,8 @@ function extractStockingImageDetails(markup,baseUrl) {
     if(tag.endsWith("credit") && value) credit=value;
     if(tag.endsWith("license") && value) license=value;
   }
-  if(!credit || !/creativecommons\.org\/(?:licenses|publicdomain)\//i.test(license)) return null;
+  // Az eredeti cikkoldal által megosztott OG/Twitter vagy RSS-képet használjuk előnézetként.
+  // A képet nem töltjük át és nem tároljuk; a kártya a forráscikkre mutat.
   let candidate="";
   for(const match of metaTags) {
     const attrs={};
