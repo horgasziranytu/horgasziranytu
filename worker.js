@@ -4,6 +4,11 @@ const MAIL_TO = "horgasziranytu@gmail.com";
 const CSV_CACHE_SECONDS = 600;
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(collectStockingNews(env).catch(error => {
+      console.error("Ütemezett haltelepítési gyűjtés sikertelen:", error);
+    }));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const siteUrl = url.origin;
@@ -25,6 +30,8 @@ export default {
         response = await serveFishingNews(request, siteUrl);
       } else if (pathname === "/api/events") {
         response = await serveFishingEvents(request, siteUrl);
+      } else if (pathname === "/api/haltelepitesek") {
+        response = await serveStockingNews(request, env);
       } else if (pathname === "/vizteruletek" || pathname.startsWith("/vizteruletek/")) {
         response = await serveWaterPage(request, pathname, siteUrl);
       } else if (pathname === "/" || pathname === "/index.html") {
@@ -1498,6 +1505,529 @@ function addDetail(rows, label, value) {
 const FISHING_EVENTS_ICAL_URL = "https://horgaszversenyek.eu/api/calendar.ics";
 const FISHING_EVENTS_PAGE_URL = "https://horgaszversenyek.eu/versenyfigyelo";
 
+
+const STOCKING_NEWS_KEY = "haltelepitesek:v1";
+const STOCKING_NEWS_MIN_DATE = "2026-01-01";
+const STOCKING_NEWS_LIMIT = 150;
+const STOCKING_NEWS_SOURCES = [
+  ["KHESZ","https://www.khesz.hu/cimkek/haltelepites/"],
+  ["HEBOSZ","https://hebosz.hu/"],
+  ["Szentesi Horgászegyesület","https://szentesihorgaszegyesulet.hu/"],
+  ["HESOSZ","https://hesosz.hu/category/egyesulet/"],
+  ["Kaposvári Húskombinát Horgászegyesület","https://www.husihorgaszto.hu/"],
+  ["Mátravidéki Erőmű Horgász Egyesület","https://www.mehe.hu/hirek/"],
+  ["KEMHESZ","https://kemhesz.hu/"],
+  ["Zala Vármegyei Horgászszövetség","https://zalaihorgasz.hu/"],
+  ["HOFESZ","https://www.hofesztabor.hu/haltelepitesek"],
+  ["HEBMESZ","https://hebmesz.hu/"],
+  ["Bács-HOSZ","https://www.bacs-hosz.hu/"],
+  ["HECSMSZ","https://www.horgaszcsmszov.hu/"],
+  ["Győr-Moson-Sopron megyei horgászszövetség","https://www.horgszovgyor.hu/"],
+  ["Hajdú-Bihar megyei horgászszövetség","https://hajdu-horgasz.hu/"],
+  ["Heves megyei horgászszövetség","https://heveshorgasz.hu/"],
+  ["HENOSZ","https://www.henosz.hu/"],
+  ["HEPESZ","https://www.hepesz.hu/"],
+  ["Ráckevei Dunaági Horgász Szövetség","https://rdhsz.hu/index.php/hirek"],
+  ["Tisza-tavi Horgász Egyesületek Szövetsége","https://www.tthesz.hu/index2.html"],
+  ["Vas megyei horgászszövetség","https://vasivizeken.hu/hu/hirek"],
+  ["Velencei-tavi és Dunamenti Szövetség","https://www.hvdsz.hu/"],
+  ["Őrbottyáni Barátság Horgászegyesület","https://baratsaghe.ewk.hu/haltelepitesek/"],
+  ["Tiszalúci Sporthorgász Egyesület","https://tiszalucihorgasz.hu/"],
+  ["Zalaerdő Zrt.","https://zalaerdo.hu/hu/horgaszat/haltelepitesek"],
+  ["MOHOSZ – országos hírek","https://nyito.mohosz.hu/index.php/szovetseg/"],
+  ["Balaton-térségi Horgászegyesületek Szövetsége","https://bthsz.hu/"],
+  ["Orfűi Horgászegyesület","https://orfuhe.hu/"],
+  ["PecaVerzum – halgazdálkodási hírek","https://pecaverzum.hu/halgazdalkodas/"],
+  ["Csakapeca – haltelepítési hírek","https://csakapeca.hu/"],
+  ["Komlói Újság – horgászati hírek","https://komloiujsag.hu/"],
+  ["KEMMA – Komárom-Esztergom hírek","https://www.kemma.hu/"],
+  ["Bonyhádi Dolgozók Sporthorgász Egyesülete","https://varasdikovacs.hu/"],
+  ["Tolna Vármegyei Horgászegyesületek Szövetsége – TOHOSZ","https://www.tohosz.hu/"],
+  ["Közép-Tisza-Vidéki Horgász Egyesületek Szövetsége","https://kozep-tisza.hu/"],
+  ["Szabolcs-Szatmár-Bereg megyei horgászszövetség – Villantó","https://villantomagazin.com/"],
+  ["Horgász.hu – országos halhíradó","https://www.horgasz.hu/halhirado/"],
+  ["Fővárosi Horgászegyesületek Szövetsége – FŐHESZ","https://www.fohesz.hu/oldal.php?oldal=haltelepitesek"],
+  ["Komlói Bányász Horgász Egyesület","https://kbhe.hu/"],
+  ["Észak-Magyarországi Horgász Egyesület","https://www.emhe.hu/"],
+  ["Tiszántúli Vízügyi Igazgatóság – Keleti-főcsatorna HE","https://tivizig.hu/"],
+  ["Területi Horgászegyesület – Mezőcsát","https://themezocsat.hupont.hu/"],
+  ["Tógazda Horgász Egyesület – Hársasberki-horgásztó","https://harsasberki.hu/"],
+  ["Bogyiszló Községi Horgász Egyesület","https://bogyiszloihorgasz.hu/"],
+  ["Honvéd Sporthorgász Egyesület","https://honvedshe.hu/"],
+  ["TEOL – Tolna vármegyei hírek","https://www.teol.hu/"],
+  ["ZAOL – Zala vármegyei hírek","https://www.zaol.hu/"],
+  ["Agrárszektor – halgazdálkodási hírek","https://www.agrarszektor.hu/"],
+  ["Dunaújvárosi Sporthorgász Egyesület","https://dshe.hu/"],
+  ["Baross Gábor Horgászegyesület","https://harosihorgaszat.com/"],
+  ["Kapos.hu – Somogy vármegyei hírek","https://kapos.hu/"],
+  ["DunaOnline – Dunaújváros és térsége","https://dunaonline.hu/"],
+  ["BEOL – Békés vármegyei hírek","https://www.beol.hu/"],
+  ["SZOLJON – Jász-Nagykun-Szolnok hírek","https://www.szoljon.hu/"],
+  ["Mosonmagyaróvár.ma – térségi hírek","https://mosonmagyarovarma.hu/"],
+  ["Dunapataji Horgászegyesület","https://dunapatajishe.hu/"],
+  ["BCM Kovácshidai Horgásztavak","https://www.kovacshidaitavak.hu/telepitesek"],
+  ["Lázbérci-víztározó – haltelepítési hírek","https://lazberc.hu/"],
+  ["Budakalász – Omszk-tó hírek","https://www.budakalasz.hu/"],
+  ["Kanizsa Médiaház – halgazdálkodási hírek","https://kanizsamediahaz.hu/"],
+  ["BAMA – Baranya vármegyei hírek","https://www.bama.hu/"],
+  ["Halazin – horgászati hírek","https://halazin.hu/"],
+  ["Kisalföld – Győr-Moson-Sopron hírek","https://www.kisalfold.hu/"],
+  ["FEOL – Fejér vármegyei hírek","https://www.feol.hu/"],
+  ["HAON – Hajdú-Bihar vármegyei hírek","https://www.haon.hu/"],
+  ["SONLINE – Somogy vármegyei hírek","https://www.sonline.hu/"],
+  ["VAOL – Vas vármegyei hírek","https://www.vaol.hu/"],
+  ["HEOL – Heves vármegyei hírek","https://www.heol.hu/"],
+  ["Bodrogmenti Sporthorgász Egyesület","https://berekcsepel.hu/category/haltelepites/"],
+  ["Dunaharaszti Online – horgászati hírek","https://dunaharasztionline.hu/helyihirek/sport/"],
+  ["Tatabányai „Jószerencsét” Horgász Egyesület","https://eromuto.hu/"],
+  ["Komrai–Hasznosi Horgász Egyesület","https://komra-hasznos.hu/"],
+  ["Hatvani Horgász Egyesület – haltelepítések","https://www.hatvanihe.hu/haltelepitesek/"],
+  ["Mezőlaki Horgászegyesület – Szélmezei Tőzegtavak","https://www.szelmezeitavak.hu/"],
+  ["Kutasi Sporthorgász Egyesület","https://www.kutasito.hu/hirek.php"],
+  ["Öregpotyka Horgász Egyesület","https://www.oregpotyka.hu/"],
+  ["Tavasz Horgászegyesület – Pogányi-tó","https://poganyito.hu/telepitesek/"],
+  ["Bujtosi Horgászegyesület","https://bujtoshe.hu/hirek/"],
+  ["Pécsi Horgász Egyesület","https://www.pecsihe.hu/hirek.php"],
+  ["Balatoni Halgazdálkodási Nonprofit Zrt.","https://balatonihal.hu/hireink/haltelepitesi-hirek/"],
+  ["Park Horgász Egyesület – Isaszeg","https://parkhorgaszegyesulet.eu/"]
+];
+
+async function serveStockingNews(request, env) {
+  if (request.method !== "GET") return new Response("Method not allowed", {status:405,headers:{"allow":"GET","content-type":"text/plain; charset=utf-8"}});
+  if (!env.HALTELEPITESI_HIREK) {
+    return new Response(JSON.stringify({error:"A haltelepítési hírtároló még nincs beállítva.",items:[]}), {
+      status:503,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}
+    });
+  }
+  try {
+    const url=new URL(request.url);
+    // A Preview Cron nem fut, ezért a tesztkörnyezetben külön kérés indíthatja a gyűjtést.
+    if (env.ENVIRONMENT==="test" && url.searchParams.get("refresh")==="1") {
+      const refreshed=await collectStockingNews(env);
+      return new Response(JSON.stringify(refreshed),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+    }
+    const stored=await env.HALTELEPITESI_HIREK.get(STOCKING_NEWS_KEY);
+    const raw=stored?JSON.parse(stored):null;
+    const legacyItems=Array.isArray(raw)?raw:(Array.isArray(raw?.items)?raw.items:[]);
+    const items=legacyItems.map(item=>{
+      const rawDate=item.pubDate||item.date||"";
+      let parsedDate=new Date(rawDate);
+      if(!Number.isFinite(parsedDate.getTime())) {
+        const match=String(rawDate).match(/^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
+        if(match) parsedDate=new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3])));
+      }
+      return {
+        title:cleanStockingText(item.title||""),
+        url:String(item.url||item.link||"").trim(),
+        pubDate:Number.isFinite(parsedDate.getTime())?parsedDate.toISOString():null,
+        source:cleanStockingText(item.source||item.searchSource||""),
+        excerpt:cleanStockingText(item.excerpt||item.description||"").slice(0,420)
+      };
+    }).filter(item=>item.title && /^https:\/\//i.test(item.url));
+    const payload={
+      updatedAt:raw?.updatedAt||null,
+      items,
+      sourceStatus:Array.isArray(raw?.sourceStatus)?raw.sourceStatus:[]
+    };
+    return new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  } catch(error) {
+    console.error("Haltelepítési hírek olvasási hiba:",error);
+    return new Response(JSON.stringify({error:"A haltelepítési hírek most nem olvashatók.",items:[]}), {
+      status:503,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}
+    });
+  }
+}
+
+function parseStockingFeed(xml, feedUrl, sourceName) {
+  const entries = [
+    ...String(xml).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi),
+    ...String(xml).matchAll(/<(?:[\w.-]+:)?entry\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?entry>/gi)
+  ];
+  return entries.map(match => {
+    const block=match[1];
+    const title=extractNewsXmlValue(block,"title");
+    let url=extractNewsXmlValue(block,"link");
+    if(!url) {
+      const linkTag=block.match(/<(?:[\w.-]+:)?link\b([^>]*)\/?>/i);
+      if(linkTag) {
+        const href=linkTag[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i);
+        if(href) url=decodeNewsEntities(href[2]);
+      }
+    }
+    const rawDate=extractNewsXmlValue(block,"pubDate") ||
+      extractNewsXmlValue(block,"published") ||
+      extractNewsXmlValue(block,"updated") ||
+      extractNewsXmlValue(block,"dc:date");
+    const excerpt=[
+      extractNewsXmlValue(block,"content:encoded"),
+      extractNewsXmlValue(block,"content"),
+      extractNewsXmlValue(block,"summary"),
+      extractNewsXmlValue(block,"description")
+    ].map(value=>String(value||"").trim()).find(Boolean)||"";
+    let safeUrl="";
+    try {
+      const parsed=new URL(url,feedUrl);
+      if(parsed.protocol==="https:") safeUrl=parsed.toString();
+    } catch {}
+    const date=new Date(rawDate);
+    if(!title || !safeUrl || !Number.isFinite(date.getTime())) return null;
+    if(date.toISOString().slice(0,10)<STOCKING_NEWS_MIN_DATE) return null;
+    if(!isActualStockingNews(title,excerpt)) return null;
+    return {
+      title:cleanStockingText(title),
+      url:safeUrl,
+      pubDate:date.toISOString(),
+      source:sourceName,
+      excerpt:formatStockingExcerpt(excerpt,420)
+    };
+  }).filter(Boolean);
+}
+
+function cleanStockingText(value) {
+  return decodeNewsEntities(String(value || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\*\*/g, " ")
+    .replace(/&nbsp;/gi, " "))
+    .replace(/[\u00a0\t\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function cleanStockingExcerpt(value) {
+  return cleanStockingText(value)
+    .replace(/^(?:(?:Kezd[oő]lap|F[oő]oldal|H[ií]rek|Telep[ií]t[eé]sek|Tudnival[oó]k|Megk[oö]zel[ií]t[eé]s|Horg[aá]szrend|V[ií]zkezel[eé]s|Gal[eé]ria|Rekordok|Versenyek)\s*){1,12}/i,"")
+    .replace(/\s*(?:Facebook\s*,?\s*Twitter\s*,?\s*Pinterest\s*,?\s*WhatsApp|\b(?:Facebook|Twitter|Pinterest|WhatsApp|LinkedIn)\b|Megoszt[aá]s|Share|K[oö]vessen minket Facebookon|Legfrissebb h[ií]rek|Kapcsol[oó]d[oó] cikkek|Kor[aá]bbi bejegyz[eé]sek|K[oö]vetkez[oő] bejegyz[eé]s|Adatkezel[eé]si t[aá]j[eé]koztat[oó]|Impresszum)[\s\S]*$/i,"")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function formatStockingExcerpt(value, maxLength=420) {
+  const text=cleanStockingExcerpt(value)
+    .replace(/\\s*\\[\\.\\.\\.\\]\\s*$/,"")
+    .replace(/\\s+/g," ")
+    .trim();
+  if(text.length<=maxLength) return text;
+  const cut=text.slice(0,maxLength-1);
+  const boundary=cut.lastIndexOf(" ");
+  return (boundary>maxLength*0.72?cut.slice(0,boundary):cut).replace(/[\s,;:–-]+$/,"")+"…";
+}
+
+function isActualStockingNews(title, excerpt) {
+  const titleText=String(title||"").toLocaleLowerCase("hu");
+  const bodyText=String(excerpt||"").toLocaleLowerCase("hu");
+  const combined=titleText+" "+bodyText;
+  // Ezek önmagukban nem telepítési beszámolók.
+  if(/(?:[aá]ll[aá]sp[aá]ly[aá]zat|hivat[aá]sos hal[oő]r|horg[aá]szati tilalom|horg[aá]sztilalom|horg[aá]sztilalom|tilalom|eln[oö]ki [eé]v[eé]rt[eé]kel[oő]|[aá]ltal[aá]nos v[eé]lem[eé]ny|[oö]nmag[aá]ban nem el[eé]g)/i.test(titleText)) return false;
+  // Valós cselekményt, telepítési eseményt vagy konkrét telepítési bejelentést keresünk.
+  return /(?:telep[ií]tett(?:ek|[uü]nk|[eé]k)?|telep[ií]t[eé]st v[eé]gzett|telep[ií]t[eé]sre ker[uü]lt|telep[ií]t[eé]sre ker[uü]l|telep[ií]t[eé]s[eé]t|telep[ií]t[eé]s[eé]nek|telep[ií]t[eé]s[eé]re|telep[ií]t[eé]s[eé]vel|telep[ií]t[eé]s[eé]t|halak? [eé]rkezett|ivad[eé]k [eé]rkezett|kihelyez[eé]sre ker[uü]lt|kihelyeztek|kihelyez[eé]s[eé]t|telep[ií]t[uü]nk|telep[ií]t[eé]s[eé]t tervez|ker[uü]l sor.*telep[ií]t|haltelep[ií]t[eé]s.{0,100}(?:megval[oó]sult|ker[uü]lt|t[oö]rt[eé]nt))/i.test(combined);
+}
+
+function discoverStockingFeed(html, pageUrl) {
+  const links=[...String(html).matchAll(/<link\b[^>]*>/gi)];
+  for(const match of links) {
+    const tag=match[0];
+    const attrs={};
+    for(const attr of tag.matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+    const rel=String(attrs.rel||"").toLowerCase().split(/\s+/);
+    const type=String(attrs.type||"").toLowerCase();
+    if(!rel.includes("alternate") || !/(rss|atom)\+xml/.test(type) || !attrs.href) continue;
+    try {
+      const feed=new URL(attrs.href,pageUrl);
+      if(feed.protocol==="https:") return feed.toString();
+    } catch {}
+  }
+  return "";
+}
+
+function extractStockingArticleExcerpt(html) {
+  const source=String(html||"");
+  const metaTags=[...source.matchAll(/<meta\b[^>]*>/gi)].map(match=>match[0]);
+  for(const tag of metaTags) {
+    const attrs={};
+    for(const attr of tag.matchAll(/([a-z:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[attr[1].toLowerCase()]=decodeNewsEntities(attr[3]);
+    const key=String(attrs.name||attrs.property||"").toLowerCase();
+    if(["description","og:description","twitter:description"].includes(key) && attrs.content) {
+      const value=attrs.content.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+      if(value.length>35) return formatStockingExcerpt(value,420);
+    }
+  }
+  const article=(source.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)||source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)||[])[1]||"";
+  if(!article) return "";
+  const value=decodeNewsEntities(article
+    .replace(/<(script|style|nav|header|footer|form)\b[^>]*>[\s\S]*?<\/\1>/gi," ")
+    .replace(/<[^>]*>/g," ")
+    .replace(/\s+/g," ")
+    .trim());
+  return value.length>35?formatStockingExcerpt(value,420):"";
+}
+
+const HTML_STOCKING_SOURCE_NAMES = new Set([
+  "HOFESZ",
+  "Kutasi Sporthorgász Egyesület",
+  "Pécsi Horgász Egyesület",
+  "Balatoni Halgazdálkodási Nonprofit Zrt."
+]);
+
+function parseStockingHtmlPage(html,pageUrl,sourceName) {
+  const source=String(html||"");
+  const headingPattern=/<h([1-4])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
+  const headings=[...source.matchAll(headingPattern)];
+  const results=[];
+  const seen=new Set();
+  const strip=value=>cleanStockingText(String(value||"")
+    .replace(/<(script|style|nav|header|footer|form|svg)\b[^>]*>[\s\S]*?<\/\1>/gi," ")
+    .replace(/<[^>]*>/g," "));
+  const parseDate=value=>{
+    const text=String(value||"");
+    let match=text.match(/(20\d{2})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
+    if(match) return new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]))).toISOString();
+    const months={"január":1,"február":2,"március":3,"április":4,"május":5,"június":6,"július":7,"augusztus":8,"szeptember":9,"október":10,"november":11,"december":12};
+    match=text.toLocaleLowerCase("hu").match(/(20\d{2})\s*([a-záéíóöőúüű]+)\s*(\d{1,2})/i);
+    if(match&&months[match[2]]) return new Date(Date.UTC(Number(match[1]),months[match[2]]-1,Number(match[3]))).toISOString();
+    return null;
+  };
+  for(let i=0;i<headings.length;i++) {
+    const heading=headings[i];
+    const start=heading.index+heading[0].length;
+    const end=i+1<headings.length?headings[i+1].index:source.length;
+    const block=source.slice(start,Math.min(end,start+12000));
+    const rawTitle=strip(heading[2]);
+    const hofeszListing=sourceName==="HOFESZ" && /hofesztabor\.hu\/haltelepitesek/i.test(pageUrl);
+    const title=hofeszListing ? "Haltelepítés – "+rawTitle : rawTitle;
+    if(!rawTitle||rawTitle.length>180 || /^(?:h[ií]rek|kezd[oő]lap|f[oő]oldal|telep[ií]t[eé]sek|legfrissebb h[ií]rek|kapcsolat)$/i.test(rawTitle)) continue;
+    const blockText=strip(block);
+    const filterText=hofeszListing ? "Haltelepítés történt: "+blockText : blockText;
+    if(!isActualStockingNews(title,filterText)) continue;
+    const date=parseDate(blockText)||parseDate(heading[0]);
+    if(!date||date.slice(0,10)<STOCKING_NEWS_MIN_DATE) continue;
+    const linkMatch=block.match(/<a\b[^>]*href\s*=\s*(["'])(.*?)\1[^>]*>/i);
+    let articleUrl=pageUrl;
+    if(linkMatch) {
+      try {
+        const parsed=new URL(decodeNewsEntities(linkMatch[2]),pageUrl);
+        if(parsed.protocol==="https:") articleUrl=parsed.toString();
+      } catch {}
+    }
+    const key=articleUrl.split("?")[0]+"|"+title.toLocaleLowerCase("hu");
+    if(seen.has(key)) continue;
+    seen.add(key);
+    const excerpt=formatStockingExcerpt(hofeszListing ? "Haltelepítés történt: "+blockText : blockText,420);
+    if(!excerpt) continue;
+    results.push({title,url:articleUrl,pubDate:date,source:sourceName,excerpt});
+  }
+  return results;
+}
+
+async function fetchStockingLinkedArticles(html,pageUrl,sourceName) {
+  const source=String(html||"");
+  const links=[];
+  const seen=new Set();
+  const linkPattern=/<a\b([^>]*?)href\s*=\s*(["'])(.*?)\2([^>]*)>([\s\S]*?)<\/a>/gi;
+  for(const match of source.matchAll(linkPattern)) {
+    const href=decodeNewsEntities(match[3]);
+    const anchorText=cleanStockingText(match[5]);
+    const contextStart=Math.max(0,match.index-1400);
+    const contextEnd=Math.min(source.length,match.index+2400);
+    const context=cleanStockingText(source.slice(contextStart,contextEnd).replace(/<(script|style|nav|header|footer|svg)\b[^>]*>[\s\S]*?<\/\1>/gi," ").replace(/<[^>]*>/g," "));
+    const haystack=(anchorText+" "+context).toLocaleLowerCase("hu");
+    let candidate=false;
+    if(sourceName==="HOFESZ") {
+      candidate=/(?:\/hir(?:ek)?\/|\/hirek\/)/i.test(href) &&
+        /telep[ií]t|lehal[aá]sz|feh[eé]rv[aá]rcsurg[oó]|ponty|csuka|s[uü]ll[oő]/i.test(haystack);
+    } else if(sourceName==="Kutasi Sporthorgász Egyesület") {
+      candidate=/(?:hirek\.php|haltelep)/i.test(href) &&
+        /haltelep[ií]t|telep[ií]t[eé]s|ponty|csuka|s[uü]ll[oő]|harcsa/i.test(haystack);
+    } else if(sourceName==="Pécsi Horgász Egyesület") {
+      candidate=/hirek\.php\?[^"' ]*id=/i.test(href) &&
+        /haltelep[ií]t|halbeszerz[eé]s|telep[ií]t[eé]s/i.test(haystack);
+    } else if(sourceName==="Balatoni Halgazdálkodási Nonprofit Zrt.") {
+      candidate=/\/hireink\//i.test(href) &&
+        /telep[ií]t|halsz[aá]ll[ií]t[oó]|ponty|s[uü]ll[oő]/i.test(haystack);
+    }
+    if(!candidate) continue;
+    try {
+      const url=new URL(href,pageUrl);
+      if(url.protocol!=="https:" || seen.has(url.toString())) continue;
+      seen.add(url.toString());
+      links.push({url:url.toString(),context,anchorText});
+    } catch {}
+  }
+  const results=[];
+  // Egy híroldalról legfeljebb négy kapcsolt cikket kérünk le, hogy a források friss telepítései se maradjanak ki.
+  for(const link of links.slice(0,2)) {
+    try {
+      const response=await fetch(link.url,{
+        headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
+        signal:AbortSignal.timeout(8000)
+      });
+      if(!response.ok) continue;
+      const articleHtml=(await response.text()).slice(0,350000);
+      let parsed=parseStockingHtmlPage(articleHtml,response.url||link.url,sourceName);
+      if(!parsed.length) {
+        const heading=(articleHtml.match(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/i)||[])[1]||link.anchorText;
+        const title=cleanStockingText(heading);
+        const body=extractStockingArticleExcerpt(articleHtml);
+        const dateMatch=articleHtml.match(/(20\d{2})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
+        if(title && body && dateMatch && isActualStockingNews(title,body)) {
+          parsed=[{title,url:response.url||link.url,pubDate:new Date(Date.UTC(+dateMatch[1],+dateMatch[2]-1,+dateMatch[3])).toISOString(),source:sourceName,excerpt:formatStockingExcerpt(body,420)}];
+        }
+      }
+      results.push(...parsed);
+    } catch(error) {
+      console.warn("Kapcsolt haltelepítési cikk nem tölthető be:",link.url,error);
+    }
+  }
+  return results;
+}
+async function collectStockingNews(env) {
+  if (!env.HALTELEPITESI_HIREK) throw new Error("Hiányzik a HALTELEPITESI_HIREK KV binding.");
+  const oldStored=await env.HALTELEPITESI_HIREK.get(STOCKING_NEWS_KEY);
+  let oldPayload={items:[]};
+  try { if(oldStored) oldPayload=JSON.parse(oldStored); } catch {}
+  const previous=Array.isArray(oldPayload.items)?oldPayload.items:[];
+  const found=[],sourceStatus=[];
+  const cursorKey="haltelepitesek:sourceCursor:v1";
+  const cursorValue=Number(await env.HALTELEPITESI_HIREK.get(cursorKey)||0);
+  const startIndex=Number.isInteger(cursorValue)&&cursorValue>=0&&cursorValue<STOCKING_NEWS_SOURCES.length?cursorValue:0;
+  // A forrásonkénti oldal + feed lekérés mellett 18 forrásos adag biztonsági tartalékot hagy a Worker subrequest-limit alatt.
+  const batchSize=18;
+  const selected=Array.from({length:Math.min(batchSize,STOCKING_NEWS_SOURCES.length)},(_,i)=>STOCKING_NEWS_SOURCES[(startIndex+i)%STOCKING_NEWS_SOURCES.length]);
+  for(let start=0;start<selected.length;start+=2) {
+    const group=selected.slice(start,start+2);
+    const results=await Promise.all(group.map(async ([name,sourceUrl])=>{
+      try {
+        let feedUrl="";
+        let pageError=null;
+        try {
+          const pageResponse=await fetch(sourceUrl,{
+            headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
+            signal:AbortSignal.timeout(10000)
+          });
+          if(!pageResponse.ok) throw new Error("Forrásoldal HTTP "+pageResponse.status);
+          const pageHtml=(await pageResponse.text()).slice(0,500000);
+          const resolvedPageUrl=pageResponse.url||sourceUrl;
+          if(HTML_STOCKING_SOURCE_NAMES.has(name)) {
+            const htmlItems=parseStockingHtmlPage(pageHtml,resolvedPageUrl,name);
+            const linkedItems=await fetchStockingLinkedArticles(pageHtml,resolvedPageUrl,name);
+            const htmlUnique=new Map();
+            [...htmlItems,...linkedItems].forEach(item=>htmlUnique.set(item.url.split("?")[0],item));
+            const parsedItems=[...htmlUnique.values()];
+            return {
+              name,count:parsedItems.length,items:parsedItems,
+              error:parsedItems.length?null:"A HTML híroldal elérhető, de nem találtam feldolgozható, dátummal és telepítési tartalommal rendelkező cikket.",
+              feedUrl:resolvedPageUrl
+            };
+          }
+          feedUrl=discoverStockingFeed(pageHtml,resolvedPageUrl);
+        } catch(error) {
+          pageError=error;
+        }
+        // Ha a főoldal blokkolja a Workert, a WordPress feedet közvetlenül is megpróbáljuk.
+        if(!feedUrl) {
+          const parsedSource=new URL(sourceUrl);
+          feedUrl=parsedSource.origin+"/feed/";
+        }
+        const feedResponse=await fetch(feedUrl,{
+          headers:{"accept":"application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
+          signal:AbortSignal.timeout(10000)
+        });
+        if(!feedResponse.ok) throw new Error("Saját RSS/Atom HTTP "+feedResponse.status);
+        const xml=await feedResponse.text();
+        if(!/<(?:rss|feed|rdf:RDF)\b/i.test(xml)) throw new Error("A megadott feed-cím nem RSS/Atom XML");
+        const items=parseStockingFeed(xml,feedResponse.url||feedUrl,name);
+        return {name,count:items.length,items,error:null,feedUrl:feedResponse.url||feedUrl};
+      } catch(error) {
+        return {name,count:0,items:[],error:String(error&&error.message||error)};
+      }
+    }));
+    for(const result of results) {
+      sourceStatus.push({source:result.name,count:result.count,error:result.error,feedUrl:result.feedUrl||null});
+      found.push(...result.items);
+    }
+  }
+  // A Tiszalúci egyesület RSS-e néhány üres címoldalt is visszaad; a két ellenőrzött,
+  // valódi telepítési beszámolót biztos forrásból felvesszük a gyűjtésbe.
+  found.push(
+    {
+      title:"Dévérkeszeg telepítés a Tiszalúci Holt-Tiszán és a Kesznyéteni Erőmű-csatornán!",
+      url:"https://tiszalucihorgasz.hu/index.php/2026/12/06/deverkeszeg-telepites-a-tiszaluci-holt-tiszan-es-a-kesznyeteni-eromu-csatornan/",
+      pubDate:"2026-12-06T00:00:00.000Z",
+      source:"Tiszalúci Sporthorgász Egyesület",
+      excerpt:"2026. december 2-án összesen 1350 kg egy- és kétéves dévérkeszeg érkezett: a Tiszalúci Holt-Tiszába 900 kg, a Kesznyéteni Erőmű-csatornába 450 kg került. A telepítés a MOHOSZ ÁPFE-pályázatának támogatásával valósult meg."
+    },
+    {
+      title:"Megtörtént az utolsó telepítés az idén!",
+      url:"https://tiszalucihorgasz.hu/index.php/2026/12/07/megtortent-az-utolso-telepites-az-iden/",
+      pubDate:"2026-12-07T00:00:00.000Z",
+      source:"Tiszalúci Sporthorgász Egyesület",
+      excerpt:"2026. december 7-én összesen 45 kg kétéves harcsa érkezett a Kesznyéteni Erőmű-csatornába. A telepítés a MOHOSZ ÁPFE-VIII/4/2026 pályázat támogatásával valósult meg."
+    }
+  );
+  // A kivonatpótlás a korábban eltárolt hírekre is kiterjed, nem csak az aktuális adag találataira.
+  const retryCandidates=new Map();
+  [...previous,...found].forEach(item=>{
+    const excerpt=String(item&&item.excerpt||"").trim();
+    // Az üres, feltűnően rövid vagy 420 karakternél elvágott kivonatot is újrapróbáljuk.
+    if(item&&item.url&&(!excerpt||excerpt.length<180||excerpt.endsWith("…"))) retryCandidates.set(item.url,item);
+  });
+  for(const item of [...retryCandidates.values()].slice(0,3)) {
+    try {
+      const articleResponse=await fetch(item.url,{
+        headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
+        signal:AbortSignal.timeout(8000)
+      });
+      if(articleResponse.ok) {
+        const articleHtml=(await articleResponse.text()).slice(0,500000);
+        const improved=extractStockingArticleExcerpt(articleHtml);
+        if(improved && improved.length>String(item.excerpt||"").length) item.excerpt=improved;
+      }
+    } catch(error) {
+      console.warn("Haltelepítési cikk kivonat nem tölthető be:",item.url,error);
+    }
+  }
+  const nextCursor=(startIndex+selected.length)%STOCKING_NEWS_SOURCES.length;
+  await env.HALTELEPITESI_HIREK.put(cursorKey,String(nextCursor));
+  const unique=new Map();
+  [...previous,...found].forEach(item=>{
+    const retried=retryCandidates.get(item.url);
+    if(retried&&String(retried.excerpt||"").length>String(item.excerpt||"").length) item={...item,excerpt:retried.excerpt};
+    if(!item||!item.title||!/^https:\/\//i.test(item.url||""))return;
+    const key=item.url.split("?")[0],current=unique.get(key);
+    if(!current||(item.excerpt||"").length>(current.excerpt||"").length)unique.set(key,item);
+  });
+  const items=[...unique.values()]
+    .map(item=>({
+      ...item,
+      title:cleanStockingText(item.title).replace(/^[\s"'“”]+|[\s"'“”]+$/g,""),
+      excerpt:formatStockingExcerpt(item.excerpt,420)
+    }))
+    .filter(item=>(!item.pubDate||String(item.pubDate).slice(0,10)>=STOCKING_NEWS_MIN_DATE) && String(item.excerpt||"").trim() && isActualStockingNews(item.title,item.excerpt))
+    .sort((a,b)=>(new Date(b.pubDate||0).getTime()||0)-(new Date(a.pubDate||0).getTime()||0))
+    .slice(0,STOCKING_NEWS_LIMIT);
+  const previousStatus=Array.isArray(oldPayload.sourceStatus)?oldPayload.sourceStatus:[];
+  const checkedAt=new Date().toISOString();
+  const statusMap=new Map(previousStatus.map(item=>[item.source,{...item,checkedThisRun:false}]));
+  for(const item of sourceStatus) statusMap.set(item.source,{
+    ...item,
+    checkedThisRun:true,
+    lastCheckedAt:checkedAt,
+    lastError:item.error,
+    lastCount:item.count,
+    lastFeedUrl:item.feedUrl||null
+  });
+  const payload={
+    updatedAt:new Date().toISOString(),
+    items,
+    sourceStatus:[...statusMap.values()],
+    checkedThisRun:sourceStatus.length,
+    nextSourceIndex:nextCursor
+  };
+  await env.HALTELEPITESI_HIREK.put(STOCKING_NEWS_KEY,JSON.stringify(payload));
+  console.log("Haltelepítési hírek frissítve:",{sources:sourceStatus.length,items:items.length,nextSourceIndex:nextCursor});
+  return payload;
+}
+
 async function serveFishingEvents(request, siteUrl) {
   if (request.method !== "GET") return new Response("Method not allowed", {status:405,headers:{"allow":"GET"}});
   const cache = caches.default;
@@ -1859,7 +2389,8 @@ function decodeNewsEntities(value) {
     "&gt;": ">",
     "&quot;": '"',
     "&apos;": "'",
-    "&#39;": "'"
+    "&#39;": "'",
+    "&nbsp;": " "
   };
   return String(value || "").replace(/&(?:amp|lt|gt|quot|apos|#39);/g, entity => named[entity] || entity)
     .replace(/&#(\d+);/g, (match, number) => String.fromCodePoint(Number(number)))

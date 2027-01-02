@@ -10,7 +10,13 @@
   "previews": {
     "vars": {
       "ENVIRONMENT": "test"
-    }
+    },
+    "kv_namespaces": [
+      {
+        "binding": "HALTELEPITESI_HIREK",
+        "id": "e269b9d6372849e387f0498963f26e1a"
+      }
+    ]
   },
   "assets": {
     "directory": ".",
@@ -23,8 +29,18 @@
       "/sitemap.xml",
       "/robots.txt",
       "/api/news",
-      "/api/events"
+      "/api/events",
+      "/api/haltelepitesek"
     ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "HALTELEPITESI_HIREK",
+      "id": "924fc60c1a2a499f9f1a9cea995d6c7e"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 */12 * * *"]
   },
   "ai": {
     "binding": "AI"
