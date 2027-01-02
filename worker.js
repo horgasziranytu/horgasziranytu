@@ -1617,11 +1617,11 @@ async function serveStockingNews(request, env) {
         if(match) parsedDate=new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3])));
       }
       return {
-        title:String(item.title||"").trim(),
+        title:cleanStockingText(item.title||""),
         url:String(item.url||item.link||"").trim(),
         pubDate:Number.isFinite(parsedDate.getTime())?parsedDate.toISOString():null,
-        source:String(item.source||item.searchSource||"").trim(),
-        excerpt:String(item.excerpt||item.description||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,420)
+        source:cleanStockingText(item.source||item.searchSource||""),
+        excerpt:cleanStockingText(item.excerpt||item.description||"").slice(0,420)
       };
     }).filter(item=>item.title && /^https:\/\//i.test(item.url));
     const payload={
@@ -1674,13 +1674,24 @@ function parseStockingFeed(xml, feedUrl, sourceName) {
     if(date.toISOString().slice(0,10)<STOCKING_NEWS_MIN_DATE) return null;
     if(!isActualStockingNews(title,excerpt)) return null;
     return {
-      title:decodeNewsEntities(title).replace(/\s+/g," ").trim(),
+      title:cleanStockingText(title),
       url:safeUrl,
       pubDate:date.toISOString(),
       source:sourceName,
-      excerpt:decodeNewsEntities(excerpt).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,420)
+      excerpt:cleanStockingText(excerpt).slice(0,420)
     };
   }).filter(Boolean);
+}
+
+function cleanStockingText(value) {
+  return decodeNewsEntities(String(value || "")
+    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\\*\\*/g, " ")
+    .replace(/&nbsp;/gi, " "))
+    .replace(/[\\u00a0\\t\\r\\n]+/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
 }
 
 function isActualStockingNews(title, excerpt) {
@@ -2205,7 +2216,8 @@ function decodeNewsEntities(value) {
     "&gt;": ">",
     "&quot;": '"',
     "&apos;": "'",
-    "&#39;": "'"
+    "&#39;": "'",
+    "&nbsp;": " "
   };
   return String(value || "").replace(/&(?:amp|lt|gt|quot|apos|#39);/g, entity => named[entity] || entity)
     .replace(/&#(\d+);/g, (match, number) => String.fromCodePoint(Number(number)))
