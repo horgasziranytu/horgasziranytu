@@ -34,7 +34,7 @@
     }
   ],
   "triggers": {
-    "crons": ["0 * * * *"]
+    "crons": ["0 */12 * * *"]
   },
   "ai": {
     "binding": "AI"
