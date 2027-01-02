@@ -1694,6 +1694,17 @@ function cleanStockingText(value) {
     .trim();
 }
 
+function formatStockingExcerpt(value, maxLength=420) {
+  const text=cleanStockingText(value)
+    .replace(/\s*\[\.\.\.\]\s*$/,"")
+    .replace(/\s+/g," ")
+    .trim();
+  if(text.length<=maxLength) return text;
+  const cut=text.slice(0,maxLength-1);
+  const boundary=cut.lastIndexOf(" ");
+  return (boundary>maxLength*0.72?cut.slice(0,boundary):cut).replace(/[\s,;:–-]+$/,"")+"…";
+}
+
 function isActualStockingNews(title, excerpt) {
   const titleText=String(title||"").toLocaleLowerCase("hu");
   const bodyText=String(excerpt||"").toLocaleLowerCase("hu");
@@ -1760,16 +1771,23 @@ async function collectStockingNews(env) {
     const group=selected.slice(start,start+2);
     const results=await Promise.all(group.map(async ([name,sourceUrl])=>{
       try {
-        const pageResponse=await fetch(sourceUrl,{
-          headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
-          signal:AbortSignal.timeout(10000)
-        });
-        if(!pageResponse.ok) throw new Error("Forrásoldal HTTP "+pageResponse.status);
-        const pageHtml=(await pageResponse.text()).slice(0,500000);
-        let feedUrl=discoverStockingFeed(pageHtml,pageResponse.url||sourceUrl);
+        let feedUrl="";
+        let pageError=null;
+        try {
+          const pageResponse=await fetch(sourceUrl,{
+            headers:{"accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.7","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
+            signal:AbortSignal.timeout(10000)
+          });
+          if(!pageResponse.ok) throw new Error("Forrásoldal HTTP "+pageResponse.status);
+          const pageHtml=(await pageResponse.text()).slice(0,500000);
+          feedUrl=discoverStockingFeed(pageHtml,pageResponse.url||sourceUrl);
+        } catch(error) {
+          pageError=error;
+        }
+        // Ha a főoldal blokkolja a Workert, a WordPress feedet közvetlenül is megpróbáljuk.
         if(!feedUrl) {
-          const fallback=new URL("feed/",sourceUrl.endsWith("/")?sourceUrl:sourceUrl+"/");
-          feedUrl=fallback.toString();
+          const parsedSource=new URL(sourceUrl);
+          feedUrl=parsedSource.origin+"/feed/";
         }
         const feedResponse=await fetch(feedUrl,{
           headers:{"accept":"application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8","user-agent":"Mozilla/5.0 (compatible; HorgaszIranytuStockingNews/1.0)"},
@@ -1837,6 +1855,11 @@ async function collectStockingNews(env) {
     if(!current||(item.excerpt||"").length>(current.excerpt||"").length)unique.set(key,item);
   });
   const items=[...unique.values()]
+    .map(item=>({
+      ...item,
+      title:cleanStockingText(item.title).replace(/^[\s"'“”]+|[\s"'“”]+$/g,""),
+      excerpt:formatStockingExcerpt(item.excerpt,420)
+    }))
     .filter(item=>(!item.pubDate||String(item.pubDate).slice(0,10)>=STOCKING_NEWS_MIN_DATE) && String(item.excerpt||"").trim() && isActualStockingNews(item.title,item.excerpt))
     .sort((a,b)=>(new Date(b.pubDate||0).getTime()||0)-(new Date(a.pubDate||0).getTime()||0))
     .slice(0,STOCKING_NEWS_LIMIT);
