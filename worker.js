@@ -5,7 +5,9 @@ const CSV_CACHE_SECONDS = 600;
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(collectStockingNews(env));
+    ctx.waitUntil(collectStockingNews(env).catch(error => {
+      console.error("Ütemezett haltelepítési gyűjtés sikertelen:", error);
+    }));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1577,7 +1579,7 @@ async function collectStockingNews(env) {
         const items=[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(match=>{
           const block=match[1],title=extractNewsXmlValue(block,"title");
           const url=extractNewsXmlValue(block,"link"),pubDate=extractNewsXmlValue(block,"pubDate");
-          const description=extractNewsXmlValue(block,"description");
+          const description=extractNewsXmlValue(block,"description").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
           let safeUrl="";
           try {const parsed=new URL(url);if(parsed.protocol==="https:")safeUrl=parsed.toString();}catch{}
           const date=new Date(pubDate);
