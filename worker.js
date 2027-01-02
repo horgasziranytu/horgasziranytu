@@ -1653,7 +1653,7 @@ async function collectStockingNews(env) {
   for(let start=0;start<selected.length;start+=2) {
     const group=selected.slice(start,start+2);
     const results=await Promise.all(group.map(async ([name,sourceUrl])=>{
-      const host=new URL(sourceUrl).hostname.replace(/^www\\./,"");
+      const host=new URL(sourceUrl).hostname.replace(/^www\./,"");
       const query="site:"+host+" (haltelepítés OR haltelepites OR telepített hal)";
       try {
         const params=new URLSearchParams({q:query,hl:"hu",gl:"HU",ceid:"HU:hu"});
@@ -1663,10 +1663,10 @@ async function collectStockingNews(env) {
         });
         if(!response.ok) throw new Error("RSS HTTP "+response.status);
         const xml=await response.text();
-        const items=[...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)].map(match=>{
+        const items=[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(match=>{
           const block=match[1],title=extractNewsXmlValue(block,"title");
           const url=extractNewsXmlValue(block,"link"),pubDate=extractNewsXmlValue(block,"pubDate");
-          const description=extractNewsXmlValue(block,"description").replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim();
+          const description=extractNewsXmlValue(block,"description").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
           let safeUrl="";
           try {const parsed=new URL(url);if(parsed.protocol==="https:")safeUrl=parsed.toString();}catch{}
           const date=new Date(pubDate);
@@ -1691,7 +1691,10 @@ async function collectStockingNews(env) {
     .filter(item=>!item.pubDate||String(item.pubDate).slice(0,10)>=STOCKING_NEWS_MIN_DATE)
     .sort((a,b)=>(new Date(b.pubDate||0).getTime()||0)-(new Date(a.pubDate||0).getTime()||0))
     .slice(0,STOCKING_NEWS_LIMIT);
-  const previousStatus=Array.isArray(oldPayload.sourceStatus)?oldPayload.sourceStatus:[];\n  const statusMap=new Map(previousStatus.map(item=>[item.source,item]));\n  for(const item of sourceStatus)statusMap.set(item.source,item);\n  const payload={updatedAt:new Date().toISOString(),items,sourceStatus:[...statusMap.values()],checkedThisRun:sourceStatus.length,nextSourceIndex:nextCursor};
+  const previousStatus=Array.isArray(oldPayload.sourceStatus)?oldPayload.sourceStatus:[];
+  const statusMap=new Map(previousStatus.map(item=>[item.source,item]));
+  for(const item of sourceStatus)statusMap.set(item.source,item);
+  const payload={updatedAt:new Date().toISOString(),items,sourceStatus:[...statusMap.values()],checkedThisRun:sourceStatus.length,nextSourceIndex:nextCursor};
   await env.HALTELEPITESI_HIREK.put(STOCKING_NEWS_KEY,JSON.stringify(payload));
   console.log("Haltelepítési hírek frissítve:",{sources:sourceStatus.length,items:items.length});
   return payload;
