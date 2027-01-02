@@ -1685,12 +1685,12 @@ function parseStockingFeed(xml, feedUrl, sourceName) {
 
 function cleanStockingText(value) {
   return decodeNewsEntities(String(value || "")
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<[^>]*>/g, " ")
-    .replace(/\\*\\*/g, " ")
+    .replace(/\*\*/g, " ")
     .replace(/&nbsp;/gi, " "))
-    .replace(/[\\u00a0\\t\\r\\n]+/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[\u00a0\t\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
