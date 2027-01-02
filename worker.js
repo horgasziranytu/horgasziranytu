@@ -1811,7 +1811,7 @@ function parseStockingHtmlPage(html,pageUrl,sourceName) {
     const key=articleUrl.split("?")[0]+"|"+title.toLocaleLowerCase("hu");
     if(seen.has(key)) continue;
     seen.add(key);
-    const excerpt=formatStockingExcerpt(hofeszListing ? "Haltelepítési adat: "+blockText : blockText,420);
+    const excerpt=formatStockingExcerpt(hofeszListing ? "Haltelepítés történt: "+blockText : blockText,420);
     if(!excerpt) continue;
     results.push({title,url:articleUrl,pubDate:date,source:sourceName,excerpt});
   }
